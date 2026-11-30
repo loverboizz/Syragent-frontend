@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { apiRequest } from "../../api/client";
 import { useToast } from "../../context/ToastContext";
+import { useAuth } from "../../context/AuthContext";
 import { ToolModal } from "../../components/modals/ToolModal";
 import { ToolTestModal } from "../../components/modals/ToolTestModal";
 
@@ -211,6 +212,10 @@ export function ToolsTab({ services = [], preselectedServiceId }) {
   const [testingTool, setTestingTool] = useState(null);
 
   const { showToast } = useToast();
+  const { hasPermission } = useAuth();
+  const canManageTools = hasPermission("tool:manage");
+  const canTestTools = hasPermission("tool:test");
+  const canConfigureAgent = hasPermission("agent:configure");
 
   const currentSample =
     SAMPLE_TOOLS_LIST.find((s) => s.id === selectedSampleId) || SAMPLE_TOOLS_LIST[0];
@@ -483,14 +488,16 @@ export function ToolsTab({ services = [], preselectedServiceId }) {
             </button>
 
             {/* Create Tool Button */}
-            <button
-              onClick={handleOpenCreate}
-              disabled={noAgentWarning || !selectedServiceId}
-              className="px-3.5 py-1.5 bg-sky-600 hover:bg-sky-700 text-white font-semibold text-xs rounded-xl shadow-sm shadow-sky-600/20 transition-all inline-flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              <span>Thêm Công Cụ</span>
-            </button>
+            {canManageTools && (
+              <button
+                onClick={handleOpenCreate}
+                disabled={noAgentWarning || !selectedServiceId}
+                className="px-3.5 py-1.5 bg-sky-600 hover:bg-sky-700 text-white font-semibold text-xs rounded-xl shadow-sm shadow-sky-600/20 transition-all inline-flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>Thêm Công Cụ</span>
+              </button>
+            )}
           </div>
         </div>
 
@@ -500,13 +507,15 @@ export function ToolsTab({ services = [], preselectedServiceId }) {
             <p className="text-xs font-semibold text-amber-800">
               Dịch vụ này hiện chưa được khởi tạo Trợ lý AI nên chưa thể gắn công cụ.
             </p>
-            <button
-              onClick={handleInitDefaultAgent}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-sm transition-all cursor-pointer"
-            >
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>Kích Hoạt Trợ Lý AI Ngay</span>
-            </button>
+            {canConfigureAgent && (
+              <button
+                onClick={handleInitDefaultAgent}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-sm transition-all cursor-pointer"
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>Kích Hoạt Trợ Lý AI Ngay</span>
+              </button>
+            )}
           </div>
         ) : (
           <div className="overflow-x-auto">
@@ -626,8 +635,9 @@ export function ToolsTab({ services = [], preselectedServiceId }) {
                         <td className="px-5 py-3.5 whitespace-nowrap">
                           <button
                             type="button"
-                            onClick={() => handleToggleActive(tool)}
-                            className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold transition-all cursor-pointer ${
+                            disabled={!canManageTools}
+                            onClick={() => canManageTools && handleToggleActive(tool)}
+                            className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold transition-all ${canManageTools ? "cursor-pointer" : "opacity-75 cursor-not-allowed"} ${
                               tool.is_active
                                 ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
                                 : "bg-slate-100 text-slate-500 border border-slate-200"
@@ -644,33 +654,39 @@ export function ToolsTab({ services = [], preselectedServiceId }) {
 
                         <td className="px-5 py-3.5 text-right whitespace-nowrap">
                           <div className="inline-flex items-center gap-1">
-                            <button
-                              type="button"
-                              onClick={() => handleOpenTest(tool)}
-                              className="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-[11px] font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer"
-                              title="Chạy thử API này"
-                            >
-                              <Play className="w-3 h-3" />
-                              <span>Test</span>
-                            </button>
+                            {canTestTools && (
+                              <button
+                                type="button"
+                                onClick={() => handleOpenTest(tool)}
+                                className="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80 text-[11px] font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer"
+                                title="Chạy thử API này"
+                              >
+                                <Play className="w-3 h-3" />
+                                <span>Test</span>
+                              </button>
+                            )}
 
-                            <button
-                              type="button"
-                              onClick={() => handleOpenEdit(tool)}
-                              className="p-1.5 rounded-lg text-slate-400 hover:text-sky-600 hover:bg-sky-50 transition-colors cursor-pointer"
-                              title="Chỉnh sửa"
-                            >
-                              <Edit2 className="w-3.5 h-3.5" />
-                            </button>
+                            {canManageTools && (
+                              <>
+                                <button
+                                  type="button"
+                                  onClick={() => handleOpenEdit(tool)}
+                                  className="p-1.5 rounded-lg text-slate-400 hover:text-sky-600 hover:bg-sky-50 transition-colors cursor-pointer"
+                                  title="Chỉnh sửa"
+                                >
+                                  <Edit2 className="w-3.5 h-3.5" />
+                                </button>
 
-                            <button
-                              type="button"
-                              onClick={() => handleDeleteTool(tool)}
-                              className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
-                              title="Xóa"
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleDeleteTool(tool)}
+                                  className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+                                  title="Xóa"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </button>
+                              </>
+                            )}
                           </div>
                         </td>
                       </tr>

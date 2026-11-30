@@ -19,8 +19,12 @@ import {
   Check,
 } from "lucide-react";
 import { apiRequest } from "../../api/client";
+import { useAuth } from "../../context/AuthContext";
 
 export function ConversationsTab({ services = [], preselectedServiceId = null }) {
+  const { hasPermission } = useAuth();
+  const canUpdateConversation = hasPermission("conversation:update");
+  const canDeleteConversation = hasPermission("conversation:delete");
   const [conversations, setConversations] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -413,9 +417,9 @@ export function ConversationsTab({ services = [], preselectedServiceId = null })
                 <div className="flex items-center gap-2">
                   <div className="flex items-center bg-white border border-slate-200 rounded-xl p-0.5 shadow-2xs">
                     <button
-                      onClick={() => handleUpdateStatus("active")}
-                      disabled={updatingStatus}
-                      className={`px-2.5 py-1 text-[11px] font-semibold rounded-lg transition-all ${sessionDetail.status === "active"
+                      onClick={() => canUpdateConversation && handleUpdateStatus("active")}
+                      disabled={updatingStatus || !canUpdateConversation}
+                      className={`px-2.5 py-1 text-[11px] font-semibold rounded-lg transition-all disabled:opacity-50 ${sessionDetail.status === "active"
                           ? "bg-emerald-50 text-emerald-700"
                           : "text-slate-500 hover:text-slate-800"
                         }`}
@@ -423,9 +427,9 @@ export function ConversationsTab({ services = [], preselectedServiceId = null })
                       Đang chat
                     </button>
                     <button
-                      onClick={() => handleUpdateStatus("needs_support")}
-                      disabled={updatingStatus}
-                      className={`px-2.5 py-1 text-[11px] font-semibold rounded-lg transition-all ${sessionDetail.status === "needs_support"
+                      onClick={() => canUpdateConversation && handleUpdateStatus("needs_support")}
+                      disabled={updatingStatus || !canUpdateConversation}
+                      className={`px-2.5 py-1 text-[11px] font-semibold rounded-lg transition-all disabled:opacity-50 ${sessionDetail.status === "needs_support"
                           ? "bg-rose-50 text-rose-700"
                           : "text-slate-500 hover:text-slate-800"
                         }`}
@@ -433,9 +437,9 @@ export function ConversationsTab({ services = [], preselectedServiceId = null })
                       Cần hỗ trợ
                     </button>
                     <button
-                      onClick={() => handleUpdateStatus("resolved")}
-                      disabled={updatingStatus}
-                      className={`px-2.5 py-1 text-[11px] font-semibold rounded-lg transition-all ${sessionDetail.status === "resolved"
+                      onClick={() => canUpdateConversation && handleUpdateStatus("resolved")}
+                      disabled={updatingStatus || !canUpdateConversation}
+                      className={`px-2.5 py-1 text-[11px] font-semibold rounded-lg transition-all disabled:opacity-50 ${sessionDetail.status === "resolved"
                           ? "bg-slate-100 text-slate-700"
                           : "text-slate-500 hover:text-slate-800"
                         }`}
@@ -444,13 +448,15 @@ export function ConversationsTab({ services = [], preselectedServiceId = null })
                     </button>
                   </div>
 
-                  <button
-                    onClick={() => setShowDeleteConfirm(true)}
-                    className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 border border-slate-200 rounded-xl transition-all cursor-pointer"
-                    title="Xóa cuộc trò chuyện này"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
+                  {canDeleteConversation && (
+                    <button
+                      onClick={() => setShowDeleteConfirm(true)}
+                      className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 border border-slate-200 rounded-xl transition-all cursor-pointer"
+                      title="Xóa cuộc trò chuyện này"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  )}
                 </div>
               </div>
 

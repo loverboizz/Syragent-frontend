@@ -3,21 +3,55 @@ import { LayoutDashboard, Layers, Bot, BookOpen, Users, LogOut, Sparkles, Shield
 import { useAuth } from "../../context/AuthContext";
 
 export function Sidebar({ activeTab, onSelectTab, onGoToLanding }) {
-  const { user, company, logout } = useAuth();
+  const { user, company, logout, hasAnyPermission } = useAuth();
 
-  const navItems = [
-    { id: "overview", label: "Tổng quan", icon: LayoutDashboard },
-    { id: "services", label: "Quản lý Dịch vụ", icon: Layers },
-    { id: "conversations", label: "Cuộc trò chuyện", icon: MessagesSquare },
-    { id: "widget", label: "Giao diện Widget", icon: Palette },
-    { id: "agents", label: "Cấu hình Trợ lý AI", icon: Bot },
-    { id: "tools", label: "Công cụ & Hành động", icon: Wrench },
-    { id: "knowledge", label: "Kho Tri thức & RAG", icon: BookOpen },
+  const allNavItems = [
+    { id: "overview", label: "Tổng quan", icon: LayoutDashboard, visible: true },
+    {
+      id: "services",
+      label: "Quản lý Dịch vụ",
+      icon: Layers,
+      visible: hasAnyPermission("service:read", "service:create", "service:update", "service:delete"),
+    },
+    {
+      id: "conversations",
+      label: "Cuộc trò chuyện",
+      icon: MessagesSquare,
+      visible: hasAnyPermission("conversation:read", "conversation:update", "conversation:delete"),
+    },
+    {
+      id: "widget",
+      label: "Giao diện Widget",
+      icon: Palette,
+      visible: hasAnyPermission("widget:read", "widget:update"),
+    },
+    {
+      id: "agents",
+      label: "Cấu hình Trợ lý AI",
+      icon: Bot,
+      visible: hasAnyPermission("agent:read", "agent:configure", "agent:test"),
+    },
+    {
+      id: "tools",
+      label: "Công cụ & Hành động",
+      icon: Wrench,
+      visible: hasAnyPermission("tool:read", "tool:manage", "tool:test"),
+    },
+    {
+      id: "knowledge",
+      label: "Kho Tri thức & RAG",
+      icon: BookOpen,
+      visible: hasAnyPermission("knowledge:read", "knowledge:write", "knowledge:delete"),
+    },
+    {
+      id: "users",
+      label: "Phân quyền Nhân sự",
+      icon: Users,
+      visible: hasAnyPermission("user:read", "user:create", "user:update", "user:delete"),
+    },
   ];
 
-  if (user?.role === "SUPER_ADMIN") {
-    navItems.push({ id: "users", label: "Phân quyền Nhân sự", icon: Users });
-  }
+  const navItems = allNavItems.filter((item) => item.visible);
 
   const userInitial = (user?.full_name || user?.email || "U")[0].toUpperCase();
 
