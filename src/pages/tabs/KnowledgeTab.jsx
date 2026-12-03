@@ -28,6 +28,7 @@ export function KnowledgeTab({ services = [], preselectedServiceId, onKnowledgeC
   const knowledgeCacheRef = useRef({});
   const { showToast } = useToast();
   const { hasPermission } = useAuth();
+  const canReadKnowledge = hasPermission("knowledge:read");
   const canWriteKnowledge = hasPermission("knowledge:write");
   const canDeleteKnowledge = hasPermission("knowledge:delete");
   const canConfigureAgent = hasPermission("agent:configure");
@@ -76,11 +77,13 @@ export function KnowledgeTab({ services = [], preselectedServiceId, onKnowledgeC
 
       setAgent(targetAgent);
 
-      // Load chunks
+      // Load chunks (only if user holds knowledge:read)
       let docChunks = [];
-      if (targetAgent?.id) {
+      if (targetAgent?.id && canReadKnowledge) {
         docChunks = await apiRequest(`/api/v1/agents/${targetAgent.id}/documents`);
         setChunks(docChunks || []);
+      } else {
+        setChunks([]);
       }
 
       // Save to cache

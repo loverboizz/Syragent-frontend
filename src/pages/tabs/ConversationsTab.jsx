@@ -23,6 +23,7 @@ import { useAuth } from "../../context/AuthContext";
 
 export function ConversationsTab({ services = [], preselectedServiceId = null }) {
   const { hasPermission } = useAuth();
+  const canReadConversations = hasPermission("conversation:read");
   const canUpdateConversation = hasPermission("conversation:update");
   const canDeleteConversation = hasPermission("conversation:delete");
   const [conversations, setConversations] = useState([]);
@@ -59,6 +60,12 @@ export function ConversationsTab({ services = [], preselectedServiceId = null })
 
   // Fetch Conversation Sessions List
   const fetchConversations = async (silent = false) => {
+    if (!canReadConversations) {
+      setConversations([]);
+      setLoading(false);
+      setIsRefreshing(false);
+      return;
+    }
     if (silent) setIsRefreshing(true);
     else setLoading(true);
 

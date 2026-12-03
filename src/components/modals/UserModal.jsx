@@ -96,9 +96,28 @@ export function UserModal({ isOpen, onClose, editingUser = null, services = [], 
   const selectedPermSet = new Set(selectedPermissions);
 
   const togglePermission = (code) => {
-    setSelectedPermissions((prev) =>
-      prev.includes(code) ? prev.filter((p) => p !== code) : [...prev, code]
-    );
+    const [mod, action] = code.split(":");
+    const readCode = `${mod}:read`;
+    const canGrantRead = grantableCatalog.some((i) => i.code === readCode);
+
+    setSelectedPermissions((prev) => {
+      const isSelected = prev.includes(code);
+      if (isSelected) {
+        // Unchecking `<module>:read` also removes dependent write/update/delete/manage/test actions in the same module
+        if (action === "read") {
+          return prev.filter((p) => !p.startsWith(`${mod}:`));
+        }
+        return prev.filter((p) => p !== code);
+      } else {
+        // Checking any write/update/delete/manage/test action automatically grants `<module>:read` if available
+        const next = new Set(prev);
+        next.add(code);
+        if (action !== "read" && canGrantRead) {
+          next.add(readCode);
+        }
+        return Array.from(next);
+      }
+    });
   };
 
   const toggleModuleAll = (moduleItems) => {

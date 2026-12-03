@@ -213,6 +213,7 @@ export function ToolsTab({ services = [], preselectedServiceId }) {
 
   const { showToast } = useToast();
   const { hasPermission } = useAuth();
+  const canReadTools = hasPermission("tool:read");
   const canManageTools = hasPermission("tool:manage");
   const canTestTools = hasPermission("tool:test");
   const canConfigureAgent = hasPermission("agent:configure");
@@ -234,6 +235,11 @@ export function ToolsTab({ services = [], preselectedServiceId }) {
 
   const fetchTools = async () => {
     if (!selectedServiceId) return;
+    if (!canReadTools) {
+      setTools([]);
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     setNoAgentWarning(false);
     try {

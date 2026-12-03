@@ -21,6 +21,7 @@ export function UsersTab({ reloadKey = 0, services = [], onOpenCreateUser, onOpe
   const { showToast } = useToast();
   const { user: currentUser, hasPermission } = useAuth();
 
+  const canReadUsers = hasPermission("user:read");
   const canCreate = hasPermission("user:create");
   const canUpdate = hasPermission("user:update");
   const canDelete = hasPermission("user:delete");
@@ -34,6 +35,11 @@ export function UsersTab({ reloadKey = 0, services = [], onOpenCreateUser, onOpe
   }, [services]);
 
   const loadUsers = useCallback(async () => {
+    if (!canReadUsers) {
+      setUsers([]);
+      setLoading(false);
+      return;
+    }
     try {
       setLoading(true);
       const data = await apiRequest("/api/v1/users/");
@@ -43,7 +49,7 @@ export function UsersTab({ reloadKey = 0, services = [], onOpenCreateUser, onOpe
     } finally {
       setLoading(false);
     }
-  }, [showToast]);
+  }, [canReadUsers, showToast]);
 
   useEffect(() => {
     loadUsers();
