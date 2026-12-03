@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useMemo } from "react";
 import { Sidebar } from "../components/layout/Sidebar";
 import { Header } from "../components/layout/Header";
 import { OverviewTab } from "./tabs/OverviewTab";
@@ -14,8 +14,10 @@ import { ServiceModal } from "../components/modals/ServiceModal";
 import { EmbedModal } from "../components/modals/EmbedModal";
 import { UserModal } from "../components/modals/UserModal";
 import { apiRequest } from "../api/client";
+import { useAuth, SERVICE_ACCESS_PERMISSIONS } from "../context/AuthContext";
 
 export function DashboardPage({ onGoToLanding }) {
+  const { hasPermission, hasAnyPermission, refreshUser } = useAuth();
   const [activeTab, setActiveTab] = useState("overview");
 
   // Global Data Store
@@ -33,12 +35,37 @@ export function DashboardPage({ onGoToLanding }) {
   const [embedService, setEmbedService] = useState(null);
 
   const [isUserModalOpen, setIsUserModalOpen] = useState(false);
+  const [editingUser, setEditingUser] = useState(null);
+  const [usersReloadKey, setUsersReloadKey] = useState(0);
 
   // Selected Service for cross-tab jumping
   const [jumpServiceId, setJumpServiceId] = useState(null);
 
-  // Fetch Services and Stats concurrently
-  const fetchData = async (silent = false) => {
+  const canListServices = hasAnyPermission(...SERVICE_ACCESS_PERMISSIONS);
+
+  const allowedTabs = useMemo(
+    () => ({
+      overview: true,
+      services: hasAnyPermission("service:read", "service:create", "service:update", "service:delete"),
+      conversations: hasAnyPermission("conversation:read", "conversation:update", "conversation:delete"),
+      widget: hasAnyPermission("widget:read", "widget:update"),
+      agents: hasAnyPermission("agent:read", "agent:configure", "agent:test"),
+      tools: hasAnyPermission("tool:read", "tool:manage", "tool:test"),
+      knowledge: hasAnyPermission("knowledge:read", "knowledge:write", "knowledge:delete"),
+      users: hasAnyPermission("user:read", "user:create", "user:update", "user:delete"),
+    }),
+    [hasAnyPermission]
+  );
+
+  // Fallback to overview if user no longer has permission for activeTab
+  useEffect(() => {
+    if (!allowedTabs[activeTab]) {
+      setActiveTab("overview");
+    }
+  }, [activeTab, allowedTabs]);
+
+  // Fetch Services and Stats concurrently (and sync latest user permissions on manual refresh)
+  const fetchData = async (silent = false, syncProfile = false) => {
     if (silent) {
       setIsRefreshing(true);
     } else {
@@ -46,8 +73,11 @@ export function DashboardPage({ onGoToLanding }) {
     }
 
     try {
+      if (syncProfile) {
+        await refreshUser();
+      }
       const [srvData, statsData] = await Promise.all([
-        apiRequest("/api/v1/services/"),
+        canListServices ? apiRequest("/api/v1/services/").catch(() => []) : Promise.resolve([]),
         apiRequest("/api/v1/services/stats").catch(() => null),
       ]);
       setServices(srvData || []);
@@ -61,63 +91,88 @@ export function DashboardPage({ onGoToLanding }) {
     }
   };
 
-  // Initial fetch on mount
+  // Initial fetch on mount or when service access permission changes
   useEffect(() => {
     fetchData(false);
-  }, []);
+  }, [canListServices]);
 
   // Auto-sync on Window Focus (SWR pattern) with 30s throttle
   useEffect(() => {
     const handleFocus = () => {
       if (Date.now() - lastFetchTimeRef.current > 30000) {
-        fetchData(true);
+        fetchData(true, true);
       }
     };
     window.addEventListener("focus", handleFocus);
     return () => window.removeEventListener("focus", handleFocus);
-  }, []);
+  }, [canListServices]);
 
   const handleOpenCreateService = () => {
+    if (!hasPermission("service:create")) return;
     setEditingService(null);
     setIsServiceModalOpen(true);
   };
 
   const handleOpenEditService = (service) => {
+    if (!hasPermission("service:update")) return;
     setEditingService(service);
     setIsServiceModalOpen(true);
   };
 
   const handleOpenEmbedModal = (service) => {
+    if (!hasPermission("service:read")) return;
     setEmbedService(service);
     setIsEmbedModalOpen(true);
   };
 
+  const handleOpenCreateUser = () => {
+    if (!hasPermission("user:create")) return;
+    setEditingUser(null);
+    setIsUserModalOpen(true);
+  };
+
+  const handleOpenEditUser = (targetUser) => {
+    if (!hasPermission("user:update")) return;
+    setEditingUser(targetUser);
+    setIsUserModalOpen(true);
+  };
+
   const handleGoToAgent = (serviceId) => {
+    if (!allowedTabs.agents) return;
     setJumpServiceId(serviceId);
     setActiveTab("agents");
   };
 
   const handleGoToKnowledge = (serviceId) => {
+    if (!allowedTabs.knowledge) return;
     setJumpServiceId(serviceId);
     setActiveTab("knowledge");
   };
 
   const handleGoToTools = (serviceId) => {
+    if (!allowedTabs.tools) return;
     setJumpServiceId(serviceId);
     setActiveTab("tools");
   };
 
   const handleGoToWidget = (serviceId) => {
+    if (!allowedTabs.widget) return;
     setJumpServiceId(serviceId);
     setActiveTab("widget");
   };
 
   const handleGoToConversations = (serviceId) => {
+    if (!allowedTabs.conversations) return;
     setJumpServiceId(serviceId);
     setActiveTab("conversations");
   };
 
   const handleServiceSuccess = () => {
+    fetchData(true);
+  };
+
+  const handleUserSaved = () => {
+    setUsersReloadKey((k) => k + 1);
     fetchData(true);
   };
 
@@ -130,11 +185,11 @@ export function DashboardPage({ onGoToLanding }) {
       <div className="flex-1 flex flex-col h-screen overflow-hidden min-w-0">
         <Header
           activeTab={activeTab}
-          onRefresh={() => fetchData(true)}
+          onRefresh={() => fetchData(true, true)}
           isRefreshing={isRefreshing}
         />
 
-        {/* Keep-Alive Mounted Tabs Container (Zero-Latency tab switching) */}
+        {/* Keep-Alive Mounted Tabs Container (Zero-Latency tab switching, permission-gated) */}
         <main className="flex-1 overflow-y-auto p-6 sm:p-8 custom-scrollbar">
           <div className={activeTab === "overview" ? "block" : "hidden"}>
             <OverviewTab
@@ -147,63 +202,82 @@ export function DashboardPage({ onGoToLanding }) {
             />
           </div>
 
-          <div className={activeTab === "services" ? "block" : "hidden"}>
-            <ServicesTab
-              services={services}
-              loading={loadingData}
-              onReloadServices={() => fetchData(true)}
-              onOpenCreate={handleOpenCreateService}
-              onOpenEdit={handleOpenEditService}
-              onOpenEmbed={handleOpenEmbedModal}
-              onGoToAgent={handleGoToAgent}
-              onGoToTools={handleGoToTools}
-              onGoToKnowledge={handleGoToKnowledge}
-              onGoToWidget={handleGoToWidget}
-              onGoToConversations={handleGoToConversations}
-            />
-          </div>
+          {allowedTabs.services && (
+            <div className={activeTab === "services" ? "block" : "hidden"}>
+              <ServicesTab
+                services={services}
+                loading={loadingData}
+                onReloadServices={() => fetchData(true)}
+                onOpenCreate={handleOpenCreateService}
+                onOpenEdit={handleOpenEditService}
+                onOpenEmbed={handleOpenEmbedModal}
+                onGoToAgent={handleGoToAgent}
+                onGoToTools={handleGoToTools}
+                onGoToKnowledge={handleGoToKnowledge}
+                onGoToWidget={handleGoToWidget}
+                onGoToConversations={handleGoToConversations}
+              />
+            </div>
+          )}
 
-          <div className={activeTab === "conversations" ? "block" : "hidden"}>
-            <ConversationsTab
-              services={services}
-              preselectedServiceId={jumpServiceId}
-            />
-          </div>
+          {allowedTabs.conversations && (
+            <div className={activeTab === "conversations" ? "block" : "hidden"}>
+              <ConversationsTab
+                services={services}
+                preselectedServiceId={jumpServiceId}
+              />
+            </div>
+          )}
 
-          <div className={activeTab === "widget" ? "block" : "hidden"}>
-            <WidgetCustomizerTab
-              services={services}
-              preselectedServiceId={jumpServiceId}
-              onConfigSaved={() => fetchData(true)}
-            />
-          </div>
+          {allowedTabs.widget && (
+            <div className={activeTab === "widget" ? "block" : "hidden"}>
+              <WidgetCustomizerTab
+                services={services}
+                preselectedServiceId={jumpServiceId}
+                onConfigSaved={() => fetchData(true)}
+              />
+            </div>
+          )}
 
-          <div className={activeTab === "agents" ? "block" : "hidden"}>
-            <AgentConfigTab
-              services={services}
-              preselectedServiceId={jumpServiceId}
-              onConfigSaved={() => fetchData(true)}
-            />
-          </div>
+          {allowedTabs.agents && (
+            <div className={activeTab === "agents" ? "block" : "hidden"}>
+              <AgentConfigTab
+                services={services}
+                preselectedServiceId={jumpServiceId}
+                onConfigSaved={() => fetchData(true)}
+              />
+            </div>
+          )}
 
-          <div className={activeTab === "tools" ? "block" : "hidden"}>
-            <ToolsTab
-              services={services}
-              preselectedServiceId={jumpServiceId}
-            />
-          </div>
+          {allowedTabs.tools && (
+            <div className={activeTab === "tools" ? "block" : "hidden"}>
+              <ToolsTab
+                services={services}
+                preselectedServiceId={jumpServiceId}
+              />
+            </div>
+          )}
 
-          <div className={activeTab === "knowledge" ? "block" : "hidden"}>
-            <KnowledgeTab
-              services={services}
-              preselectedServiceId={jumpServiceId}
-              onKnowledgeChanged={() => fetchData(true)}
-            />
-          </div>
+          {allowedTabs.knowledge && (
+            <div className={activeTab === "knowledge" ? "block" : "hidden"}>
+              <KnowledgeTab
+                services={services}
+                preselectedServiceId={jumpServiceId}
+                onKnowledgeChanged={() => fetchData(true)}
+              />
+            </div>
+          )}
 
-          <div className={activeTab === "users" ? "block" : "hidden"}>
-            <UsersTab onOpenCreateUser={() => setIsUserModalOpen(true)} />
-          </div>
+          {allowedTabs.users && (
+            <div className={activeTab === "users" ? "block" : "hidden"}>
+              <UsersTab
+                reloadKey={usersReloadKey}
+                services={services}
+                onOpenCreateUser={handleOpenCreateUser}
+                onOpenEditUser={handleOpenEditUser}
+              />
+            </div>
+          )}
         </main>
       </div>
 
@@ -223,8 +297,13 @@ export function DashboardPage({ onGoToLanding }) {
 
       <UserModal
         isOpen={isUserModalOpen}
-        onClose={() => setIsUserModalOpen(false)}
-        onSuccess={() => fetchData(true)}
+        onClose={() => {
+          setIsUserModalOpen(false);
+          setEditingUser(null);
+        }}
+        editingUser={editingUser}
+        services={services}
+        onSuccess={handleUserSaved}
       />
     </div>
   );

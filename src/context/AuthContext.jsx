@@ -1,8 +1,29 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
+import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from "react";
 import { apiRequest, setAuthSession, clearAuthSession, getToken, getUser } from "../api/client";
 import { useToast } from "./ToastContext";
 
 const AuthContext = createContext(null);
+
+export const SERVICE_ACCESS_PERMISSIONS = [
+  "service:read",
+  "service:create",
+  "service:update",
+  "service:delete",
+  "widget:read",
+  "widget:update",
+  "agent:read",
+  "agent:configure",
+  "agent:test",
+  "knowledge:read",
+  "knowledge:write",
+  "knowledge:delete",
+  "tool:read",
+  "tool:manage",
+  "tool:test",
+  "conversation:read",
+  "conversation:update",
+  "conversation:delete",
+];
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(getUser);
@@ -16,7 +37,7 @@ export function AuthProvider({ children }) {
       setUser(null);
       setCompany(null);
       setLoading(false);
-      return;
+      return null;
     }
 
     try {
@@ -27,11 +48,13 @@ export function AuthProvider({ children }) {
       setUser(userData);
       setCompany(companyData);
       setAuthSession(token, userData);
+      return userData;
     } catch (err) {
       console.error("Auth profile fetch error:", err);
       clearAuthSession();
       setUser(null);
       setCompany(null);
+      return null;
     } finally {
       setLoading(false);
     }
@@ -56,11 +79,12 @@ export function AuthProvider({ children }) {
       json: { email, password },
     });
 
-    if (res.access_token) {
-      setAuthSession(res.access_token, res.user);
-      setUser(res.user);
-      await fetchProfile();
-      showToast(`Chào mừng ${res.user.full_name || res.user.email} trở lại!`, "success");
+    if (res?.access_token) {
+      setAuthSession(res.access_token, res.user || null);
+      if (res.user) setUser(res.user);
+      const profile = (await fetchProfile()) || res.user;
+      const displayName = profile?.full_name || profile?.email || email;
+      showToast(`Chào mừng ${displayName} trở lại!`, "success");
       return true;
     }
     return false;
@@ -72,9 +96,9 @@ export function AuthProvider({ children }) {
       json: { full_name, email, password, company_name },
     });
 
-    if (res.access_token) {
-      setAuthSession(res.access_token, res.user);
-      setUser(res.user);
+    if (res?.access_token) {
+      setAuthSession(res.access_token, res.user || null);
+      if (res.user) setUser(res.user);
       await fetchProfile();
       showToast(`Đăng ký thành công! Chào mừng công ty ${company_name}.`, "success");
       return true;
@@ -89,6 +113,48 @@ export function AuthProvider({ children }) {
     showToast("Đã đăng xuất khỏi hệ thống.", "info");
   };
 
+  const isSuperAdmin = user?.role === "SUPER_ADMIN";
+  const permissions = useMemo(() => user?.permissions || [], [user]);
+  const permissionSet = useMemo(() => new Set(permissions), [permissions]);
+
+  const hasPermission = useCallback(
+    (perm) => {
+      if (!user) return false;
+      if (user.role === "SUPER_ADMIN") return true;
+      return permissionSet.has(perm);
+    },
+    [user, permissionSet]
+  );
+
+  const hasAnyPermission = useCallback(
+    (...perms) => {
+      if (!user) return false;
+      if (user.role === "SUPER_ADMIN") return true;
+      return perms.some((p) => permissionSet.has(p));
+    },
+    [user, permissionSet]
+  );
+
+  const hasAllPermissions = useCallback(
+    (...perms) => {
+      if (!user) return false;
+      if (user.role === "SUPER_ADMIN") return true;
+      return perms.every((p) => permissionSet.has(p));
+    },
+    [user, permissionSet]
+  );
+
+  const canAccessService = useCallback(
+    (serviceId) => {
+      if (!user) return false;
+      if (user.role === "SUPER_ADMIN" || user.service_scope_mode !== "SELECTED") {
+        return true;
+      }
+      return (user.allowed_service_ids || []).includes(serviceId);
+    },
+    [user]
+  );
+
   return (
     <AuthContext.Provider
       value={{
@@ -100,6 +166,12 @@ export function AuthProvider({ children }) {
         logout,
         refreshUser: fetchProfile,
         isAuthenticated: !!user,
+        isSuperAdmin,
+        permissions,
+        hasPermission,
+        hasAnyPermission,
+        hasAllPermissions,
+        canAccessService,
       }}
     >
       {children}
@@ -114,4 +186,3 @@ export function useAuth() {
   }
   return context;
 }
-

@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { apiRequest } from "../../api/client";
 import { useToast } from "../../context/ToastContext";
+import { useAuth } from "../../context/AuthContext";
 
 export const MANAGED_MODELS = [
   {
@@ -121,6 +122,9 @@ export function AgentConfigTab({ services = [], preselectedServiceId, onConfigSa
 
   const agentCacheRef = useRef({});
   const { showToast } = useToast();
+  const { hasPermission } = useAuth();
+  const canConfigureAgent = hasPermission("agent:configure");
+  const canTestAgent = hasPermission("agent:test");
 
   const selectedService = services.find((s) => s.id === selectedServiceId) || services[0];
   const selectedModelMeta =
@@ -457,16 +461,20 @@ export function AgentConfigTab({ services = [], preselectedServiceId, onConfigSa
                 {/* Submit Button */}
                 <div className="pt-1 flex items-center justify-between gap-4">
                   <span className="text-[11px] text-slate-400">
-                    Mọi thay đổi sẽ có hiệu lực ngay lập tức trên Widget của dịch vụ.
+                    {canConfigureAgent
+                      ? "Mọi thay đổi sẽ có hiệu lực ngay lập tức trên Widget của dịch vụ."
+                      : "Chế độ chỉ xem: Bạn chưa được cấp quyền agent:configure để lưu cấu hình."}
                   </span>
-                  <button
-                    type="submit"
-                    disabled={saving}
-                    className="px-6 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-semibold text-xs shadow-md shadow-sky-600/20 transition-all flex items-center gap-2 disabled:opacity-50 cursor-pointer shrink-0"
-                  >
-                    <Save className="w-4 h-4" />
-                    <span>{saving ? "Đang lưu..." : "Lưu Cấu Hình Trợ Lý AI"}</span>
-                  </button>
+                  {canConfigureAgent && (
+                    <button
+                      type="submit"
+                      disabled={saving}
+                      className="px-6 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-semibold text-xs shadow-md shadow-sky-600/20 transition-all flex items-center gap-2 disabled:opacity-50 cursor-pointer shrink-0"
+                    >
+                      <Save className="w-4 h-4" />
+                      <span>{saving ? "Đang lưu..." : "Lưu Cấu Hình Trợ Lý AI"}</span>
+                    </button>
+                  )}
                 </div>
               </form>
             )}
@@ -607,26 +615,32 @@ export function AgentConfigTab({ services = [], preselectedServiceId, onConfigSa
             </div>
 
             {/* Input Form */}
-            <form
-              onSubmit={handleSendTestMessage}
-              className="p-3 bg-white border-t border-slate-200/80 flex items-center gap-2"
-            >
-              <input
-                type="text"
-                value={testInput}
-                onChange={(e) => setTestInput(e.target.value)}
-                placeholder="Nhập câu hỏi thử nghiệm cho Agent..."
-                className="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-sky-500 outline-none"
-              />
-              <button
-                type="submit"
-                disabled={testingChat || !testInput.trim()}
-                className="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-semibold text-xs transition-all disabled:opacity-50 flex items-center gap-1.5 cursor-pointer shrink-0"
+            {canTestAgent ? (
+              <form
+                onSubmit={handleSendTestMessage}
+                className="p-3 bg-white border-t border-slate-200/80 flex items-center gap-2"
               >
-                <Send className="w-3.5 h-3.5" />
-                <span>Gửi</span>
-              </button>
-            </form>
+                <input
+                  type="text"
+                  value={testInput}
+                  onChange={(e) => setTestInput(e.target.value)}
+                  placeholder="Nhập câu hỏi thử nghiệm cho Agent..."
+                  className="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-sky-500 outline-none"
+                />
+                <button
+                  type="submit"
+                  disabled={testingChat || !testInput.trim()}
+                  className="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-semibold text-xs transition-all disabled:opacity-50 flex items-center gap-1.5 cursor-pointer shrink-0"
+                >
+                  <Send className="w-3.5 h-3.5" />
+                  <span>Gửi</span>
+                </button>
+              </form>
+            ) : (
+              <div className="p-3 bg-slate-50 border-t border-slate-200/80 text-center text-[11px] text-slate-500">
+                Bạn chưa được cấp quyền <code className="font-mono">agent:test</code> để chat kiểm thử.
+              </div>
+            )}
           </div>
         </div>
       </div>

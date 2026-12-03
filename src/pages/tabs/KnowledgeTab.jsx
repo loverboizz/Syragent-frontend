@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { apiRequest } from "../../api/client";
 import { useToast } from "../../context/ToastContext";
+import { useAuth } from "../../context/AuthContext";
 
 export function KnowledgeTab({ services = [], preselectedServiceId, onKnowledgeChanged }) {
   const [selectedServiceId, setSelectedServiceId] = useState(preselectedServiceId || (services[0]?.id || ""));
@@ -26,6 +27,10 @@ export function KnowledgeTab({ services = [], preselectedServiceId, onKnowledgeC
   const fileInputRef = useRef(null);
   const knowledgeCacheRef = useRef({});
   const { showToast } = useToast();
+  const { hasPermission } = useAuth();
+  const canWriteKnowledge = hasPermission("knowledge:write");
+  const canDeleteKnowledge = hasPermission("knowledge:delete");
+  const canConfigureAgent = hasPermission("agent:configure");
 
   // Update selectedServiceId if not set and services arrived
   useEffect(() => {
@@ -57,8 +62,8 @@ export function KnowledgeTab({ services = [], preselectedServiceId, onKnowledgeC
       const srv = await apiRequest(`/api/v1/services/${selectedServiceId}`);
       let targetAgent = srv.agent;
 
-      // Auto-create agent if missing
-      if (!targetAgent) {
+      // Auto-create agent if missing and user has agent:configure permission
+      if (!targetAgent && canConfigureAgent) {
         targetAgent = await apiRequest("/api/v1/agents/", {
           method: "POST",
           json: {
@@ -229,6 +234,7 @@ export function KnowledgeTab({ services = [], preselectedServiceId, onKnowledgeC
       </div>
 
       {/* Drag & Drop Upload Zone */}
+      {canWriteKnowledge && (
       <div className="bg-white rounded-2xl border border-slate-200/90 p-6 sm:p-7 shadow-sm space-y-5">
         <div>
           <h4 className="font-bold text-sm text-slate-800 flex items-center gap-2">
@@ -335,6 +341,7 @@ export function KnowledgeTab({ services = [], preselectedServiceId, onKnowledgeC
           </div>
         )}
       </div>
+      )}
 
       {/* Vector Chunks Management Table */}
       <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
@@ -392,14 +399,18 @@ export function KnowledgeTab({ services = [], preselectedServiceId, onKnowledgeC
                       </span>
                     </td>
                     <td className="px-6 py-4 text-right">
-                      <button
-                        type="button"
-                        onClick={() => handleDeleteChunk(chunk.id)}
-                        className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors inline-flex items-center"
-                        title="Xóa đoạn tri thức này"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
+                      {canDeleteKnowledge ? (
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteChunk(chunk.id)}
+                          className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors inline-flex items-center"
+                          title="Xóa đoạn tri thức này"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      ) : (
+                        <span className="text-slate-300">—</span>
+                      )}
                     </td>
                   </tr>
                 ))

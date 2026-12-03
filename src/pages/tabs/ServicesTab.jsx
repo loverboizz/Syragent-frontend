@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { apiRequest } from "../../api/client";
 import { useToast } from "../../context/ToastContext";
+import { useAuth } from "../../context/AuthContext";
 
 export function ServicesTab({
   services: externalServices,
@@ -37,6 +38,16 @@ export function ServicesTab({
   const [search, setSearch] = useState("");
   const [openDropdownId, setOpenDropdownId] = useState(null);
   const { showToast } = useToast();
+  const { hasPermission, hasAnyPermission } = useAuth();
+  const canCreate = hasPermission("service:create");
+  const canUpdate = hasPermission("service:update");
+  const canDelete = hasPermission("service:delete");
+  const canRead = hasPermission("service:read");
+  const canOpenWidget = hasAnyPermission("widget:read", "widget:update");
+  const canOpenConversations = hasAnyPermission("conversation:read", "conversation:update", "conversation:delete");
+  const canOpenAgents = hasAnyPermission("agent:read", "agent:configure", "agent:test");
+  const canOpenTools = hasAnyPermission("tool:read", "tool:manage", "tool:test");
+  const canOpenKnowledge = hasAnyPermission("knowledge:read", "knowledge:write", "knowledge:delete");
 
   const services = externalServices !== undefined ? externalServices : internalServices;
   const loading = externalLoading !== undefined ? externalLoading : internalLoading;
@@ -132,13 +143,15 @@ export function ServicesTab({
             />
           </div>
 
-          <button
-            onClick={onOpenCreate}
-            className="px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white font-semibold text-xs rounded-xl shadow-md shadow-sky-600/20 transition-all flex items-center gap-2 shrink-0"
-          >
-            <Plus className="w-4 h-4" />
-            <span>Thêm Dịch Vụ Mới</span>
-          </button>
+          {canCreate && (
+            <button
+              onClick={onOpenCreate}
+              className="px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white font-semibold text-xs rounded-xl shadow-md shadow-sky-600/20 transition-all flex items-center gap-2 shrink-0"
+            >
+              <Plus className="w-4 h-4" />
+              <span>Thêm Dịch Vụ Mới</span>
+            </button>
+          )}
         </div>
       </div>
 
@@ -226,115 +239,133 @@ export function ServicesTab({
                           {isDropdownOpen && (
                             <div className="absolute right-0 top-full mt-1.5 w-52 bg-white rounded-xl shadow-2xl border border-slate-200 py-1.5 z-50 text-left divide-y divide-slate-100 animate-in fade-in zoom-in-95 duration-150">
                               <div className="py-1">
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setOpenDropdownId(null);
-                                    onOpenEdit(s);
-                                  }}
-                                  className="w-full px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-sky-50 hover:text-sky-700 flex items-center gap-2.5 transition-colors"
-                                >
-                                  <Edit2 className="w-3.5 h-3.5 text-slate-400" />
-                                  <span>Chỉnh sửa dịch vụ</span>
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setOpenDropdownId(null);
-                                    onOpenEmbed(s);
-                                  }}
-                                  className="w-full px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-sky-50 hover:text-sky-700 flex items-center gap-2.5 transition-colors"
-                                >
-                                  <Code2 className="w-3.5 h-3.5 text-slate-400" />
-                                  <span>Lấy mã nhúng Widget</span>
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setOpenDropdownId(null);
-                                    if (onGoToWidget) onGoToWidget(s.id);
-                                  }}
-                                  className="w-full px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-sky-50 hover:text-sky-700 flex items-center gap-2.5 transition-colors"
-                                >
-                                  <Palette className="w-3.5 h-3.5 text-slate-400" />
-                                  <span>Tùy biến Giao diện Widget</span>
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setOpenDropdownId(null);
-                                    if (onGoToConversations) onGoToConversations(s.id);
-                                  }}
-                                  className="w-full px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-sky-50 hover:text-sky-700 flex items-center gap-2.5 transition-colors"
-                                >
-                                  <MessagesSquare className="w-3.5 h-3.5 text-slate-400" />
-                                  <span>Xem các cuộc trò chuyện</span>
-                                </button>
-                              </div>
-
-                              <div className="py-1">
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setOpenDropdownId(null);
-                                    onGoToAgent(s.id);
-                                  }}
-                                  className="w-full px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-sky-50 hover:text-sky-700 flex items-center gap-2.5 transition-colors"
-                                >
-                                  <Bot className="w-3.5 h-3.5 text-slate-400" />
-                                  <span>Cấu hình Trợ lý AI</span>
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setOpenDropdownId(null);
-                                    if (onGoToTools) onGoToTools(s.id);
-                                  }}
-                                  className="w-full px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-sky-50 hover:text-sky-700 flex items-center gap-2.5 transition-colors"
-                                >
-                                  <Wrench className="w-3.5 h-3.5 text-slate-400" />
-                                  <span>Cấu hình Công cụ (Tools)</span>
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setOpenDropdownId(null);
-                                    onGoToKnowledge(s.id);
-                                  }}
-                                  className="w-full px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-sky-50 hover:text-sky-700 flex items-center gap-2.5 transition-colors"
-                                >
-                                  <BookOpen className="w-3.5 h-3.5 text-slate-400" />
-                                  <span>Nạp & Quản lý tri thức</span>
-                                </button>
-                              </div>
-
-                              <div className="py-1">
-                                {s.is_active ? (
+                                {canUpdate && (
                                   <button
                                     type="button"
                                     onClick={() => {
                                       setOpenDropdownId(null);
-                                      handleToggleStatus(s);
+                                      onOpenEdit(s);
                                     }}
-                                    className="w-full px-3.5 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 flex items-center gap-2.5 transition-colors"
+                                    className="w-full px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-sky-50 hover:text-sky-700 flex items-center gap-2.5 transition-colors"
                                   >
-                                    <PauseCircle className="w-3.5 h-3.5" />
-                                    <span>Tạm dừng dịch vụ</span>
+                                    <Edit2 className="w-3.5 h-3.5 text-slate-400" />
+                                    <span>Chỉnh sửa dịch vụ</span>
                                   </button>
-                                ) : (
+                                )}
+                                {canRead && (
                                   <button
                                     type="button"
                                     onClick={() => {
                                       setOpenDropdownId(null);
-                                      handleToggleStatus(s);
+                                      onOpenEmbed(s);
                                     }}
-                                    className="w-full px-3.5 py-2 text-xs font-semibold text-emerald-600 hover:bg-emerald-50 flex items-center gap-2.5 transition-colors"
+                                    className="w-full px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-sky-50 hover:text-sky-700 flex items-center gap-2.5 transition-colors"
                                   >
-                                    <PlayCircle className="w-3.5 h-3.5" />
-                                    <span>Kích hoạt lại dịch vụ</span>
+                                    <Code2 className="w-3.5 h-3.5 text-slate-400" />
+                                    <span>Lấy mã nhúng Widget</span>
+                                  </button>
+                                )}
+                                {canOpenWidget && (
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setOpenDropdownId(null);
+                                      if (onGoToWidget) onGoToWidget(s.id);
+                                    }}
+                                    className="w-full px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-sky-50 hover:text-sky-700 flex items-center gap-2.5 transition-colors"
+                                  >
+                                    <Palette className="w-3.5 h-3.5 text-slate-400" />
+                                    <span>Tùy biến Giao diện Widget</span>
+                                  </button>
+                                )}
+                                {canOpenConversations && (
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setOpenDropdownId(null);
+                                      if (onGoToConversations) onGoToConversations(s.id);
+                                    }}
+                                    className="w-full px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-sky-50 hover:text-sky-700 flex items-center gap-2.5 transition-colors"
+                                  >
+                                    <MessagesSquare className="w-3.5 h-3.5 text-slate-400" />
+                                    <span>Xem các cuộc trò chuyện</span>
                                   </button>
                                 )}
                               </div>
+
+                              {(canOpenAgents || canOpenTools || canOpenKnowledge) && (
+                                <div className="py-1">
+                                  {canOpenAgents && (
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        setOpenDropdownId(null);
+                                        onGoToAgent(s.id);
+                                      }}
+                                      className="w-full px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-sky-50 hover:text-sky-700 flex items-center gap-2.5 transition-colors"
+                                    >
+                                      <Bot className="w-3.5 h-3.5 text-slate-400" />
+                                      <span>Cấu hình Trợ lý AI</span>
+                                    </button>
+                                  )}
+                                  {canOpenTools && (
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        setOpenDropdownId(null);
+                                        if (onGoToTools) onGoToTools(s.id);
+                                      }}
+                                      className="w-full px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-sky-50 hover:text-sky-700 flex items-center gap-2.5 transition-colors"
+                                    >
+                                      <Wrench className="w-3.5 h-3.5 text-slate-400" />
+                                      <span>Cấu hình Công cụ (Tools)</span>
+                                    </button>
+                                  )}
+                                  {canOpenKnowledge && (
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        setOpenDropdownId(null);
+                                        onGoToKnowledge(s.id);
+                                      }}
+                                      className="w-full px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-sky-50 hover:text-sky-700 flex items-center gap-2.5 transition-colors"
+                                    >
+                                      <BookOpen className="w-3.5 h-3.5 text-slate-400" />
+                                      <span>Nạp & Quản lý tri thức</span>
+                                    </button>
+                                  )}
+                                </div>
+                              )}
+
+                              {((s.is_active && canDelete) || (!s.is_active && canUpdate)) && (
+                                <div className="py-1">
+                                  {s.is_active ? (
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        setOpenDropdownId(null);
+                                        handleToggleStatus(s);
+                                      }}
+                                      className="w-full px-3.5 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 flex items-center gap-2.5 transition-colors"
+                                    >
+                                      <PauseCircle className="w-3.5 h-3.5" />
+                                      <span>Tạm dừng dịch vụ</span>
+                                    </button>
+                                  ) : (
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        setOpenDropdownId(null);
+                                        handleToggleStatus(s);
+                                      }}
+                                      className="w-full px-3.5 py-2 text-xs font-semibold text-emerald-600 hover:bg-emerald-50 flex items-center gap-2.5 transition-colors"
+                                    >
+                                      <PlayCircle className="w-3.5 h-3.5" />
+                                      <span>Kích hoạt lại dịch vụ</span>
+                                    </button>
+                                  )}
+                                </div>
+                              )}
                             </div>
                           )}
                         </div>

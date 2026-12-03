@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { apiRequest } from "../../api/client";
 import { useToast } from "../../context/ToastContext";
+import { useAuth } from "../../context/AuthContext";
 
 const PRESET_COLORS = [
   { name: "Sky Blue", hex: "#0284c7" },
@@ -60,6 +61,8 @@ export function WidgetCustomizerTab({ services = [], preselectedServiceId, onCon
   const [previewMessages, setPreviewMessages] = useState([]);
   const [previewInput, setPreviewInput] = useState("");
   const { showToast } = useToast();
+  const { hasPermission } = useAuth();
+  const canUpdateWidget = hasPermission("widget:update");
 
   const selectedService = services.find((s) => s.id === selectedServiceId) || services[0];
 
@@ -128,7 +131,7 @@ export function WidgetCustomizerTab({ services = [], preselectedServiceId, onCon
         starter_prompts: starterPrompts,
       };
 
-      await apiRequest(`/api/v1/services/${selectedServiceId}`, {
+      await apiRequest(`/api/v1/services/${selectedServiceId}/widget-config`, {
         method: "PATCH",
         json: {
           widget_config: widgetConfigPayload,
@@ -540,16 +543,22 @@ export function WidgetCustomizerTab({ services = [], preselectedServiceId, onCon
               {scriptCode}
             </div>
 
-            <div className="pt-2 border-t border-slate-800 flex justify-end">
-              <button
-                onClick={handleSaveConfig}
-                disabled={saving}
-                className="w-full sm:w-auto px-6 py-3 bg-gradient-to-r from-sky-500 to-sky-600 hover:from-sky-600 hover:to-sky-700 text-white font-bold text-xs rounded-xl shadow-lg shadow-sky-600/30 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
-              >
-                <Save className="w-4 h-4" />
-                <span>{saving ? "Đang lưu cấu hình..." : "Lưu Cấu Hình Giao Diện Widget"}</span>
-              </button>
-            </div>
+            {canUpdateWidget ? (
+              <div className="pt-2 border-t border-slate-800 flex justify-end">
+                <button
+                  onClick={handleSaveConfig}
+                  disabled={saving}
+                  className="w-full sm:w-auto px-6 py-3 bg-gradient-to-r from-sky-500 to-sky-600 hover:from-sky-600 hover:to-sky-700 text-white font-bold text-xs rounded-xl shadow-lg shadow-sky-600/30 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                >
+                  <Save className="w-4 h-4" />
+                  <span>{saving ? "Đang lưu cấu hình..." : "Lưu Cấu Hình Giao Diện Widget"}</span>
+                </button>
+              </div>
+            ) : (
+              <div className="pt-2 border-t border-slate-800 text-[11px] text-amber-300/90">
+                Chế độ chỉ xem: Bạn chưa được cấp quyền <code className="font-mono">widget:update</code> để lưu thay đổi.
+              </div>
+            )}
           </div>
         </div>
 
