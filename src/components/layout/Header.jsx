@@ -9,6 +9,7 @@ const TAB_METADATA = {
   agents: { title: "Cấu Hình Trợ Lý AI", subtitle: "Lựa chọn mô hình ngôn ngữ lớn (LLM), tham số sinh và prompt hệ thống" },
   tools: { title: "Công Cụ & Hành Động (ReAct)", subtitle: "Cấu hình REST API ngoại vi, kiểm định JSON Schema và thử nghiệm Action Gateway" },
   knowledge: { title: "Kho Tri Thức & RAG", subtitle: "Nạp tài liệu Word, Excel, PDF và quản lý dữ liệu vector hóa" },
+  usage: { title: "Thống Kê Sử Dụng & Hạn Mức AI", subtitle: "Theo dõi token, chi phí ước tính, hiệu năng mô hình và kiểm soát quota" },
   users: { title: "Phân Quyền Nhân Sự", subtitle: "Danh sách quản trị viên và tài khoản vận hành phụ (Sub-Admin)" },
 };
 

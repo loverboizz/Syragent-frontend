@@ -1,5 +1,5 @@
 import React from "react";
-import { LayoutDashboard, Layers, Bot, BookOpen, Users, LogOut, Sparkles, ShieldCheck, Palette, MessagesSquare, Wrench } from "lucide-react";
+import { LayoutDashboard, Layers, Bot, BookOpen, Users, LogOut, Sparkles, ShieldCheck, Palette, MessagesSquare, Wrench, BarChart3 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 
 export function Sidebar({ activeTab, onSelectTab, onGoToLanding }) {
@@ -42,6 +42,12 @@ export function Sidebar({ activeTab, onSelectTab, onGoToLanding }) {
       label: "Kho Tri thức & RAG",
       icon: BookOpen,
       visible: hasAnyPermission("knowledge:read", "knowledge:write", "knowledge:delete"),
+    },
+    {
+      id: "usage",
+      label: "Thống kê & Hạn mức",
+      icon: BarChart3,
+      visible: hasAnyPermission("usage:read", "usage:manage"),
     },
     {
       id: "users",

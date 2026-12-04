@@ -23,6 +23,8 @@ export const SERVICE_ACCESS_PERMISSIONS = [
   "conversation:read",
   "conversation:update",
   "conversation:delete",
+  "usage:read",
+  "usage:manage",
 ];
 
 export function AuthProvider({ children }) {

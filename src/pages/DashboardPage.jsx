@@ -8,6 +8,7 @@ import { WidgetCustomizerTab } from "./tabs/WidgetCustomizerTab";
 import { AgentConfigTab } from "./tabs/AgentConfigTab";
 import { ToolsTab } from "./tabs/ToolsTab";
 import { KnowledgeTab } from "./tabs/KnowledgeTab";
+import { UsageTab } from "./tabs/UsageTab";
 import { UsersTab } from "./tabs/UsersTab";
 
 import { ServiceModal } from "../components/modals/ServiceModal";
@@ -52,6 +53,7 @@ export function DashboardPage({ onGoToLanding }) {
       agents: hasAnyPermission("agent:read", "agent:configure", "agent:test"),
       tools: hasAnyPermission("tool:read", "tool:manage", "tool:test"),
       knowledge: hasAnyPermission("knowledge:read", "knowledge:write", "knowledge:delete"),
+      usage: hasAnyPermission("usage:read", "usage:manage"),
       users: hasAnyPermission("user:read", "user:create", "user:update", "user:delete"),
     }),
     [hasAnyPermission]
@@ -265,6 +267,12 @@ export function DashboardPage({ onGoToLanding }) {
                 preselectedServiceId={jumpServiceId}
                 onKnowledgeChanged={() => fetchData(true)}
               />
+            </div>
+          )}
+
+          {allowedTabs.usage && (
+            <div className={activeTab === "usage" ? "block" : "hidden"}>
+              <UsageTab services={services} />
             </div>
           )}
 
