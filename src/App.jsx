@@ -4,7 +4,7 @@ import { ToastProvider } from "./context/ToastContext";
 import { LandingPage } from "./pages/LandingPage";
 import { LoginPage } from "./pages/LoginPage";
 import { DashboardPage } from "./pages/DashboardPage";
-import { Sparkles } from "lucide-react";
+import { BrandMark } from "./components/ui/BrandMark";
 
 function getNormalizedRoute() {
   if (typeof window === "undefined") return "/";
@@ -65,11 +65,9 @@ function RootContent() {
 
   if (loading) {
     return (
-      <div className="h-screen w-screen flex flex-col items-center justify-center bg-slate-950 text-white select-none">
-        <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-sky-600 to-cyan-400 flex items-center justify-center text-white shadow-xl shadow-sky-500/30 animate-pulse mb-4">
-          <Sparkles className="w-6 h-6" />
-        </div>
-        <p className="text-xs font-semibold text-slate-400 tracking-wider uppercase animate-pulse">
+      <div className="h-screen w-screen flex flex-col items-center justify-center bg-zinc-50 text-zinc-900 select-none">
+        <BrandMark className="w-10 h-10 mb-3" />
+        <p className="text-xs font-medium text-zinc-500">
           Đang khởi tạo phiên làm việc...
         </p>
       </div>

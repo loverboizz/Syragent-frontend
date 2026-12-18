@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useMemo } from "react";
-import { X, UserPlus, Shield, CheckSquare, Square, Layers, Globe, KeyRound } from "lucide-react";
+import { UserPlus, Shield, CheckSquare, Square, Layers, Globe, KeyRound } from "lucide-react";
 import { apiRequest } from "../../api/client";
 import { useToast } from "../../context/ToastContext";
 import { useAuth } from "../../context/AuthContext";
+import { ModalShell } from "../ui/ModalShell";
 
 export function UserModal({ isOpen, onClose, editingUser = null, services = [], onSuccess }) {
   const isEdit = !!editingUser;
@@ -194,34 +195,18 @@ export function UserModal({ isOpen, onClose, editingUser = null, services = [], 
   };
 
   return (
-    <div className="fixed inset-0 z-[99999] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 animate-in fade-in zoom-in-95 duration-200 overflow-hidden">
-        {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 shrink-0">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center font-bold">
-              {isEdit ? <KeyRound className="w-4 h-4" /> : <UserPlus className="w-4 h-4" />}
-            </div>
-            <div>
-              <h4 className="font-bold text-sm text-slate-800">
-                {isEdit ? "Cập Nhật Thông Tin & Phân Quyền Sub-Admin" : "Thêm Sub-Admin & Cấp Quyền Trực Tiếp"}
-              </h4>
-              <p className="text-[11px] text-slate-400">
-                {isEdit
-                  ? `Điều chỉnh quyền hạn và phạm vi dịch vụ cho ${editingUser.email}`
-                  : "Tích chọn chính xác các quyền chức năng và dịch vụ được phép truy cập"}
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-
+    <ModalShell
+      isOpen={isOpen}
+      onClose={onClose}
+      title={isEdit ? "Cập nhật thông tin & phân quyền Sub-Admin" : "Thêm Sub-Admin & cấp quyền trực tiếp"}
+      subtitle={
+        isEdit
+          ? `Điều chỉnh quyền hạn và phạm vi dịch vụ cho ${editingUser.email}`
+          : "Tích chọn chính xác các quyền chức năng và dịch vụ được phép truy cập"
+      }
+      icon={isEdit ? KeyRound : UserPlus}
+      maxWidth="max-w-2xl"
+    >
         {/* Scrollable Form Body */}
         <form onSubmit={handleSubmit} className="flex-1 flex flex-col min-h-0">
           <div className="flex-1 overflow-y-auto px-6 py-5 space-y-6 custom-scrollbar">
@@ -485,17 +470,16 @@ export function UserModal({ isOpen, onClose, editingUser = null, services = [], 
             <button
               type="submit"
               disabled={submitting}
-              className="px-5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-semibold text-xs shadow-md shadow-sky-600/20 transition-all flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
+              className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs transition-colors flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
             >
               {submitting
                 ? "Đang lưu..."
                 : isEdit
-                ? "Lưu Thay Đổi Quyền"
-                : "Tạo Sub-Admin & Cấp Quyền"}
+                ? "Lưu thay đổi quyền"
+                : "Tạo Sub-Admin & cấp quyền"}
             </button>
           </div>
         </form>
-      </div>
-    </div>
+    </ModalShell>
   );
 }

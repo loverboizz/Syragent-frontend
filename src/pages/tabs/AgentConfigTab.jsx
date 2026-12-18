@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import {
   Bot,
-  Sparkles,
+  SlidersHorizontal,
   Save,
   CheckCircle2,
   Sliders,
@@ -13,6 +13,9 @@ import {
   Zap,
   Layers,
   MessageSquare,
+  ChevronDown,
+  ChevronRight,
+  Terminal,
 } from "lucide-react";
 import { apiRequest } from "../../api/client";
 import { useToast } from "../../context/ToastContext";
@@ -119,6 +122,7 @@ export function AgentConfigTab({ services = [], preselectedServiceId, onConfigSa
   const [testMessages, setTestMessages] = useState([]);
   const [testInput, setTestInput] = useState("");
   const [testingChat, setTestingChat] = useState(false);
+  const [expandedTraces, setExpandedTraces] = useState({});
 
   const agentCacheRef = useRef({});
   const { showToast } = useToast();
@@ -224,6 +228,8 @@ export function AgentConfigTab({ services = [], preselectedServiceId, onConfigSa
         const payload = {
           llm_provider: llmProvider,
           model_name: modelName,
+          system_prompt: systemPrompt.trim() || null,
+          temperature: parseFloat(temperature),
         };
 
         await apiRequest(`/api/v1/agents/${agentId}`, {
@@ -236,6 +242,8 @@ export function AgentConfigTab({ services = [], preselectedServiceId, onConfigSa
           service_id: selectedServiceId,
           llm_provider: llmProvider,
           model_name: modelName,
+          system_prompt: systemPrompt.trim() || null,
+          temperature: parseFloat(temperature),
         };
 
         const newAgent = await apiRequest("/api/v1/agents/", {
@@ -273,6 +281,11 @@ export function AgentConfigTab({ services = [], preselectedServiceId, onConfigSa
       return;
     }
 
+    const recentHistory = testMessages
+      .filter((m) => !m.isError && m.content)
+      .slice(-6)
+      .map((m) => ({ role: m.role, content: m.content }));
+
     setTestMessages((prev) => [...prev, { role: "user", content: q }]);
     setTestInput("");
     setTestingChat(true);
@@ -280,7 +293,10 @@ export function AgentConfigTab({ services = [], preselectedServiceId, onConfigSa
     try {
       const res = await apiRequest(`/api/v1/agents/${agentId}/test-chat`, {
         method: "POST",
-        json: { question: q },
+        json: {
+          question: q,
+          chat_history: recentHistory.length > 0 ? recentHistory : undefined,
+        },
       });
       setTestMessages((prev) => [
         ...prev,
@@ -288,6 +304,7 @@ export function AgentConfigTab({ services = [], preselectedServiceId, onConfigSa
           role: "assistant",
           content: res.answer || "Không có phản hồi.",
           sources: res.sources || [],
+          traces: res.traces || null,
         },
       ]);
     } catch (err) {
@@ -295,7 +312,7 @@ export function AgentConfigTab({ services = [], preselectedServiceId, onConfigSa
         ...prev,
         {
           role: "assistant",
-          content: `⚠️ [Lỗi]: ${err.message || "Không thể kết nối tới mô hình AI."}`,
+          content: `[Lỗi]: ${err.message || "Không thể kết nối tới mô hình AI."}`,
           isError: true,
         },
       ]);
@@ -308,8 +325,8 @@ export function AgentConfigTab({ services = [], preselectedServiceId, onConfigSa
     <div className="space-y-6 max-w-7xl mx-auto">
       {/* Top Header */}
       <div>
-        <h3 className="text-base font-bold text-slate-800">Cấu Hình Mô Hình & Trợ Lý AI</h3>
-        <p className="text-xs text-slate-500 mt-0.5">
+        <h3 className="text-base font-bold text-zinc-900">Cấu Hình Mô Hình & Trợ Lý AI</h3>
+        <p className="text-xs text-zinc-500 mt-0.5">
           Lựa chọn mô hình ngôn ngữ lớn (LLM), tinh chỉnh chỉ đạo hệ thống (System Prompt) và kiểm thử phản hồi trực tiếp
         </p>
       </div>
@@ -319,14 +336,14 @@ export function AgentConfigTab({ services = [], preselectedServiceId, onConfigSa
         {/* LEFT COLUMN: Configuration Form */}
         <div className="lg:col-span-7 space-y-6">
           {/* 1. Service Selector Card */}
-          <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm">
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+          <div className="bg-white rounded-xl border border-zinc-200/90 p-5 shadow-hairline">
+            <label className="block text-xs font-bold text-zinc-700 uppercase tracking-wider mb-2">
               Chọn Dịch Vụ Cần Cấu Hình AI
             </label>
             <select
               value={selectedServiceId}
               onChange={(e) => setSelectedServiceId(e.target.value)}
-              className="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all bg-white"
+              className="w-full px-4 py-2.5 rounded-xl border border-zinc-300 text-xs font-semibold focus:ring-2 focus:ring-blue-600/15 focus:border-blue-600 outline-none transition-all bg-white"
             >
               {services.map((s) => (
                 <option key={s.id} value={s.id}>
@@ -337,9 +354,9 @@ export function AgentConfigTab({ services = [], preselectedServiceId, onConfigSa
           </div>
 
           {/* 2. Model & Prompt Configuration Card */}
-          <div className="bg-white rounded-2xl border border-slate-200/90 p-6 shadow-sm">
+          <div className="bg-white rounded-xl border border-zinc-200/90 p-6 shadow-hairline">
             {loading ? (
-              <div className="py-12 text-center text-xs text-slate-400">
+              <div className="py-12 text-center text-xs text-zinc-500">
                 Đang tải thông số cấu hình Agent...
               </div>
             ) : (
@@ -347,11 +364,11 @@ export function AgentConfigTab({ services = [], preselectedServiceId, onConfigSa
                 {/* Model Selection Dropdown List */}
                 <div>
                   <div className="flex items-center justify-between mb-2">
-                    <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
+                    <label className="block text-xs font-bold text-zinc-700 uppercase tracking-wider">
                       Chọn Mô Hình Ngôn Ngữ Lớn (LLM Model)
                     </label>
-                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-sky-700 bg-sky-50 px-2.5 py-0.5 rounded-full border border-sky-200">
-                      <Shield className="w-3 h-3 text-sky-600" />
+                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-200">
+                      <Shield className="w-3 h-3 text-blue-600" />
                       Syragent Managed AI
                     </span>
                   </div>
@@ -359,7 +376,7 @@ export function AgentConfigTab({ services = [], preselectedServiceId, onConfigSa
                   <select
                     value={modelName}
                     onChange={handleModelDropdownChange}
-                    className="w-full px-4 py-3 rounded-xl border border-slate-300 text-xs font-semibold text-slate-800 focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all bg-white cursor-pointer"
+                    className="w-full px-4 py-3 rounded-xl border border-zinc-300 text-xs font-semibold text-zinc-900 focus:ring-2 focus:ring-blue-600/15 focus:border-blue-600 outline-none transition-all bg-white cursor-pointer"
                   >
                     <optgroup label="Google DeepMind">
                       {MANAGED_MODELS.filter((m) => m.provider === "google").map((m) => (
@@ -391,7 +408,7 @@ export function AgentConfigTab({ services = [], preselectedServiceId, onConfigSa
                     </optgroup>
                   </select>
 
-                  <p className="text-[11px] text-slate-500 mt-2 leading-relaxed">
+                  <p className="text-[11px] text-zinc-500 mt-2 leading-relaxed">
                     {selectedModelMeta.description}
                   </p>
                 </div>
@@ -399,7 +416,7 @@ export function AgentConfigTab({ services = [], preselectedServiceId, onConfigSa
                 {/* System Prompt + Quick Templates */}
                 <div>
                   <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-                    <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
+                    <label className="block text-xs font-bold text-zinc-700 uppercase tracking-wider">
                       Chỉ Đạo Hệ Thống (System Prompt / Persona)
                     </label>
                     <div className="flex flex-wrap items-center gap-1.5">
@@ -408,7 +425,7 @@ export function AgentConfigTab({ services = [], preselectedServiceId, onConfigSa
                           key={tpl.label}
                           type="button"
                           onClick={() => setSystemPrompt(tpl.prompt)}
-                          className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-sky-50 text-slate-600 hover:text-sky-700 border border-slate-200/80 text-[10px] font-semibold transition-colors cursor-pointer"
+                          className="px-2.5 py-1 rounded-lg bg-zinc-100 hover:bg-blue-50 text-zinc-600 hover:text-blue-700 border border-zinc-200/80 text-[10px] font-semibold transition-colors cursor-pointer"
                         >
                           + {tpl.label}
                         </button>
@@ -420,21 +437,21 @@ export function AgentConfigTab({ services = [], preselectedServiceId, onConfigSa
                     value={systemPrompt}
                     onChange={(e) => setSystemPrompt(e.target.value)}
                     placeholder="Bạn là chuyên viên tư vấn chuyên nghiệp đại diện cho dịch vụ của công ty. Hãy trả lời lịch sự, chính xác và bám sát tài liệu..."
-                    className="w-full p-3.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-sky-500 outline-none leading-relaxed"
+                    className="w-full p-3.5 rounded-xl border border-zinc-300 text-xs focus:ring-2 focus:ring-sky-500 outline-none leading-relaxed"
                   />
-                  <p className="text-[11px] text-slate-400 mt-1">
+                  <p className="text-[11px] text-zinc-500 mt-1">
                     Hướng dẫn ngữ cảnh, phong cách giao tiếp và nguyên tắc trả lời của Trợ lý AI.
                   </p>
                 </div>
 
                 {/* Temperature Slider */}
-                <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/70">
+                <div className="p-4 rounded-xl bg-zinc-50 border border-zinc-200/70">
                   <div className="flex items-center justify-between mb-2">
-                    <label className="text-xs font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1.5">
-                      <Sliders className="w-3.5 h-3.5 text-sky-600" />
+                    <label className="text-xs font-bold text-zinc-700 uppercase tracking-wider flex items-center gap-1.5">
+                      <Sliders className="w-3.5 h-3.5 text-blue-600" />
                       <span>Độ Sáng Tạo (Temperature: {temperature})</span>
                     </label>
-                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-white text-slate-700 border border-slate-200">
+                    <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-white text-zinc-700 border border-zinc-200">
                       {temperature < 0.3
                         ? "Chính xác cao (Khuyên dùng cho RAG)"
                         : temperature > 0.7
@@ -449,9 +466,9 @@ export function AgentConfigTab({ services = [], preselectedServiceId, onConfigSa
                     step="0.05"
                     value={temperature}
                     onChange={(e) => setTemperature(e.target.value)}
-                    className="w-full accent-sky-600 cursor-pointer"
+                    className="w-full accent-blue-600 cursor-pointer"
                   />
-                  <div className="flex justify-between text-[10px] text-slate-400 mt-1">
+                  <div className="flex justify-between text-[11px] text-zinc-500 mt-1">
                     <span>0.0 (Bám sát tài liệu tuyệt đối)</span>
                     <span>0.5 (Tự nhiên)</span>
                     <span>1.0 (Đa dạng hóa câu chữ)</span>
@@ -460,7 +477,7 @@ export function AgentConfigTab({ services = [], preselectedServiceId, onConfigSa
 
                 {/* Submit Button */}
                 <div className="pt-1 flex items-center justify-between gap-4">
-                  <span className="text-[11px] text-slate-400">
+                  <span className="text-[11px] text-zinc-500">
                     {canConfigureAgent
                       ? "Mọi thay đổi sẽ có hiệu lực ngay lập tức trên Widget của dịch vụ."
                       : "Chế độ chỉ xem: Bạn chưa được cấp quyền agent:configure để lưu cấu hình."}
@@ -469,7 +486,7 @@ export function AgentConfigTab({ services = [], preselectedServiceId, onConfigSa
                     <button
                       type="submit"
                       disabled={saving}
-                      className="px-6 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-semibold text-xs shadow-md shadow-sky-600/20 transition-all flex items-center gap-2 disabled:opacity-50 cursor-pointer shrink-0"
+                      className="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs shadow-hairline transition-all flex items-center gap-2 disabled:opacity-50 cursor-pointer shrink-0"
                     >
                       <Save className="w-4 h-4" />
                       <span>{saving ? "Đang lưu..." : "Lưu Cấu Hình Trợ Lý AI"}</span>
@@ -484,15 +501,15 @@ export function AgentConfigTab({ services = [], preselectedServiceId, onConfigSa
         {/* RIGHT COLUMN: Active Model Spec Card + Live Test Playground */}
         <div className="lg:col-span-5 space-y-6">
           {/* 1. Selected Model Technical Specs Card */}
-          <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div className="bg-white rounded-xl border border-zinc-200/90 p-5 shadow-hairline space-y-4">
+            <div className="flex items-center justify-between border-b border-zinc-100 pb-3">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center border border-sky-100">
+                <div className="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center border border-blue-100">
                   <Cpu className="w-5 h-5" />
                 </div>
                 <div>
-                  <h4 className="text-xs font-bold text-slate-800">{selectedModelMeta.displayName}</h4>
-                  <p className="text-[11px] text-slate-400 font-medium">
+                  <h4 className="text-xs font-bold text-zinc-900">{selectedModelMeta.displayName}</h4>
+                  <p className="text-[11px] text-zinc-500 font-medium">
                     Nhà cung cấp: {selectedModelMeta.providerLabel}
                   </p>
                 </div>
@@ -503,57 +520,62 @@ export function AgentConfigTab({ services = [], preselectedServiceId, onConfigSa
             </div>
 
             <div className="grid grid-cols-2 gap-3 text-xs">
-              <div className="p-3 rounded-xl bg-slate-50 border border-slate-100">
-                <span className="text-[10px] font-bold text-slate-400 uppercase block">Mã Kỹ Thuật</span>
-                <span className="font-mono font-bold text-slate-700 text-[11px] mt-0.5 block truncate">
+              <div className="p-3 rounded-xl bg-zinc-50 border border-zinc-100">
+                <span className="text-[10px] font-bold text-zinc-500 uppercase block">Mã Kỹ Thuật</span>
+                <span className="font-mono font-bold text-zinc-700 text-[11px] mt-0.5 block truncate">
                   {selectedModelMeta.modelName.replace(/^models\//, "")}
                 </span>
               </div>
-              <div className="p-3 rounded-xl bg-slate-50 border border-slate-100">
-                <span className="text-[10px] font-bold text-slate-400 uppercase block">Tốc Độ Phản Hồi</span>
-                <span className="font-bold text-slate-700 text-[11px] mt-0.5 block">
+              <div className="p-3 rounded-xl bg-zinc-50 border border-zinc-100">
+                <span className="text-[10px] font-bold text-zinc-500 uppercase block">Tốc Độ Phản Hồi</span>
+                <span className="font-bold text-zinc-700 text-[11px] mt-0.5 block">
                   {selectedModelMeta.latency}
                 </span>
               </div>
-              <div className="p-3 rounded-xl bg-slate-50 border border-slate-100">
-                <span className="text-[10px] font-bold text-slate-400 uppercase block">Bộ Nhớ Ngữ Cảnh</span>
-                <span className="font-bold text-slate-700 text-[11px] mt-0.5 block">
+              <div className="p-3 rounded-xl bg-zinc-50 border border-zinc-100">
+                <span className="text-[10px] font-bold text-zinc-500 uppercase block">Bộ Nhớ Ngữ Cảnh</span>
+                <span className="font-bold text-zinc-700 text-[11px] mt-0.5 block">
                   {selectedModelMeta.contextWindow}
                 </span>
               </div>
-              <div className="p-3 rounded-xl bg-slate-50 border border-slate-100">
-                <span className="text-[10px] font-bold text-slate-400 uppercase block">Chế Độ Vận Hành</span>
+              <div className="p-3 rounded-xl bg-zinc-50 border border-zinc-100">
+                <span className="text-[10px] font-bold text-zinc-500 uppercase block">Chế Độ Vận Hành</span>
                 <span className="font-bold text-emerald-600 text-[11px] mt-0.5 block">
                   Managed Cloud
                 </span>
               </div>
             </div>
 
-            <div className="text-[11px] text-slate-500 bg-sky-50/60 border border-sky-100 rounded-xl px-3.5 py-2.5 flex items-center gap-2">
-              <Zap className="w-4 h-4 text-sky-600 shrink-0" />
+            <div className="text-[11px] text-zinc-500 bg-blue-50/60 border border-blue-100 rounded-xl px-3.5 py-2.5 flex items-center gap-2">
+              <Zap className="w-4 h-4 text-blue-600 shrink-0" />
               <span>
-                Năng lực: <strong className="text-slate-700">{selectedModelMeta.capabilities}</strong>
+                Năng lực: <strong className="text-zinc-700">{selectedModelMeta.capabilities}</strong>
               </span>
             </div>
           </div>
 
           {/* 2. Live AI Test Playground Card */}
-          <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden flex flex-col">
-            <div className="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <MessageSquare className="w-4 h-4 text-sky-400" />
-                <div>
-                  <h4 className="text-xs font-bold">Khung Chat Kiểm Thử Nhanh (Playground)</h4>
-                  <p className="text-[10px] text-slate-400">
-                    Test trực tiếp RAG & Model của dịch vụ "{selectedService?.name || "..."}"
+          <div className="bg-white rounded-xl border border-zinc-200/90 shadow-hairline overflow-hidden flex flex-col">
+            <div className="px-4 py-3 bg-zinc-50 border-b border-zinc-200/90 flex items-center justify-between">
+              <div className="flex items-center gap-2 min-w-0">
+                <MessageSquare className="w-4 h-4 text-blue-600 shrink-0" strokeWidth={1.75} />
+                <div className="min-w-0">
+                  <h4 className="text-xs font-semibold text-zinc-950 truncate">
+                    Playground kiểm thử đa lượt
+                  </h4>
+                  <p className="text-[11px] text-zinc-500 truncate">
+                    Test RAG, System Prompt & ReAct Tools của "{selectedService?.name || "..."}"
                   </p>
                 </div>
               </div>
               {testMessages.length > 0 && (
                 <button
                   type="button"
-                  onClick={() => setTestMessages([])}
-                  className="text-[11px] text-slate-300 hover:text-white inline-flex items-center gap-1 px-2 py-1 rounded-lg hover:bg-slate-800 transition-colors cursor-pointer"
+                  onClick={() => {
+                    setTestMessages([]);
+                    setExpandedTraces({});
+                  }}
+                  className="text-[11px] text-zinc-600 hover:text-zinc-950 inline-flex items-center gap-1 px-2 py-1 rounded-md hover:bg-zinc-200/70 transition-colors cursor-pointer shrink-0"
                   title="Xóa lịch sử thử nghiệm"
                 >
                   <RotateCcw className="w-3 h-3" />
@@ -563,52 +585,121 @@ export function AgentConfigTab({ services = [], preselectedServiceId, onConfigSa
             </div>
 
             {/* Messages Area */}
-            <div className="p-4 h-72 overflow-y-auto space-y-3 bg-slate-50/60 text-xs">
+            <div className="p-4 h-80 overflow-y-auto space-y-3 bg-zinc-50/60 text-xs custom-scrollbar">
               {testMessages.length === 0 ? (
-                <div className="h-full flex flex-col items-center justify-center text-center px-4 text-slate-400">
-                  <Bot className="w-8 h-8 text-slate-300 mb-2" />
-                  <p className="font-semibold text-slate-600 text-xs">
+                <div className="h-full flex flex-col items-center justify-center text-center px-4 text-zinc-500">
+                  <Bot className="w-7 h-7 text-zinc-300 mb-2" strokeWidth={1.75} />
+                  <p className="font-semibold text-zinc-700 text-xs">
                     Kiểm tra phản hồi của {selectedModelMeta.displayName}
                   </p>
-                  <p className="text-[11px] mt-1 leading-relaxed">
-                    Lưu cấu hình bên trái và gửi câu hỏi thử nghiệm bên dưới để kiểm tra độ chính xác của kho tri thức RAG.
+                  <p className="text-[11px] mt-1 leading-relaxed text-zinc-500">
+                    Bấm lưu cấu hình bên trái và gửi câu hỏi bên dưới. Playground hỗ trợ hội thoại nối tiếp nhiều lượt và hiển thị chi tiết ReAct Trace.
                   </p>
                 </div>
               ) : (
-                testMessages.map((msg, idx) => (
-                  <div
-                    key={idx}
-                    className={`flex flex-col ${msg.role === "user" ? "items-end" : "items-start"}`}
-                  >
+                testMessages.map((msg, idx) => {
+                  const trace = msg.traces;
+                  const isTraceOpen = !!expandedTraces[idx];
+                  const usage = trace?.usage;
+                  const toolSteps = (trace?.steps || []).filter((s) => s.phase === "TOOL_EXECUTION");
+
+                  return (
                     <div
-                      className={`max-w-[88%] rounded-2xl px-3.5 py-2.5 leading-relaxed ${
-                        msg.role === "user"
-                          ? "bg-sky-600 text-white rounded-br-xs"
-                          : msg.isError
-                          ? "bg-rose-50 text-rose-700 border border-rose-200 rounded-bl-xs"
-                          : "bg-white text-slate-800 border border-slate-200/90 shadow-2xs rounded-bl-xs"
-                      }`}
+                      key={idx}
+                      className={`flex flex-col ${msg.role === "user" ? "items-end" : "items-start"}`}
                     >
-                      <div className="whitespace-pre-wrap">{msg.content}</div>
-                      {msg.sources && msg.sources.length > 0 && (
-                        <div className="mt-2 pt-2 border-t border-slate-100 flex flex-wrap gap-1">
-                          {msg.sources.map((src, sIdx) => (
-                            <span
-                              key={sIdx}
-                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-sky-50 text-sky-700 border border-sky-200/70"
+                      <div
+                        className={`max-w-[90%] rounded-xl px-3.5 py-2.5 leading-relaxed ${
+                          msg.role === "user"
+                            ? "bg-blue-600 text-white rounded-br-sm"
+                            : msg.isError
+                            ? "bg-rose-50 text-rose-700 border border-rose-200 rounded-bl-sm"
+                            : "bg-white text-zinc-900 border border-zinc-200/90 shadow-hairline rounded-bl-sm"
+                        }`}
+                      >
+                        <div className="whitespace-pre-wrap">{msg.content}</div>
+                        {msg.sources && msg.sources.length > 0 && (
+                          <div className="mt-2 pt-2 border-t border-zinc-100 flex flex-wrap gap-1">
+                            {msg.sources.map((src, sIdx) => (
+                              <span
+                                key={sIdx}
+                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-medium bg-blue-50 text-blue-700 border border-blue-200/70"
+                              >
+                                <FileText className="w-2.5 h-2.5" />
+                                {src}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+
+                        {trace && !msg.isError && (
+                          <div className="mt-2 pt-2 border-t border-zinc-100">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setExpandedTraces((prev) => ({ ...prev, [idx]: !prev[idx] }))
+                              }
+                              className="inline-flex items-center gap-1.5 text-[10px] font-mono text-zinc-500 hover:text-zinc-900 transition-colors cursor-pointer"
                             >
-                              <FileText className="w-2.5 h-2.5" />
-                              {src}
-                            </span>
-                          ))}
-                        </div>
-                      )}
+                              {isTraceOpen ? (
+                                <ChevronDown className="w-3 h-3" />
+                              ) : (
+                                <ChevronRight className="w-3 h-3" />
+                              )}
+                              <Terminal className="w-3 h-3 text-blue-600" />
+                              <span>
+                                {usage?.model_name || selectedModelMeta.modelName}
+                                {trace.tool_calls_count > 0 ? ` · ${trace.tool_calls_count} tool` : ""}
+                                {trace.total_latency_ms ? ` · ${Math.round(trace.total_latency_ms)}ms` : ""}
+                                {usage?.total_tokens ? ` · ${usage.total_tokens} tok` : ""}
+                              </span>
+                            </button>
+
+                            {isTraceOpen && (
+                              <div className="mt-2 p-2.5 rounded-lg bg-zinc-50 border border-zinc-200/80 space-y-1.5 text-[10px] font-mono text-zinc-700">
+                                {usage && (
+                                  <div className="flex items-center justify-between text-zinc-600">
+                                    <span>Tokens (In / Out):</span>
+                                    <span className="font-semibold text-zinc-900 tabular-nums">
+                                      {usage.prompt_tokens} / {usage.completion_tokens}
+                                      {usage.is_estimated ? " (ước tính)" : ""}
+                                    </span>
+                                  </div>
+                                )}
+                                {toolSteps.length > 0 ? (
+                                  <div className="space-y-1 pt-1 border-t border-zinc-200/80">
+                                    {toolSteps.map((st, tIdx) => (
+                                      <div
+                                        key={tIdx}
+                                        className="flex items-center justify-between gap-2 bg-white px-2 py-1 rounded border border-zinc-200/70"
+                                      >
+                                        <span className="truncate font-semibold text-zinc-900">
+                                          {st.method} {st.tool_name}()
+                                        </span>
+                                        <span
+                                          className={`shrink-0 ${
+                                            st.error ? "text-rose-600" : "text-emerald-700"
+                                          }`}
+                                        >
+                                          HTTP {st.http_status || "ERR"} · {Math.round(st.latency_ms || 0)}ms
+                                        </span>
+                                      </div>
+                                    ))}
+                                  </div>
+                                ) : (
+                                  <div className="text-zinc-500">Không kích hoạt công cụ ngoại vi.</div>
+                                )}
+                              </div>
+                            )}
+                          </div>
+                        )}
+                      </div>
                     </div>
-                  </div>
-                ))
+                  );
+                })
               )}
               {testingChat && (
-                <div className="text-[11px] text-slate-400 italic px-2">
+                <div className="text-[11px] text-zinc-500 italic px-2">
                   {selectedModelMeta.displayName} đang suy luận...
                 </div>
               )}
@@ -618,26 +709,26 @@ export function AgentConfigTab({ services = [], preselectedServiceId, onConfigSa
             {canTestAgent ? (
               <form
                 onSubmit={handleSendTestMessage}
-                className="p-3 bg-white border-t border-slate-200/80 flex items-center gap-2"
+                className="p-3 bg-white border-t border-zinc-200/80 flex items-center gap-2"
               >
                 <input
                   type="text"
                   value={testInput}
                   onChange={(e) => setTestInput(e.target.value)}
                   placeholder="Nhập câu hỏi thử nghiệm cho Agent..."
-                  className="flex-1 px-3.5 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-sky-500 outline-none"
+                  className="flex-1 px-3.5 py-2 rounded-xl border border-zinc-300 text-xs focus:ring-2 focus:ring-sky-500 outline-none"
                 />
                 <button
                   type="submit"
                   disabled={testingChat || !testInput.trim()}
-                  className="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-semibold text-xs transition-all disabled:opacity-50 flex items-center gap-1.5 cursor-pointer shrink-0"
+                  className="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs transition-all disabled:opacity-50 flex items-center gap-1.5 cursor-pointer shrink-0"
                 >
                   <Send className="w-3.5 h-3.5" />
                   <span>Gửi</span>
                 </button>
               </form>
             ) : (
-              <div className="p-3 bg-slate-50 border-t border-slate-200/80 text-center text-[11px] text-slate-500">
+              <div className="p-3 bg-zinc-50 border-t border-zinc-200/80 text-center text-[11px] text-zinc-500">
                 Bạn chưa được cấp quyền <code className="font-mono">agent:test</code> để chat kiểm thử.
               </div>
             )}

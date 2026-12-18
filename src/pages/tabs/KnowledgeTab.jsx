@@ -5,7 +5,7 @@ import {
   Trash2,
   Database,
   Layers,
-  Sparkles,
+  SlidersHorizontal,
   CheckCircle2,
   FileSpreadsheet,
   FileCode,
@@ -200,7 +200,7 @@ export function KnowledgeTab({ services = [], preselectedServiceId, onKnowledgeC
       return <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600 shrink-0" />;
     }
     if (ext === "docx" || ext === "doc") {
-      return <FileText className="w-3.5 h-3.5 text-sky-600 shrink-0" />;
+      return <FileText className="w-3.5 h-3.5 text-blue-600 shrink-0" />;
     }
     if (ext === "html") {
       return <FileCode className="w-3.5 h-3.5 text-amber-600 shrink-0" />;
@@ -212,21 +212,21 @@ export function KnowledgeTab({ services = [], preselectedServiceId, onKnowledgeC
     <div className="space-y-6">
       {/* Top Header */}
       <div>
-        <h3 className="text-base font-bold text-slate-800">Kho Tri Thức & Nạp Dữ Liệu Vector (RAG)</h3>
-        <p className="text-xs text-slate-500 mt-0.5">
+        <h3 className="text-base font-bold text-zinc-900">Kho Tri Thức & Nạp Dữ Liệu Vector (RAG)</h3>
+        <p className="text-xs text-zinc-500 mt-0.5">
           Tải tài liệu nghiệp vụ lên để Trợ lý AI học và trích dẫn trả lời chính xác cho khách hàng
         </p>
       </div>
 
       {/* Select Service Dropdown */}
-      <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm">
-        <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+      <div className="bg-white rounded-xl border border-zinc-200/90 p-5 shadow-hairline">
+        <label className="block text-xs font-bold text-zinc-700 uppercase tracking-wider mb-2">
           Chọn Dịch Vụ Cần Nạp Tri Thức
         </label>
         <select
           value={selectedServiceId}
           onChange={(e) => setSelectedServiceId(e.target.value)}
-          className="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all bg-white"
+          className="w-full px-4 py-2.5 rounded-xl border border-zinc-300 text-xs font-semibold focus:ring-2 focus:ring-blue-600/15 focus:border-blue-600 outline-none transition-all bg-white"
         >
           {services.map((s) => (
             <option key={s.id} value={s.id}>
@@ -238,13 +238,13 @@ export function KnowledgeTab({ services = [], preselectedServiceId, onKnowledgeC
 
       {/* Drag & Drop Upload Zone */}
       {canWriteKnowledge && (
-      <div className="bg-white rounded-2xl border border-slate-200/90 p-6 sm:p-7 shadow-sm space-y-5">
+      <div className="bg-white rounded-xl border border-zinc-200/90 p-6 sm:p-7 shadow-hairline space-y-5">
         <div>
-          <h4 className="font-bold text-sm text-slate-800 flex items-center gap-2">
-            <UploadCloud className="w-4 h-4 text-sky-600" />
+          <h4 className="font-bold text-sm text-zinc-900 flex items-center gap-2">
+            <UploadCloud className="w-4 h-4 text-blue-600" />
             <span>Nạp Tài Liệu Hướng Dẫn & Báo Giá</span>
           </h4>
-          <p className="text-xs text-slate-400 mt-0.5">
+          <p className="text-xs text-zinc-500 mt-0.5">
             Hỗ trợ Word (.docx), Excel (.xlsx), PDF (.pdf), Text (.txt), HTML. Có thể chọn nhiều file cùng lúc.
           </p>
         </div>
@@ -259,8 +259,8 @@ export function KnowledgeTab({ services = [], preselectedServiceId, onKnowledgeC
           onDrop={handleDrop}
           onClick={() => fileInputRef.current?.click()}
           className={`border-2 border-dashed rounded-2xl p-8 text-center cursor-pointer transition-all flex flex-col items-center justify-center gap-3 ${isDragOver
-            ? "border-sky-500 bg-sky-50/60"
-            : "border-slate-300 hover:border-sky-500 hover:bg-slate-50/60"
+            ? "border-sky-500 bg-blue-50/60"
+            : "border-zinc-300 hover:border-sky-500 hover:bg-zinc-50/60"
             }`}
         >
           <input
@@ -271,15 +271,15 @@ export function KnowledgeTab({ services = [], preselectedServiceId, onKnowledgeC
             accept=".pdf,.docx,.xlsx,.txt,.html"
             className="hidden"
           />
-          <div className="w-12 h-12 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center shadow-inner">
+          <div className="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center shadow-inner">
             <UploadCloud className="w-6 h-6" />
           </div>
           <div>
-            <p className="text-xs font-bold text-slate-700">
+            <p className="text-xs font-bold text-zinc-700">
               Kéo & thả nhiều tệp tài liệu vào đây, hoặc{" "}
-              <span className="text-sky-600 hover:underline">chọn từ máy tính</span>
+              <span className="text-blue-600 hover:underline">chọn từ máy tính</span>
             </p>
-            <p className="text-[11px] text-slate-400 mt-1">
+            <p className="text-[11px] text-zinc-500 mt-1">
               Định dạng tối ưu: .docx (bảng biểu), .xlsx (bảng giá, nhân sự), .pdf (quy trình kỹ thuật)
             </p>
           </div>
@@ -288,12 +288,12 @@ export function KnowledgeTab({ services = [], preselectedServiceId, onKnowledgeC
         {/* Selected Files List Preview */}
         {selectedFiles.length > 0 && (
           <div className="space-y-3 pt-2">
-            <div className="flex items-center justify-between text-xs font-bold text-slate-700">
+            <div className="flex items-center justify-between text-xs font-bold text-zinc-700">
               <span>Danh sách file chờ tải lên ({selectedFiles.length})</span>
               <button
                 type="button"
                 onClick={() => setSelectedFiles([])}
-                className="text-[11px] text-slate-400 hover:text-rose-600"
+                className="text-[11px] text-zinc-500 hover:text-rose-600"
               >
                 Xóa tất cả
               </button>
@@ -303,14 +303,14 @@ export function KnowledgeTab({ services = [], preselectedServiceId, onKnowledgeC
               {selectedFiles.map((file, idx) => (
                 <div
                   key={idx}
-                  className="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs"
+                  className="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-zinc-200 bg-zinc-50 text-xs"
                 >
                   <div className="flex items-center gap-2 min-w-0">
                     {getFileBadgeIcon(file.name)}
-                    <span className="font-semibold text-slate-800 truncate" title={file.name}>
+                    <span className="font-semibold text-zinc-900 truncate" title={file.name}>
                       {file.name}
                     </span>
-                    <span className="text-[10px] text-slate-400 shrink-0">
+                    <span className="text-[11px] text-zinc-500 shrink-0">
                       ({(file.size / 1024).toFixed(1)} KB)
                     </span>
                   </div>
@@ -320,7 +320,7 @@ export function KnowledgeTab({ services = [], preselectedServiceId, onKnowledgeC
                       e.stopPropagation();
                       removeFile(idx);
                     }}
-                    className="text-slate-400 hover:text-rose-600 p-1 rounded transition-colors"
+                    className="text-zinc-400 hover:text-rose-600 p-1 rounded transition-colors"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -332,9 +332,9 @@ export function KnowledgeTab({ services = [], preselectedServiceId, onKnowledgeC
               type="button"
               disabled={uploading}
               onClick={handleUploadBatch}
-              className="w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-semibold text-xs shadow-md shadow-sky-600/20 transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+              className="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs shadow-hairline transition-all flex items-center justify-center gap-2 disabled:opacity-50"
             >
-              <Sparkles className="w-4 h-4" />
+              <Layers className="w-4 h-4" />
               <span>
                 {uploading
                   ? `Đang trích xuất & Vector hóa ${selectedFiles.length} tệp...`
@@ -347,17 +347,17 @@ export function KnowledgeTab({ services = [], preselectedServiceId, onKnowledgeC
       )}
 
       {/* Vector Chunks Management Table */}
-      <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
-        <div className="p-5 border-b border-slate-100 flex items-center justify-between">
+      <div className="bg-white rounded-xl border border-zinc-200/90 shadow-hairline overflow-hidden">
+        <div className="p-5 border-b border-zinc-100 flex items-center justify-between">
           <div>
-            <h4 className="font-bold text-sm text-slate-800">Dữ Liệu Đoạn Tri Thức Đã Vector Hóa</h4>
-            <p className="text-xs text-slate-400">
+            <h4 className="font-bold text-sm text-zinc-900">Dữ Liệu Đoạn Tri Thức Đã Vector Hóa</h4>
+            <p className="text-xs text-zinc-500">
               Tổng số {chunks.length} đoạn tri thức trong kho vector (Supabase pgvector)
             </p>
           </div>
           <button
             onClick={loadAgentAndChunks}
-            className="text-xs font-semibold text-sky-600 hover:text-sky-800 transition-colors"
+            className="text-xs font-semibold text-blue-600 hover:text-sky-800 transition-colors"
           >
             Làm mới &rarr;
           </button>
@@ -365,7 +365,7 @@ export function KnowledgeTab({ services = [], preselectedServiceId, onKnowledgeC
 
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
-            <thead className="bg-slate-50 text-slate-400 uppercase text-[10px] font-bold tracking-wider border-b border-slate-200">
+            <thead className="bg-zinc-50 text-zinc-500 uppercase text-[10px] font-bold tracking-wider border-b border-zinc-200">
               <tr>
                 <th className="px-6 py-3.5 w-16">#</th>
                 <th className="px-6 py-3.5">Nội Dung Đoạn Tri Thức (Content)</th>
@@ -373,30 +373,30 @@ export function KnowledgeTab({ services = [], preselectedServiceId, onKnowledgeC
                 <th className="px-6 py-3.5 w-24 text-right">Xóa</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 text-slate-700">
+            <tbody className="divide-y divide-zinc-100 text-zinc-700">
               {loadingChunks ? (
                 <tr>
-                  <td colSpan={4} className="px-6 py-8 text-center text-slate-400">
+                  <td colSpan={4} className="px-6 py-8 text-center text-zinc-400">
                     Đang nạp các đoạn vector embeddings...
                   </td>
                 </tr>
               ) : chunks.length === 0 ? (
                 <tr>
-                  <td colSpan={4} className="px-6 py-8 text-center text-slate-400">
+                  <td colSpan={4} className="px-6 py-8 text-center text-zinc-400">
                     Kho tri thức của dịch vụ này đang trống. Hãy kéo thả file ở trên để vector hóa.
                   </td>
                 </tr>
               ) : (
                 chunks.map((chunk, idx) => (
-                  <tr key={chunk.id} className="hover:bg-slate-50/70 transition-colors">
-                    <td className="px-6 py-4 font-mono text-slate-400 text-[11px]">{idx + 1}</td>
+                  <tr key={chunk.id} className="hover:bg-zinc-50/70 transition-colors">
+                    <td className="px-6 py-4 font-mono text-zinc-400 text-[11px]">{idx + 1}</td>
                     <td className="px-6 py-4">
-                      <p className="line-clamp-2 leading-relaxed text-slate-800" title={chunk.content}>
+                      <p className="line-clamp-2 leading-relaxed text-zinc-900" title={chunk.content}>
                         {chunk.content}
                       </p>
                     </td>
                     <td className="px-6 py-4">
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 font-mono text-[11px] text-slate-700 border border-slate-200/80 max-w-[180px] truncate" title={chunk.source}>
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-zinc-100 font-mono text-[11px] text-zinc-700 border border-zinc-200/80 max-w-[180px] truncate" title={chunk.source}>
                         {getFileBadgeIcon(chunk.source || "")}
                         <span className="truncate">{chunk.source || "Tài liệu"}</span>
                       </span>
@@ -406,7 +406,7 @@ export function KnowledgeTab({ services = [], preselectedServiceId, onKnowledgeC
                         <button
                           type="button"
                           onClick={() => handleDeleteChunk(chunk.id)}
-                          className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors inline-flex items-center"
+                          className="p-1.5 rounded-lg text-zinc-400 hover:text-rose-600 hover:bg-rose-50 transition-colors inline-flex items-center"
                           title="Xóa đoạn tri thức này"
                         >
                           <Trash2 className="w-4 h-4" />

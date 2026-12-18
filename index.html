@@ -5,14 +5,19 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Syragent — Nền Tảng Quản Trị Trợ Lý AI Dịch Vụ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet" />
 </head>
 
-<body class="bg-slate-50 text-slate-800 antialiased">
+<body class="bg-zinc-50 text-zinc-950 antialiased">
   <div id="root"></div>
   <script type="module" src="/src/main.jsx"></script>
 
   <!-- AI Service Agent Embeddable Chat Widget -->
-  <script src="https://syragent-backend.onrender.com/widget.js" data-service="syragent-agent" defer></script>
+  <script src="%VITE_API_BASE_URL%/widget.js" data-service="syragent-agent" defer></script>
 </body>
 
 </html>

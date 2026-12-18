@@ -1,188 +1,230 @@
 import React from "react";
-import { Layers, Database, Cpu, Activity, ArrowRight, Plus, Code2, Sparkles } from "lucide-react";
+import {
+  Activity,
+  ArrowRight,
+  BarChart3,
+  BookOpen,
+  Code2,
+  Cpu,
+  Database,
+  Layers,
+  Plus,
+} from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
+import { StatCard } from "../../components/ui/StatCard";
+import { StatusBadge } from "../../components/ui/StatusBadge";
+import { EmptyState } from "../../components/ui/EmptyState";
+import { TableSkeleton } from "../../components/ui/PageSkeleton";
 
-export function OverviewTab({ services = [], stats = null, loading = false, onOpenCreateService, onOpenEmbed, onSwitchTab }) {
+export function OverviewTab({
+  services = [],
+  stats = null,
+  loading = false,
+  onOpenCreateService,
+  onOpenEmbed,
+  onSwitchTab,
+}) {
   const { hasPermission, hasAnyPermission } = useAuth();
   const canCreateService = hasPermission("service:create");
   const canReadService = hasPermission("service:read");
   const canOpenKnowledge = hasAnyPermission("knowledge:read", "knowledge:write");
+  const canOpenUsage = hasAnyPermission("usage:read", "usage:manage");
+
   const totalServices = stats?.total_services ?? services.length;
-  const activeServicesCount = stats?.active_services ?? services.filter((s) => s.is_active).length;
+  const activeServicesCount =
+    stats?.active_services ?? services.filter((s) => s.is_active).length;
   const totalChunks = stats?.total_chunks ?? 0;
 
   return (
-    <div className="space-y-7">
-      {/* 4 Metrics Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-        {/* Card 1 */}
-        <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm flex items-center justify-between hover:shadow-md transition-shadow">
-          <div>
-            <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Tổng Dịch Vụ</p>
-            <h3 className="text-2xl font-extrabold text-slate-800 mt-1">{totalServices}</h3>
-            <p className="text-[11px] text-emerald-600 font-medium mt-0.5">{activeServicesCount} đang hoạt động</p>
-          </div>
-          <div className="w-12 h-12 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center">
-            <Layers className="w-6 h-6" />
-          </div>
-        </div>
+    <div className="space-y-6 max-w-7xl mx-auto">
+      {/* 1. 4 Operational KPI Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <StatCard
+          label="Tổng số dịch vụ"
+          value={loading ? "—" : totalServices}
+          subtext={`${activeServicesCount} dịch vụ đang hoạt động`}
+          icon={Layers}
+          trendTone="positive"
+        />
+        <StatCard
+          label="Đoạn tri thức (RAG)"
+          value={loading ? "—" : new Intl.NumberFormat("vi-VN").format(totalChunks)}
+          subtext="Vector 768 chiều · pgvector HNSW"
+          icon={Database}
+        />
+        <StatCard
+          label="Hạ tầng mô hình"
+          value="6 LLMs"
+          subtext="Gemini · GPT-4o · Claude · DeepSeek"
+          icon={Cpu}
+        />
+        <StatCard
+          label="Trạng thái RAG API"
+          value="Hoạt động"
+          subtext="SSE Streaming thời gian thực"
+          icon={Activity}
+          trendTone="positive"
+        />
+      </div>
 
-        {/* Card 2 */}
-        <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm flex items-center justify-between hover:shadow-md transition-shadow">
-          <div>
-            <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Đoạn Tri Thức (Chunks)</p>
-            <h3 className="text-2xl font-extrabold text-slate-800 mt-1">{totalChunks}</h3>
-            <p className="text-[11px] text-sky-600 font-medium mt-0.5">Vector embeddings pgvector</p>
+      {/* 2. Operational Quick Workflow Bar (replaces marketing gradient banner) */}
+      <div className="bg-white rounded-xl border border-zinc-200/90 p-5 shadow-hairline">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="space-y-1.5">
+            <div className="text-xs font-semibold text-zinc-950">
+              Quy trình triển khai nhanh trợ lý AI
+            </div>
+            <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-600">
+              <span className="inline-flex items-center gap-1.5">
+                <span className="font-mono text-[11px] font-semibold text-blue-600">01</span>
+                Tạo dịch vụ & whitelist
+              </span>
+              <ArrowRight className="w-3.5 h-3.5 text-zinc-400" strokeWidth={1.75} />
+              <span className="inline-flex items-center gap-1.5">
+                <span className="font-mono text-[11px] font-semibold text-blue-600">02</span>
+                Tải tài liệu (.pdf, .docx, .xlsx)
+              </span>
+              <ArrowRight className="w-3.5 h-3.5 text-zinc-400" strokeWidth={1.75} />
+              <span className="inline-flex items-center gap-1.5">
+                <span className="font-mono text-[11px] font-semibold text-blue-600">03</span>
+                Dán mã nhúng vào website
+              </span>
+            </div>
           </div>
-          <div className="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
-            <Database className="w-6 h-6" />
-          </div>
-        </div>
 
-        {/* Card 3 */}
-        <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm flex items-center justify-between hover:shadow-md transition-shadow">
-          <div>
-            <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Hạ Tầng AI</p>
-            <h3 className="text-lg font-bold text-slate-800 mt-1.5">Syragent AI</h3>
-            <p className="text-[11px] text-amber-600 font-medium mt-0.5">Gemini / GPT-4o / Claude / DeepSeek</p>
-          </div>
-          <div className="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center">
-            <Cpu className="w-6 h-6" />
-          </div>
-        </div>
-
-        {/* Card 4 */}
-        <div className="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-sm flex items-center justify-between hover:shadow-md transition-shadow">
-          <div>
-            <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Trạng Thái RAG API</p>
-            <h3 className="text-lg font-bold text-emerald-600 mt-1.5 flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-              99.9% Uptime
-            </h3>
-            <p className="text-[11px] text-slate-400 font-medium mt-0.5">SSE Streaming real-time</p>
-          </div>
-          <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
-            <Activity className="w-6 h-6" />
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            {canCreateService && (
+              <button
+                type="button"
+                onClick={onOpenCreateService}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition-colors cursor-pointer"
+              >
+                <Plus className="w-3.5 h-3.5" strokeWidth={2} />
+                <span>Tạo dịch vụ mới</span>
+              </button>
+            )}
+            {canOpenKnowledge && (
+              <button
+                type="button"
+                onClick={() => onSwitchTab("knowledge")}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white hover:bg-zinc-50 border border-zinc-200 text-zinc-700 text-xs font-medium transition-colors cursor-pointer"
+              >
+                <BookOpen className="w-3.5 h-3.5 text-zinc-500" strokeWidth={1.75} />
+                <span>Nạp tri thức</span>
+              </button>
+            )}
+            {canOpenUsage && (
+              <button
+                type="button"
+                onClick={() => onSwitchTab("usage")}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-white hover:bg-zinc-50 border border-zinc-200 text-zinc-700 text-xs font-medium transition-colors cursor-pointer"
+              >
+                <BarChart3 className="w-3.5 h-3.5 text-zinc-500" strokeWidth={1.75} />
+                <span>Xem Usage</span>
+              </button>
+            )}
           </div>
         </div>
       </div>
 
-      {/* Quick Launch Banner */}
-      <div className="bg-gradient-to-r from-sky-900 via-sky-800 to-indigo-900 rounded-2xl p-6 sm:p-7 text-white shadow-lg flex flex-col md:flex-row items-start md:items-center justify-between gap-6 border border-sky-700/40">
-        <div>
-          <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-sky-500/20 text-sky-200 text-[11px] font-semibold border border-sky-400/30 mb-2.5">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>Quy Trình 3 Bước Tự Động Hóa</span>
-          </div>
-          <h3 className="text-lg font-bold">Kích Hoạt Chatbot AI Cho Website Của Bạn Ngay Hôm Nay</h3>
-          <p className="text-sky-100 text-xs sm:text-sm mt-1 leading-relaxed max-w-2xl">
-            1. Tạo Dịch vụ $\rightarrow$ 2. Tải tài liệu hướng dẫn lên Kho Tri thức (.docx, .xlsx, .pdf) $\rightarrow$ 3. Copy mã nhúng dán vào website.
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-3 shrink-0">
-          {canCreateService && (
-            <button
-              onClick={onOpenCreateService}
-              className="px-4 py-2.5 bg-white text-sky-900 font-bold text-xs rounded-xl hover:bg-sky-50 shadow-md transition-all flex items-center gap-2"
-            >
-              <Plus className="w-4 h-4" />
-              <span>Tạo Dịch Vụ Mới</span>
-            </button>
-          )}
-          {canOpenKnowledge && (
-            <button
-              onClick={() => onSwitchTab("knowledge")}
-              className="px-4 py-2.5 bg-sky-950/60 hover:bg-sky-900/80 border border-sky-400/40 text-white font-semibold text-xs rounded-xl shadow transition-all"
-            >
-              Nạp Kho Tri Thức &rarr;
-            </button>
-          )}
-        </div>
-      </div>
-
-      {/* Recent Services Card */}
-      <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
-        <div className="p-5 border-b border-slate-100 flex items-center justify-between">
+      {/* 3. Active Services Table */}
+      <div className="bg-white rounded-xl border border-zinc-200/90 shadow-hairline overflow-hidden">
+        <div className="px-5 py-4 border-b border-zinc-200/80 flex items-center justify-between gap-4">
           <div>
-            <h3 className="font-bold text-sm text-slate-800">Dịch Vụ Đang Vận Hành</h3>
-            <p className="text-xs text-slate-400">Danh sách các Trợ lý AI và mã nhúng widget tương ứng</p>
+            <h2 className="text-sm font-semibold text-zinc-950">Dịch vụ đang vận hành</h2>
+            <p className="text-xs text-zinc-500 mt-0.5">
+              Các trợ lý AI và mã nhúng widget gần nhất trong tổ chức
+            </p>
           </div>
           {canReadService && (
             <button
+              type="button"
               onClick={() => onSwitchTab("services")}
-              className="text-xs font-semibold text-sky-600 hover:text-sky-800 flex items-center gap-1 transition-colors"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:text-blue-700 transition-colors cursor-pointer shrink-0"
             >
               <span>Xem tất cả</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+              <ArrowRight className="w-3.5 h-3.5" strokeWidth={2} />
             </button>
           )}
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
-            <thead className="bg-slate-50/80 text-slate-400 uppercase text-[10px] font-bold tracking-wider border-b border-slate-200">
+            <thead className="bg-zinc-50 text-zinc-500 uppercase text-[11px] font-semibold tracking-wider border-b border-zinc-200/90">
               <tr>
-                <th className="px-6 py-3.5">Tên Dịch Vụ</th>
-                <th className="px-6 py-3.5">Mã Slug</th>
-                <th className="px-6 py-3.5">Mô Hình AI</th>
-                <th className="px-6 py-3.5">Trạng Thái</th>
-                <th className="px-6 py-3.5 text-right">Mã Nhúng Widget</th>
+                <th className="px-5 py-3">Tên dịch vụ</th>
+                <th className="px-5 py-3">Mã slug</th>
+                <th className="px-5 py-3">Mô hình AI</th>
+                <th className="px-5 py-3">Trạng thái</th>
+                <th className="px-5 py-3 text-right">Mã nhúng</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 text-slate-700">
+            <tbody className="divide-y divide-zinc-100 text-zinc-700">
               {loading ? (
-                <tr>
-                  <td colSpan={5} className="px-6 py-8 text-center text-slate-400">
-                    Đang tải dữ liệu tổng quan...
-                  </td>
-                </tr>
+                <TableSkeleton rows={3} cols={5} />
               ) : services.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="px-6 py-8 text-center text-slate-400">
-                    Doanh nghiệp chưa có dịch vụ nào. Hãy bấm "Tạo Dịch Vụ Mới" ở trên.
+                  <td colSpan={5}>
+                    <EmptyState
+                      icon={Layers}
+                      title="Chưa có dịch vụ nào"
+                      description="Khởi tạo dịch vụ đầu tiên để kích hoạt trợ lý AI và nhận mã nhúng widget cho website của bạn."
+                      action={
+                        canCreateService && (
+                          <button
+                            type="button"
+                            onClick={onOpenCreateService}
+                            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition-colors cursor-pointer"
+                          >
+                            <Plus className="w-3.5 h-3.5" />
+                            <span>Tạo dịch vụ đầu tiên</span>
+                          </button>
+                        )
+                      }
+                    />
                   </td>
                 </tr>
               ) : (
                 services.slice(0, 5).map((s) => {
                   const rawModel = s.agent?.model_name || "";
                   const cleanModel = rawModel.replace(/^models\//, "");
+
                   return (
-                    <tr key={s.id} className="hover:bg-slate-50/70 transition-colors">
-                      <td className="px-6 py-4 font-bold text-slate-800">{s.name}</td>
-                      <td className="px-6 py-4 font-mono font-bold text-sky-700">{s.code}</td>
-                      <td className="px-6 py-4">
+                    <tr key={s.id} className="hover:bg-zinc-50/70 transition-colors">
+                      <td className="px-5 py-3.5 font-semibold text-zinc-900">{s.name}</td>
+                      <td className="px-5 py-3.5 font-mono text-xs text-zinc-700">{s.code}</td>
+                      <td className="px-5 py-3.5">
                         {s.agent ? (
-                          <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-sky-50 text-sky-700 border border-sky-200">
-                            {cleanModel || "gemini-3.6-flash"}
-                          </span>
+                          <StatusBadge tone="neutral">
+                            <span className="font-mono">{cleanModel || "gemini-3.6-flash"}</span>
+                          </StatusBadge>
                         ) : (
-                          <span className="text-slate-400">—</span>
+                          <span className="text-zinc-400">—</span>
                         )}
                       </td>
-                      <td className="px-6 py-4">
+                      <td className="px-5 py-3.5">
                         {s.is_active ? (
-                          <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-600">
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                          <StatusBadge tone="success" dot>
                             Hoạt động
-                          </span>
+                          </StatusBadge>
                         ) : (
-                          <span className="inline-flex items-center gap-1.5 font-semibold text-slate-400">
-                            <span className="w-1.5 h-1.5 rounded-full bg-slate-300"></span>
+                          <StatusBadge tone="neutral" dot>
                             Tạm dừng
-                          </span>
+                          </StatusBadge>
                         )}
                       </td>
-                      <td className="px-6 py-4 text-right">
+                      <td className="px-5 py-3.5 text-right">
                         {canReadService ? (
                           <button
+                            type="button"
                             onClick={() => onOpenEmbed(s)}
-                            className="px-3 py-1.5 bg-slate-100 hover:bg-sky-50 text-slate-700 hover:text-sky-700 font-semibold rounded-lg border border-slate-200 transition-all inline-flex items-center gap-1.5 shadow-sm"
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white hover:bg-zinc-50 border border-zinc-200 text-zinc-700 hover:text-zinc-950 font-medium text-xs transition-colors cursor-pointer"
                           >
-                            <Code2 className="w-3.5 h-3.5" />
-                            <span>Lấy mã nhúng</span>
+                            <Code2 className="w-3.5 h-3.5 text-zinc-500" strokeWidth={1.75} />
+                            <span>Mã nhúng</span>
                           </button>
                         ) : (
-                          <span className="text-slate-400 text-[11px]">—</span>
+                          <span className="text-zinc-400">—</span>
                         )}
                       </td>
                     </tr>
@@ -196,4 +238,3 @@ export function OverviewTab({ services = [], stats = null, loading = false, onOp
     </div>
   );
 }
-

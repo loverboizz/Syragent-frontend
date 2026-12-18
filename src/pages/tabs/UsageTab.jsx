@@ -15,7 +15,6 @@ import {
   Settings2,
   ShieldAlert,
   ShieldCheck,
-  X,
   ChevronLeft,
   ChevronRight,
   Zap,
@@ -23,6 +22,7 @@ import {
 import { apiRequest, API_BASE_URL, getToken } from "../../api/client";
 import { useAuth } from "../../context/AuthContext";
 import { useToast } from "../../context/ToastContext";
+import { ModalShell } from "../../components/ui/ModalShell";
 
 const PLAN_PRESETS = {
   STARTER: { label: "Starter", tokens: 1_000_000, requests: 5_000 },
@@ -334,12 +334,12 @@ export function UsageTab({ services = [] }) {
     <div className="space-y-6 max-w-7xl mx-auto">
       {/* 1. Quota Banner */}
       <div
-        className={`rounded-2xl border p-5 shadow-xs transition-all ${
+        className={`rounded-xl border p-5 shadow-hairline transition-colors ${
           quotaStatus === "EXCEEDED"
             ? "bg-rose-50/70 border-rose-200"
             : quotaStatus === "WARNING"
             ? "bg-amber-50/70 border-amber-200"
-            : "bg-white border-slate-200/90"
+            : "bg-white border-zinc-200/90"
         }`}
       >
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
@@ -448,17 +448,17 @@ export function UsageTab({ services = [] }) {
       </div>
 
       {/* 2. Filter Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-white p-3.5 rounded-2xl border border-slate-200/90 shadow-xs">
+      <div className="flex flex-wrap items-center justify-between gap-3 bg-white p-3.5 rounded-xl border border-zinc-200/90 shadow-hairline">
         <div className="flex flex-wrap items-center gap-2.5">
-          <div className="inline-flex bg-slate-100 p-1 rounded-xl">
+          <div className="inline-flex bg-zinc-100 p-1 rounded-lg">
             {[7, 30, 90].map((d) => (
               <button
                 key={d}
                 onClick={() => setDays(d)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
                   days === d
-                    ? "bg-white text-sky-700 shadow-xs"
-                    : "text-slate-600 hover:text-slate-900"
+                    ? "bg-white text-zinc-950 shadow-hairline"
+                    : "text-zinc-600 hover:text-zinc-950"
                 }`}
               >
                 {d} ngày
@@ -467,11 +467,11 @@ export function UsageTab({ services = [] }) {
           </div>
 
           <div className="flex items-center gap-1.5">
-            <Filter className="w-3.5 h-3.5 text-slate-400" />
+            <Filter className="w-3.5 h-3.5 text-zinc-400" />
             <select
               value={selectedServiceId}
               onChange={(e) => setSelectedServiceId(e.target.value)}
-              className="text-xs font-medium text-slate-700 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500"
+              className="text-xs font-medium text-zinc-700 bg-white border border-zinc-200 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-600/15 focus:border-blue-600"
             >
               <option value="">Tất cả dịch vụ ({services.length})</option>
               {services.map((s) => (
@@ -490,16 +490,16 @@ export function UsageTab({ services = [] }) {
               fetchLogs();
             }}
             disabled={loading}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-semibold cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-zinc-50 border border-zinc-200 text-zinc-700 text-xs font-medium cursor-pointer disabled:opacity-50"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
+            <RefreshCw className={`w-3.5 h-3.5 text-zinc-500 ${loading ? "animate-spin" : ""}`} />
             <span>Tải lại</span>
           </button>
 
           <button
             onClick={handleExportCsv}
             disabled={exporting}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-xs transition-all cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-zinc-950 hover:bg-zinc-800 text-white text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50"
           >
             <Download className="w-3.5 h-3.5" />
             <span>{exporting ? "Đang xuất..." : "Xuất CSV"}</span>
@@ -510,38 +510,35 @@ export function UsageTab({ services = [] }) {
       {/* 3. KPI Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Card 1: Total Tokens */}
-        <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs">
+        <div className="bg-white rounded-xl border border-zinc-200/90 p-5 shadow-hairline">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-500">Tổng Token ({days} ngày)</span>
-            <div className="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center">
-              <Zap className="w-4 h-4" />
+            <span className="text-xs font-medium text-zinc-500">Tổng Token ({days} ngày)</span>
+            <div className="w-8 h-8 rounded-lg bg-zinc-50 border border-zinc-200/80 text-zinc-600 flex items-center justify-center">
+              <Zap className="w-4 h-4" strokeWidth={1.75} />
             </div>
           </div>
-          <div className="mt-3 text-2xl font-bold text-slate-900 tracking-tight">
-            {loading ? "..." : formatNumber(summary?.total_tokens)}
+          <div className="mt-3 text-2xl font-bold text-zinc-950 tracking-tight tabular-nums">
+            {loading ? "—" : formatNumber(summary?.total_tokens)}
           </div>
-          <div className="mt-2 flex items-center gap-2 text-[11px] text-slate-500">
-            <span className="px-1.5 py-0.5 rounded bg-sky-50 text-sky-700 font-medium">
-              In: {formatCompact(summary?.prompt_tokens)}
-            </span>
-            <span className="px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 font-medium">
-              Out: {formatCompact(summary?.completion_tokens)}
-            </span>
+          <div className="mt-2 flex items-center gap-2 text-[11px] text-zinc-600 font-mono tabular-nums">
+            <span>In: {formatCompact(summary?.prompt_tokens)}</span>
+            <span className="text-zinc-300">·</span>
+            <span>Out: {formatCompact(summary?.completion_tokens)}</span>
           </div>
         </div>
 
         {/* Card 2: Total Requests */}
-        <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs">
+        <div className="bg-white rounded-xl border border-zinc-200/90 p-5 shadow-hairline">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-500">Lượt gọi AI ({days} ngày)</span>
-            <div className="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
-              <Activity className="w-4 h-4" />
+            <span className="text-xs font-medium text-zinc-500">Lượt gọi AI ({days} ngày)</span>
+            <div className="w-8 h-8 rounded-lg bg-zinc-50 border border-zinc-200/80 text-zinc-600 flex items-center justify-center">
+              <Activity className="w-4 h-4" strokeWidth={1.75} />
             </div>
           </div>
-          <div className="mt-3 text-2xl font-bold text-slate-900 tracking-tight">
-            {loading ? "..." : formatNumber(summary?.total_requests)}
+          <div className="mt-3 text-2xl font-bold text-zinc-950 tracking-tight tabular-nums">
+            {loading ? "—" : formatNumber(summary?.total_requests)}
           </div>
-          <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px]">
+          <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px] tabular-nums">
             <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 font-medium">
               <CheckCircle2 className="w-3 h-3" /> {successRate}% OK
             </span>
@@ -551,7 +548,7 @@ export function UsageTab({ services = [] }) {
               </span>
             )}
             {(summary?.blocked_requests || 0) > 0 && (
-              <span className="px-1.5 py-0.5 rounded bg-orange-50 text-orange-700 font-medium">
+              <span className="px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 font-medium">
                 {summary.blocked_requests} bị chặn
               </span>
             )}
@@ -559,33 +556,33 @@ export function UsageTab({ services = [] }) {
         </div>
 
         {/* Card 3: Estimated Cost */}
-        <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs">
+        <div className="bg-white rounded-xl border border-zinc-200/90 p-5 shadow-hairline">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-500">Chi phí ước tính</span>
-            <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
-              <DollarSign className="w-4 h-4" />
+            <span className="text-xs font-medium text-zinc-500">Chi phí ước tính</span>
+            <div className="w-8 h-8 rounded-lg bg-zinc-50 border border-zinc-200/80 text-zinc-600 flex items-center justify-center">
+              <DollarSign className="w-4 h-4" strokeWidth={1.75} />
             </div>
           </div>
-          <div className="mt-3 text-2xl font-bold text-slate-900 tracking-tight">
-            {loading ? "..." : formatUsd(summary?.estimated_cost_usd)}
+          <div className="mt-3 text-2xl font-bold text-zinc-950 tracking-tight tabular-nums">
+            {loading ? "—" : formatUsd(summary?.estimated_cost_usd)}
           </div>
-          <div className="mt-2 text-[11px] text-slate-500 font-medium">
-            Quy đổi ≈ <span className="text-slate-800 font-semibold">{formatNumber(summary?.estimated_cost_vnd)} ₫</span>
+          <div className="mt-2 text-[11px] text-zinc-500 font-medium tabular-nums">
+            Quy đổi ≈ <span className="text-zinc-800 font-semibold">{formatNumber(summary?.estimated_cost_vnd)} ₫</span>
           </div>
         </div>
 
         {/* Card 4: Avg Latency */}
-        <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs">
+        <div className="bg-white rounded-xl border border-zinc-200/90 p-5 shadow-hairline">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-slate-500">Độ trễ trung bình</span>
-            <div className="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
-              <Clock className="w-4 h-4" />
+            <span className="text-xs font-medium text-zinc-500">Độ trễ trung bình</span>
+            <div className="w-8 h-8 rounded-lg bg-zinc-50 border border-zinc-200/80 text-zinc-600 flex items-center justify-center">
+              <Clock className="w-4 h-4" strokeWidth={1.75} />
             </div>
           </div>
-          <div className="mt-3 text-2xl font-bold text-slate-900 tracking-tight">
-            {loading ? "..." : `${formatNumber(summary?.avg_latency_ms)} ms`}
+          <div className="mt-3 text-2xl font-bold text-zinc-950 tracking-tight tabular-nums">
+            {loading ? "—" : `${formatNumber(summary?.avg_latency_ms)} ms`}
           </div>
-          <div className="mt-2 text-[11px] text-slate-500">
+          <div className="mt-2 text-[11px] text-zinc-500">
             {(summary?.avg_latency_ms || 0) <= 2500
               ? "Phản hồi nhanh & ổn định"
               : "Độ trễ cao — cân nhắc mô hình Flash"}
@@ -982,29 +979,16 @@ export function UsageTab({ services = [] }) {
         </div>
       </div>
 
-      {/* 7. Quota Settings Modal */}
-      {isQuotaModalOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50/80">
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center">
-                  <Settings2 className="w-4 h-4" />
-                </div>
-                <div>
-                  <h3 className="text-sm font-bold text-slate-900">Cấu hình Hạn mức AI (Quota Guardrails)</h3>
-                  <p className="text-xs text-slate-500">Thiết lập trần tiêu thụ hàng tháng cho doanh nghiệp và từng dịch vụ.</p>
-                </div>
-              </div>
-              <button
-                onClick={() => setIsQuotaModalOpen(false)}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <form onSubmit={handleSaveQuota} className="p-6 space-y-5 overflow-y-auto custom-scrollbar">
+      {/* 7. Quota Settings Modal (Accessible ModalShell with Escape close) */}
+      <ModalShell
+        isOpen={isQuotaModalOpen}
+        onClose={() => setIsQuotaModalOpen(false)}
+        title="Cấu hình Hạn mức AI (Quota Guardrails)"
+        subtitle="Thiết lập trần tiêu thụ hàng tháng cho doanh nghiệp và từng dịch vụ."
+        icon={Settings2}
+        maxWidth="max-w-2xl"
+      >
+        <form onSubmit={handleSaveQuota} className="p-6 space-y-5 overflow-y-auto custom-scrollbar">
               {/* Company Quota Section */}
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
@@ -1222,15 +1206,13 @@ export function UsageTab({ services = [] }) {
                 <button
                   type="submit"
                   disabled={savingQuota}
-                  className="px-5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold shadow-sm cursor-pointer disabled:opacity-50"
+                  className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50"
                 >
                   {savingQuota ? "Đang lưu..." : "Lưu cấu hình"}
                 </button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
+      </ModalShell>
     </div>
   );
 }

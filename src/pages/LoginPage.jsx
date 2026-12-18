@@ -1,12 +1,24 @@
 import React, { useState } from "react";
-import { Sparkles, Shield, Lock, Mail, Building2, User, ArrowRight, CheckCircle2, ArrowLeft } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Building2,
+  Check,
+  Eye,
+  EyeOff,
+  Lock,
+  Mail,
+  User,
+} from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
+import { BrandMark } from "../components/ui/BrandMark";
 
 export function LoginPage({ initialRegister = false, onBack }) {
   const [isRegister, setIsRegister] = useState(initialRegister);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [fullName, setFullName] = useState("");
   const [companyName, setCompanyName] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -28,7 +40,7 @@ export function LoginPage({ initialRegister = false, onBack }) {
         await register({
           full_name: fullName.trim(),
           email: email.trim(),
-          password: password,
+          password,
           company_name: companyName.trim(),
         });
       } else {
@@ -42,65 +54,68 @@ export function LoginPage({ initialRegister = false, onBack }) {
   };
 
   return (
-    <div className="min-h-screen bg-slate-900 flex items-center justify-center p-4 sm:p-6 select-none font-sans">
-      <div className="max-w-4xl w-full bg-slate-950 rounded-3xl border border-slate-800 shadow-2xl overflow-hidden flex flex-col md:flex-row">
-        {/* Left Side: Brand & Feature Highlights */}
-        <div className="md:w-1/2 p-8 sm:p-12 bg-gradient-to-br from-sky-950 via-slate-900 to-indigo-950 text-white flex flex-col justify-between border-b md:border-b-0 md:border-r border-slate-800">
+    <div className="min-h-screen bg-zinc-50 bg-grid-subtle flex items-center justify-center p-4 sm:p-6 font-sans">
+      <div className="max-w-4xl w-full bg-white rounded-xl border border-zinc-200 shadow-elevated overflow-hidden grid md:grid-cols-12">
+        {/* Left Editorial Brand Column */}
+        <div className="md:col-span-5 p-8 sm:p-10 bg-zinc-950 text-white flex flex-col justify-between">
           <div>
-            <div className="inline-flex items-center gap-2.5 px-3 py-1.5 rounded-full bg-sky-500/10 border border-sky-400/20 text-sky-300 text-xs font-semibold mb-6">
-              <Sparkles className="w-4 h-4 text-sky-400" />
-              <span>Syragent Platform • Nền Tảng AI Agent Dịch Vụ</span>
+            <div className="flex items-center gap-2.5 mb-8">
+              <BrandMark className="w-8 h-8" dark />
+              <div>
+                <div className="text-sm font-bold tracking-tight text-white">Syragent</div>
+                <div className="text-[11px] font-mono text-zinc-400">AI Service Console</div>
+              </div>
             </div>
 
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight">
-              Kích Hoạt Trợ Lý AI RAG Cho Mọi Dịch Vụ Của Bạn
+            <h1 className="text-2xl font-bold tracking-[-0.025em] leading-snug text-white">
+              Quản trị trợ lý AI đa dịch vụ trong một không gian thống nhất.
             </h1>
-            <p className="text-xs sm:text-sm text-slate-300 mt-3 leading-relaxed">
-              Biến toàn bộ tài liệu Word, Excel, PDF và quy trình kỹ thuật thành Trợ lý AI tư vấn khách hàng tự động trên website theo thời gian thực.
+            <p className="text-xs text-zinc-400 mt-3 leading-relaxed">
+              Huấn luyện tri thức RAG, kết nối API nghiệp vụ, phân quyền nhân sự và giám sát hạn mức token theo thời gian thực.
             </p>
 
-            <div className="mt-8 space-y-3.5 text-xs text-slate-300">
-              <div className="flex items-center gap-3">
-                <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                <span>Cô lập dữ liệu tri thức theo từng dịch vụ (Multi-Tenancy)</span>
-              </div>
-              <div className="flex items-center gap-3">
-                <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                <span>Nhúng tiện lợi chỉ với 1 dòng script HTML</span>
-              </div>
-              <div className="flex items-center gap-3">
-                <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                <span>Hạ tầng đa mô hình (Gemini, GPT-4o, Claude, DeepSeek) tích hợp sẵn</span>
-              </div>
-            </div>
+            <ul className="mt-8 space-y-3 text-xs text-zinc-300">
+              {[
+                "Cô lập tri thức vector theo từng dịch vụ",
+                "Phân quyền RBAC 26 mã quyền & Service Scope",
+                "Đo lường token thật & kiểm soát hạn mức tháng",
+              ].map((item) => (
+                <li key={item} className="flex items-start gap-2.5">
+                  <span className="w-4 h-4 rounded bg-blue-600/20 border border-blue-500/40 text-blue-400 flex items-center justify-center shrink-0 mt-0.5">
+                    <Check className="w-2.5 h-2.5" strokeWidth={2.5} />
+                  </span>
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
           </div>
 
-          <div className="pt-8 text-[11px] text-slate-500 border-t border-slate-800/80 mt-8">
-            © 2026 Syragent Platform. Bảo mật chứng chỉ SSL & AES-256.
+          <div className="pt-6 mt-8 border-t border-zinc-800 text-[11px] font-mono text-zinc-500">
+            © 2026 Syragent Platform · JWT & AES-256
           </div>
         </div>
 
-        {/* Right Side: Auth Form */}
-        <div className="md:w-1/2 p-8 sm:p-12 bg-white flex flex-col justify-center">
+        {/* Right Auth Form Column */}
+        <div className="md:col-span-7 p-8 sm:p-10 bg-white flex flex-col justify-center">
           {onBack && (
             <button
               type="button"
               onClick={onBack}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-sky-600 mb-6 transition-colors w-fit cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-500 hover:text-zinc-900 mb-6 transition-colors w-fit cursor-pointer"
             >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>← Quay lại trang chủ</span>
+              <ArrowLeft className="w-3.5 h-3.5" strokeWidth={1.75} />
+              <span>Quay lại trang chủ</span>
             </button>
           )}
 
           <div className="mb-6">
-            <h2 className="text-xl font-bold text-slate-900">
-              {isRegister ? "Đăng Ký Doanh Nghiệp Mới" : "Đăng Nhập Bảng Điều Khiển"}
+            <h2 className="text-xl font-bold tracking-[-0.02em] text-zinc-950">
+              {isRegister ? "Khởi tạo không gian doanh nghiệp" : "Đăng nhập hệ thống"}
             </h2>
-            <p className="text-xs text-slate-500 mt-1">
+            <p className="text-xs text-zinc-500 mt-1">
               {isRegister
-                ? "Khởi tạo công ty và tài khoản Super-Admin của bạn"
-                : "Nhập thông tin quản trị viên để quản lý dịch vụ"}
+                ? "Tạo tổ chức mới cùng tài khoản quản trị viên cao nhất (Super Admin)."
+                : "Sử dụng email công việc để truy cập bảng điều khiển Syragent."}
             </p>
           </div>
 
@@ -108,35 +123,49 @@ export function LoginPage({ initialRegister = false, onBack }) {
             {isRegister && (
               <>
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
-                    Tên Doanh Nghiệp / Công Ty
+                  <label
+                    htmlFor="auth-company"
+                    className="block text-xs font-semibold text-zinc-700 mb-1.5"
+                  >
+                    Tên doanh nghiệp / tổ chức
                   </label>
                   <div className="relative">
-                    <Building2 className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                    <Building2
+                      className="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                      strokeWidth={1.75}
+                    />
                     <input
+                      id="auth-company"
                       type="text"
                       required
                       value={companyName}
                       onChange={(e) => setCompanyName(e.target.value)}
-                      placeholder="VD: Công ty TNHH Giải Pháp Công Nghệ"
-                      className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all"
+                      placeholder="VD: Công ty Giải Pháp Công Nghệ ABC"
+                      className="w-full pl-9 pr-3.5 py-2.5 rounded-lg border border-zinc-300 bg-white text-xs text-zinc-900 placeholder:text-zinc-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15 outline-none transition-colors"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
-                    Họ & Tên Người Quản Trị
+                  <label
+                    htmlFor="auth-fullname"
+                    className="block text-xs font-semibold text-zinc-700 mb-1.5"
+                  >
+                    Họ và tên quản trị viên
                   </label>
                   <div className="relative">
-                    <User className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                    <User
+                      className="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                      strokeWidth={1.75}
+                    />
                     <input
+                      id="auth-fullname"
                       type="text"
                       required
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
-                      placeholder="VD: Trần Văn Bình"
-                      className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all"
+                      placeholder="VD: Nguyễn Văn An"
+                      className="w-full pl-9 pr-3.5 py-2.5 rounded-lg border border-zinc-300 bg-white text-xs text-zinc-900 placeholder:text-zinc-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15 outline-none transition-colors"
                     />
                   </div>
                 </div>
@@ -144,78 +173,105 @@ export function LoginPage({ initialRegister = false, onBack }) {
             )}
 
             <div>
-              <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
-                Email Doanh Nghiệp
+              <label
+                htmlFor="auth-email"
+                className="block text-xs font-semibold text-zinc-700 mb-1.5"
+              >
+                Email đăng nhập
               </label>
               <div className="relative">
-                <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Mail
+                  className="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                  strokeWidth={1.75}
+                />
                 <input
+                  id="auth-email"
                   type="email"
                   required
+                  autoComplete="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="admin@company.com"
-                  className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all"
+                  placeholder="admin@company.vn"
+                  className="w-full pl-9 pr-3.5 py-2.5 rounded-lg border border-zinc-300 bg-white text-xs text-zinc-900 placeholder:text-zinc-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15 outline-none transition-colors"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
-                Mật Khẩu
+              <label
+                htmlFor="auth-password"
+                className="block text-xs font-semibold text-zinc-700 mb-1.5"
+              >
+                Mật khẩu
               </label>
               <div className="relative">
-                <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <Lock
+                  className="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+                  strokeWidth={1.75}
+                />
                 <input
-                  type="password"
+                  id="auth-password"
+                  type={showPassword ? "text" : "password"}
                   required
                   minLength={6}
+                  autoComplete={isRegister ? "new-password" : "current-password"}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
-                  className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all"
+                  placeholder="Nhập mật khẩu"
+                  className="w-full pl-9 pr-10 py-2.5 rounded-lg border border-zinc-300 bg-white text-xs text-zinc-900 placeholder:text-zinc-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15 outline-none transition-colors"
                 />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((v) => !v)}
+                  aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded text-zinc-400 hover:text-zinc-700 cursor-pointer"
+                >
+                  {showPassword ? (
+                    <EyeOff className="w-4 h-4" strokeWidth={1.75} />
+                  ) : (
+                    <Eye className="w-4 h-4" strokeWidth={1.75} />
+                  )}
+                </button>
               </div>
             </div>
 
             <button
               type="submit"
               disabled={submitting}
-              className="w-full mt-2 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-semibold text-xs shadow-md shadow-sky-600/20 transition-all flex items-center justify-center gap-2 disabled:opacity-50"
+              className="w-full mt-2 py-2.5 px-4 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs shadow-hairline transition-colors flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
             >
               {submitting ? (
                 <span>Đang xác thực...</span>
               ) : (
                 <>
-                  <span>{isRegister ? "Đăng Ký & Bắt Đầu" : "Đăng Nhập Bảng Điều Khiển"}</span>
-                  <ArrowRight className="w-4 h-4" />
+                  <span>{isRegister ? "Đăng ký & khởi tạo" : "Đăng nhập"}</span>
+                  <ArrowRight className="w-3.5 h-3.5" strokeWidth={2} />
                 </>
               )}
             </button>
           </form>
 
-          {/* Toggle between Login and Register */}
-          <div className="mt-6 text-center text-xs text-slate-500">
+          <div className="mt-6 pt-5 border-t border-zinc-100 text-center text-xs text-zinc-600">
             {isRegister ? (
               <span>
-                Đã có tài khoản quản trị?{" "}
+                Đã có tài khoản?{" "}
                 <button
                   type="button"
                   onClick={() => setIsRegister(false)}
-                  className="text-sky-600 font-bold hover:underline"
+                  className="text-blue-600 font-semibold hover:text-blue-700 hover:underline cursor-pointer"
                 >
                   Đăng nhập ngay
                 </button>
               </span>
             ) : (
               <span>
-                Chưa có tài khoản doanh nghiệp?{" "}
+                Chưa có không gian doanh nghiệp?{" "}
                 <button
                   type="button"
                   onClick={() => setIsRegister(true)}
-                  className="text-sky-600 font-bold hover:underline"
+                  className="text-blue-600 font-semibold hover:text-blue-700 hover:underline cursor-pointer"
                 >
-                  Đăng ký miễn phí
+                  Tạo tài khoản mới
                 </button>
               </span>
             )}
@@ -225,4 +281,3 @@ export function LoginPage({ initialRegister = false, onBack }) {
     </div>
   );
 }
-

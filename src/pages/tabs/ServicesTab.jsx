@@ -1,24 +1,25 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect } from "react";
 import {
-  Plus,
-  Search,
-  MoreVertical,
-  Edit2,
-  Code2,
-  Bot,
   BookOpen,
+  Bot,
+  Code2,
+  Edit2,
+  Layers,
+  MessagesSquare,
+  MoreVertical,
+  Palette,
   PauseCircle,
   PlayCircle,
-  Globe,
-  CheckCircle2,
-  AlertCircle,
-  Palette,
-  MessagesSquare,
+  Plus,
+  Search,
   Wrench,
 } from "lucide-react";
 import { apiRequest } from "../../api/client";
 import { useToast } from "../../context/ToastContext";
 import { useAuth } from "../../context/AuthContext";
+import { StatusBadge } from "../../components/ui/StatusBadge";
+import { EmptyState } from "../../components/ui/EmptyState";
+import { TableSkeleton } from "../../components/ui/PageSkeleton";
 
 export function ServicesTab({
   services: externalServices,
@@ -39,6 +40,7 @@ export function ServicesTab({
   const [openDropdownId, setOpenDropdownId] = useState(null);
   const { showToast } = useToast();
   const { hasPermission, hasAnyPermission } = useAuth();
+
   const canCreate = hasPermission("service:create");
   const canUpdate = hasPermission("service:update");
   const canDelete = hasPermission("service:delete");
@@ -74,22 +76,28 @@ export function ServicesTab({
     }
   }, []);
 
-  // Close dropdown on click outside
   useEffect(() => {
     const handleDocumentClick = (e) => {
       if (!e.target.closest(".service-action-dropdown-container")) {
         setOpenDropdownId(null);
       }
     };
+    const handleKey = (e) => {
+      if (e.key === "Escape") setOpenDropdownId(null);
+    };
     document.addEventListener("click", handleDocumentClick);
-    return () => document.removeEventListener("click", handleDocumentClick);
+    document.addEventListener("keydown", handleKey);
+    return () => {
+      document.removeEventListener("click", handleDocumentClick);
+      document.removeEventListener("keydown", handleKey);
+    };
   }, []);
 
   const handleToggleStatus = async (service) => {
     const newStatus = !service.is_active;
     const actionText = newStatus ? "kích hoạt lại" : "tạm dừng";
     const confirmMsg = newStatus
-      ? `Bạn có chắc chắn muốn kích hoạt lại dịch vụ "${service.name}"?\nChatbot Widget trên landing page sẽ bắt đầu phục vụ khách hàng trở lại.`
+      ? `Bạn có chắc chắn muốn kích hoạt lại dịch vụ "${service.name}"?\nChatbot Widget trên website sẽ phục vụ khách hàng trở lại.`
       : `Bạn có chắc chắn muốn tạm dừng dịch vụ "${service.name}"?\nKhi tạm dừng, Chatbot Widget sẽ ngưng phục vụ khách hàng.`;
 
     if (!window.confirm(confirmMsg)) return;
@@ -121,65 +129,86 @@ export function ServicesTab({
   });
 
   return (
-    <div className="space-y-6">
-      {/* Top Header & Search Bar */}
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+    <div className="space-y-5 max-w-7xl mx-auto">
+      {/* Top Toolbar */}
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         <div>
-          <h3 className="text-base font-bold text-slate-800">Quản Lý Danh Sách Dịch Vụ</h3>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Mỗi dịch vụ sở hữu 1 Trợ lý AI và 1 mã nhúng script độc lập để gắn vào website
+          <h2 className="text-sm font-semibold text-zinc-950">Danh sách dịch vụ</h2>
+          <p className="text-xs text-zinc-500 mt-0.5">
+            Mỗi dịch vụ sở hữu 1 trợ lý AI cô lập, tên miền whitelist và mã nhúng riêng
           </p>
         </div>
 
-        <div className="flex items-center gap-3 w-full sm:w-auto">
+        <div className="flex items-center gap-2.5 w-full sm:w-auto">
           <div className="relative flex-1 sm:w-64">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Search
+              className="w-3.5 h-3.5 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+              strokeWidth={1.75}
+            />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Tìm kiếm dịch vụ, slug..."
-              className="w-full pl-9 pr-3.5 py-2 rounded-xl border border-slate-300/80 bg-white text-xs focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all"
+              placeholder="Tìm tên dịch vụ, slug, domain..."
+              className="w-full pl-8 pr-3 py-2 rounded-lg border border-zinc-200 bg-white text-xs text-zinc-900 placeholder:text-zinc-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15 outline-none transition-colors"
             />
           </div>
 
           {canCreate && (
             <button
+              type="button"
               onClick={onOpenCreate}
-              className="px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white font-semibold text-xs rounded-xl shadow-md shadow-sky-600/20 transition-all flex items-center gap-2 shrink-0"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs transition-colors shrink-0 cursor-pointer"
             >
-              <Plus className="w-4 h-4" />
-              <span>Thêm Dịch Vụ Mới</span>
+              <Plus className="w-3.5 h-3.5" strokeWidth={2} />
+              <span>Thêm dịch vụ</span>
             </button>
           )}
         </div>
       </div>
 
-      {/* Main Services Table */}
-      <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-visible">
+      {/* Table Surface */}
+      <div className="bg-white rounded-xl border border-zinc-200/90 shadow-hairline overflow-visible">
         <div className="overflow-x-auto md:overflow-visible">
           <table className="w-full text-left border-collapse text-xs">
-            <thead className="bg-slate-50 text-slate-400 uppercase text-[10px] font-bold tracking-wider border-b border-slate-200">
+            <thead className="bg-zinc-50 text-zinc-500 uppercase text-[11px] font-semibold tracking-wider border-b border-zinc-200/90">
               <tr>
-                <th className="px-6 py-3.5">Tên Dịch Vụ</th>
-                <th className="px-6 py-3.5">Mã Dịch Vụ</th>
-                <th className="px-6 py-3.5">Website Whitelist</th>
-                <th className="px-6 py-3.5">Cấu Hình AI</th>
-                <th className="px-6 py-3.5">Trạng Thái</th>
-                <th className="px-6 py-3.5 text-right">Thao Tác</th>
+                <th className="px-5 py-3">Tên dịch vụ</th>
+                <th className="px-5 py-3">Mã slug</th>
+                <th className="px-5 py-3">Website whitelist</th>
+                <th className="px-5 py-3">Mô hình AI</th>
+                <th className="px-5 py-3">Trạng thái</th>
+                <th className="px-5 py-3 text-right">Thao tác</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 text-slate-700">
+            <tbody className="divide-y divide-zinc-100 text-zinc-700">
               {loading ? (
-                <tr>
-                  <td colSpan={6} className="px-6 py-8 text-center text-slate-400">
-                    Đang tải danh sách dịch vụ...
-                  </td>
-                </tr>
+                <TableSkeleton rows={4} cols={6} />
               ) : filteredServices.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-6 py-8 text-center text-slate-400">
-                    {search ? "Không tìm thấy dịch vụ phù hợp với từ khóa." : "Chưa có dịch vụ nào được tạo."}
+                  <td colSpan={6}>
+                    <EmptyState
+                      icon={Layers}
+                      title={search ? "Không tìm thấy dịch vụ phù hợp" : "Chưa có dịch vụ nào"}
+                      description={
+                        search
+                          ? "Thử thay đổi từ khóa tìm kiếm theo tên, slug hoặc URL."
+                          : "Bắt đầu bằng cách khởi tạo một dịch vụ mới cho website của doanh nghiệp."
+                      }
+                      action={
+                        !search &&
+                        canCreate && (
+                          <button
+                            type="button"
+                            onClick={onOpenCreate}
+                            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer"
+                          >
+                            <Plus className="w-3.5 h-3.5" />
+                            <span>Thêm dịch vụ</span>
+                          </button>
+                        )
+                      }
+                    />
                   </td>
                 </tr>
               ) : (
@@ -189,40 +218,43 @@ export function ServicesTab({
                   const isDropdownOpen = openDropdownId === s.id;
 
                   return (
-                    <tr key={s.id} className="hover:bg-slate-50/70 transition-colors">
-                      <td className="px-6 py-4">
-                        <div className="font-bold text-slate-800 text-xs">{s.name}</div>
-                        <div className="text-[11px] text-slate-400 mt-0.5">
-                          Tạo ngày: {new Date(s.created_at).toLocaleDateString("vi-VN")}
+                    <tr key={s.id} className="hover:bg-zinc-50/70 transition-colors">
+                      <td className="px-5 py-3.5">
+                        <div className="font-semibold text-zinc-900">{s.name}</div>
+                        <div className="text-[11px] text-zinc-500 mt-0.5 tabular-nums">
+                          Tạo ngày {new Date(s.created_at).toLocaleDateString("vi-VN")}
                         </div>
                       </td>
-                      <td className="px-6 py-4 font-mono font-bold text-sky-700">{s.code}</td>
-                      <td className="px-6 py-4 max-w-[200px] truncate text-slate-600 font-mono text-[11px]" title={s.service_url}>
+                      <td className="px-5 py-3.5 font-mono text-xs font-medium text-blue-700">
+                        {s.code}
+                      </td>
+                      <td
+                        className="px-5 py-3.5 max-w-[220px] truncate text-zinc-600 font-mono text-[11px]"
+                        title={s.service_url}
+                      >
                         {s.service_url}
                       </td>
-                      <td className="px-6 py-4">
+                      <td className="px-5 py-3.5">
                         {s.agent ? (
-                          <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-sky-50 text-sky-700 border border-sky-200">
-                            {cleanModel || "gemini-3.6-flash"}
-                          </span>
+                          <StatusBadge tone="neutral">
+                            <span className="font-mono">{cleanModel || "gemini-3.6-flash"}</span>
+                          </StatusBadge>
                         ) : (
-                          <span className="text-slate-400 text-[11px]">Chưa tạo Agent</span>
+                          <span className="text-zinc-400 text-[11px]">Chưa cấu hình</span>
                         )}
                       </td>
-                      <td className="px-6 py-4">
+                      <td className="px-5 py-3.5">
                         {s.is_active ? (
-                          <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-600">
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                          <StatusBadge tone="success" dot>
                             Hoạt động
-                          </span>
+                          </StatusBadge>
                         ) : (
-                          <span className="inline-flex items-center gap-1.5 font-semibold text-slate-400">
-                            <span className="w-1.5 h-1.5 rounded-full bg-slate-300"></span>
+                          <StatusBadge tone="neutral" dot>
                             Tạm dừng
-                          </span>
+                          </StatusBadge>
                         )}
                       </td>
-                      <td className="px-6 py-4 text-right whitespace-nowrap">
+                      <td className="px-5 py-3.5 text-right whitespace-nowrap">
                         <div className="relative inline-block text-left service-action-dropdown-container">
                           <button
                             type="button"
@@ -230,14 +262,15 @@ export function ServicesTab({
                               e.stopPropagation();
                               setOpenDropdownId(isDropdownOpen ? null : s.id);
                             }}
-                            className="w-8 h-8 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 inline-flex items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-sky-500/20"
-                            title="Tùy chọn thao tác"
+                            aria-label="Tùy chọn thao tác dịch vụ"
+                            aria-expanded={isDropdownOpen}
+                            className="w-8 h-8 rounded-lg text-zinc-500 hover:text-zinc-950 hover:bg-zinc-100 inline-flex items-center justify-center transition-colors cursor-pointer"
                           >
-                            <MoreVertical className="w-4 h-4" />
+                            <MoreVertical className="w-4 h-4" strokeWidth={1.75} />
                           </button>
 
                           {isDropdownOpen && (
-                            <div className="absolute right-0 top-full mt-1.5 w-52 bg-white rounded-xl shadow-2xl border border-slate-200 py-1.5 z-50 text-left divide-y divide-slate-100 animate-in fade-in zoom-in-95 duration-150">
+                            <div className="absolute right-0 top-full mt-1 w-52 bg-white rounded-lg shadow-elevated border border-zinc-200 py-1 z-50 text-left divide-y divide-zinc-100">
                               <div className="py-1">
                                 {canUpdate && (
                                   <button
@@ -246,9 +279,9 @@ export function ServicesTab({
                                       setOpenDropdownId(null);
                                       onOpenEdit(s);
                                     }}
-                                    className="w-full px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-sky-50 hover:text-sky-700 flex items-center gap-2.5 transition-colors"
+                                    className="w-full px-3 py-2 text-xs font-medium text-zinc-700 hover:bg-zinc-50 hover:text-zinc-950 flex items-center gap-2.5 transition-colors cursor-pointer"
                                   >
-                                    <Edit2 className="w-3.5 h-3.5 text-slate-400" />
+                                    <Edit2 className="w-3.5 h-3.5 text-zinc-400" strokeWidth={1.75} />
                                     <span>Chỉnh sửa dịch vụ</span>
                                   </button>
                                 )}
@@ -259,9 +292,9 @@ export function ServicesTab({
                                       setOpenDropdownId(null);
                                       onOpenEmbed(s);
                                     }}
-                                    className="w-full px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-sky-50 hover:text-sky-700 flex items-center gap-2.5 transition-colors"
+                                    className="w-full px-3 py-2 text-xs font-medium text-zinc-700 hover:bg-zinc-50 hover:text-zinc-950 flex items-center gap-2.5 transition-colors cursor-pointer"
                                   >
-                                    <Code2 className="w-3.5 h-3.5 text-slate-400" />
+                                    <Code2 className="w-3.5 h-3.5 text-zinc-400" strokeWidth={1.75} />
                                     <span>Lấy mã nhúng Widget</span>
                                   </button>
                                 )}
@@ -272,10 +305,10 @@ export function ServicesTab({
                                       setOpenDropdownId(null);
                                       if (onGoToWidget) onGoToWidget(s.id);
                                     }}
-                                    className="w-full px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-sky-50 hover:text-sky-700 flex items-center gap-2.5 transition-colors"
+                                    className="w-full px-3 py-2 text-xs font-medium text-zinc-700 hover:bg-zinc-50 hover:text-zinc-950 flex items-center gap-2.5 transition-colors cursor-pointer"
                                   >
-                                    <Palette className="w-3.5 h-3.5 text-slate-400" />
-                                    <span>Tùy biến Giao diện Widget</span>
+                                    <Palette className="w-3.5 h-3.5 text-zinc-400" strokeWidth={1.75} />
+                                    <span>Tùy biến giao diện Widget</span>
                                   </button>
                                 )}
                                 {canOpenConversations && (
@@ -285,10 +318,10 @@ export function ServicesTab({
                                       setOpenDropdownId(null);
                                       if (onGoToConversations) onGoToConversations(s.id);
                                     }}
-                                    className="w-full px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-sky-50 hover:text-sky-700 flex items-center gap-2.5 transition-colors"
+                                    className="w-full px-3 py-2 text-xs font-medium text-zinc-700 hover:bg-zinc-50 hover:text-zinc-950 flex items-center gap-2.5 transition-colors cursor-pointer"
                                   >
-                                    <MessagesSquare className="w-3.5 h-3.5 text-slate-400" />
-                                    <span>Xem các cuộc trò chuyện</span>
+                                    <MessagesSquare className="w-3.5 h-3.5 text-zinc-400" strokeWidth={1.75} />
+                                    <span>Xem cuộc trò chuyện</span>
                                   </button>
                                 )}
                               </div>
@@ -302,9 +335,9 @@ export function ServicesTab({
                                         setOpenDropdownId(null);
                                         onGoToAgent(s.id);
                                       }}
-                                      className="w-full px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-sky-50 hover:text-sky-700 flex items-center gap-2.5 transition-colors"
+                                      className="w-full px-3 py-2 text-xs font-medium text-zinc-700 hover:bg-zinc-50 hover:text-zinc-950 flex items-center gap-2.5 transition-colors cursor-pointer"
                                     >
-                                      <Bot className="w-3.5 h-3.5 text-slate-400" />
+                                      <Bot className="w-3.5 h-3.5 text-zinc-400" strokeWidth={1.75} />
                                       <span>Cấu hình Trợ lý AI</span>
                                     </button>
                                   )}
@@ -315,9 +348,9 @@ export function ServicesTab({
                                         setOpenDropdownId(null);
                                         if (onGoToTools) onGoToTools(s.id);
                                       }}
-                                      className="w-full px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-sky-50 hover:text-sky-700 flex items-center gap-2.5 transition-colors"
+                                      className="w-full px-3 py-2 text-xs font-medium text-zinc-700 hover:bg-zinc-50 hover:text-zinc-950 flex items-center gap-2.5 transition-colors cursor-pointer"
                                     >
-                                      <Wrench className="w-3.5 h-3.5 text-slate-400" />
+                                      <Wrench className="w-3.5 h-3.5 text-zinc-400" strokeWidth={1.75} />
                                       <span>Cấu hình Công cụ (Tools)</span>
                                     </button>
                                   )}
@@ -328,9 +361,9 @@ export function ServicesTab({
                                         setOpenDropdownId(null);
                                         onGoToKnowledge(s.id);
                                       }}
-                                      className="w-full px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-sky-50 hover:text-sky-700 flex items-center gap-2.5 transition-colors"
+                                      className="w-full px-3 py-2 text-xs font-medium text-zinc-700 hover:bg-zinc-50 hover:text-zinc-950 flex items-center gap-2.5 transition-colors cursor-pointer"
                                     >
-                                      <BookOpen className="w-3.5 h-3.5 text-slate-400" />
+                                      <BookOpen className="w-3.5 h-3.5 text-zinc-400" strokeWidth={1.75} />
                                       <span>Nạp & Quản lý tri thức</span>
                                     </button>
                                   )}
@@ -346,9 +379,9 @@ export function ServicesTab({
                                         setOpenDropdownId(null);
                                         handleToggleStatus(s);
                                       }}
-                                      className="w-full px-3.5 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 flex items-center gap-2.5 transition-colors"
+                                      className="w-full px-3 py-2 text-xs font-medium text-rose-600 hover:bg-rose-50 flex items-center gap-2.5 transition-colors cursor-pointer"
                                     >
-                                      <PauseCircle className="w-3.5 h-3.5" />
+                                      <PauseCircle className="w-3.5 h-3.5" strokeWidth={1.75} />
                                       <span>Tạm dừng dịch vụ</span>
                                     </button>
                                   ) : (
@@ -358,9 +391,9 @@ export function ServicesTab({
                                         setOpenDropdownId(null);
                                         handleToggleStatus(s);
                                       }}
-                                      className="w-full px-3.5 py-2 text-xs font-semibold text-emerald-600 hover:bg-emerald-50 flex items-center gap-2.5 transition-colors"
+                                      className="w-full px-3 py-2 text-xs font-medium text-emerald-700 hover:bg-emerald-50 flex items-center gap-2.5 transition-colors cursor-pointer"
                                     >
-                                      <PlayCircle className="w-3.5 h-3.5" />
+                                      <PlayCircle className="w-3.5 h-3.5" strokeWidth={1.75} />
                                       <span>Kích hoạt lại dịch vụ</span>
                                     </button>
                                   )}
@@ -381,4 +414,3 @@ export function ServicesTab({
     </div>
   );
 }
-

@@ -223,8 +223,8 @@ export function ConversationsTab({ services = [], preselectedServiceId = null })
         );
       case "resolved":
         return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 border border-slate-200">
-            <CheckCircle2 className="w-3 h-3 text-slate-500" />
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-zinc-100 text-zinc-600 border border-zinc-200">
+            <CheckCircle2 className="w-3 h-3 text-zinc-500" />
             Đã xong
           </span>
         );
@@ -243,27 +243,27 @@ export function ConversationsTab({ services = [], preselectedServiceId = null })
   return (
     <div className="h-[calc(100vh-8.5rem)] flex flex-col space-y-4">
       {/* 1. Control & Filter Bar */}
-      <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-3 shrink-0">
+      <div className="bg-white p-4 rounded-xl border border-zinc-200/90 shadow-xs flex flex-wrap items-center justify-between gap-3 shrink-0">
         <div className="flex flex-wrap items-center gap-3 flex-1">
           {/* Search Box */}
           <div className="relative min-w-[220px] max-w-sm flex-1">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Tìm theo nội dung, mã khách..."
-              className="w-full pl-9 pr-3.5 py-1.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500 transition-all placeholder:text-slate-400"
+              className="w-full pl-9 pr-3.5 py-1.5 text-xs bg-zinc-50 border border-zinc-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500 transition-all placeholder:text-zinc-400"
             />
           </div>
 
           {/* Service Filter */}
           <div className="flex items-center gap-1.5">
-            <Filter className="w-3.5 h-3.5 text-slate-400" />
+            <Filter className="w-3.5 h-3.5 text-zinc-400" />
             <select
               value={selectedServiceId}
               onChange={(e) => setSelectedServiceId(e.target.value)}
-              className="text-xs bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500 text-slate-700 font-medium"
+              className="text-xs bg-zinc-50 border border-zinc-200 rounded-xl px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500 text-zinc-700 font-medium"
             >
               <option value="">Tất cả Dịch vụ</option>
               {services.map((s) => (
@@ -275,7 +275,7 @@ export function ConversationsTab({ services = [], preselectedServiceId = null })
           </div>
 
           {/* Status Filter */}
-          <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
+          <div className="flex items-center gap-1 bg-zinc-100 p-1 rounded-xl">
             {[
               { id: "", label: "Tất cả" },
               { id: "active", label: "Đang chat" },
@@ -286,8 +286,8 @@ export function ConversationsTab({ services = [], preselectedServiceId = null })
                 key={st.id}
                 onClick={() => setSelectedStatus(st.id)}
                 className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all ${selectedStatus === st.id
-                    ? "bg-white text-slate-900 shadow-xs"
-                    : "text-slate-500 hover:text-slate-800"
+                    ? "bg-white text-zinc-950 shadow-xs"
+                    : "text-zinc-500 hover:text-zinc-900"
                   }`}
               >
                 {st.label}
@@ -300,10 +300,10 @@ export function ConversationsTab({ services = [], preselectedServiceId = null })
         <button
           onClick={() => fetchConversations(true)}
           disabled={isRefreshing}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-600 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl transition-all cursor-pointer disabled:opacity-50"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-zinc-600 bg-zinc-50 hover:bg-zinc-100 border border-zinc-200 rounded-xl transition-all cursor-pointer disabled:opacity-50"
           title="Làm mới danh sách hội thoại"
         >
-          <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? "animate-spin text-sky-600" : ""}`} />
+          <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? "animate-spin text-blue-600" : ""}`} />
           <span>{isRefreshing ? "Đang tải..." : "Đồng bộ"}</span>
         </button>
       </div>
@@ -311,24 +311,24 @@ export function ConversationsTab({ services = [], preselectedServiceId = null })
       {/* 2. Main Master-Detail View */}
       <div className="flex-1 min-h-0 grid grid-cols-12 gap-4">
         {/* Left Column: Conversation List */}
-        <div className="col-span-12 lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-xs flex flex-col overflow-hidden">
-          <div className="px-4 py-3 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+        <div className="col-span-12 lg:col-span-4 bg-white rounded-xl border border-zinc-200/90 shadow-xs flex flex-col overflow-hidden">
+          <div className="px-4 py-3 border-b border-zinc-100 flex items-center justify-between bg-zinc-50/50">
+            <span className="text-xs font-bold uppercase tracking-wider text-zinc-500">
               Hội Thoại ({conversations.length})
             </span>
           </div>
 
-          <div className="flex-1 overflow-y-auto custom-scrollbar divide-y divide-slate-100">
+          <div className="flex-1 overflow-y-auto custom-scrollbar divide-y divide-zinc-100">
             {loading ? (
-              <div className="p-8 text-center text-slate-400">
+              <div className="p-8 text-center text-zinc-400">
                 <RefreshCw className="w-5 h-5 animate-spin mx-auto mb-2 text-sky-500" />
                 <p className="text-xs">Đang tải cuộc trò chuyện...</p>
               </div>
             ) : conversations.length === 0 ? (
-              <div className="p-10 text-center text-slate-400">
+              <div className="p-10 text-center text-zinc-400">
                 <MessagesSquare className="w-10 h-10 mx-auto mb-2 text-slate-300 stroke-[1.5]" />
-                <p className="text-xs font-semibold text-slate-600">Chưa có cuộc trò chuyện nào</p>
-                <p className="text-[11px] text-slate-400 mt-1 max-w-[200px] mx-auto">
+                <p className="text-xs font-semibold text-zinc-600">Chưa có cuộc trò chuyện nào</p>
+                <p className="text-[11px] text-zinc-500 mt-1 max-w-[200px] mx-auto">
                   Khách truy cập website và gửi tin nhắn qua Widget sẽ xuất hiện ở đây.
                 </p>
               </div>
@@ -340,37 +340,37 @@ export function ConversationsTab({ services = [], preselectedServiceId = null })
                     key={item.id}
                     onClick={() => setSelectedSessionId(item.id)}
                     className={`p-3.5 cursor-pointer transition-all ${isSelected
-                        ? "bg-sky-50/70 border-l-4 border-l-sky-600 shadow-xs"
-                        : "hover:bg-slate-50/80 border-l-4 border-l-transparent"
+                        ? "bg-blue-50/70 border-l-4 border-l-sky-600 shadow-xs"
+                        : "hover:bg-zinc-50 border-l-4 border-l-transparent"
                       }`}
                   >
                     <div className="flex items-start justify-between gap-2 mb-1.5">
                       <div className="flex items-center gap-2 min-w-0">
-                        <div className="w-7 h-7 rounded-lg bg-gradient-to-tr from-slate-200 to-slate-100 border border-slate-300/60 flex items-center justify-center text-slate-600 font-bold text-xs shrink-0">
+                        <div className="w-7 h-7 rounded-lg bg-gradient-to-tr from-slate-200 to-slate-100 border border-zinc-300/60 flex items-center justify-center text-zinc-600 font-bold text-xs shrink-0">
                           {item.visitor_id ? item.visitor_id.substring(4, 6).toUpperCase() : "KH"}
                         </div>
                         <div className="min-w-0">
-                          <h4 className="text-xs font-bold text-slate-800 truncate">
+                          <h4 className="text-xs font-bold text-zinc-900 truncate">
                             {item.title || `Khách #${item.visitor_id.substring(0, 8)}`}
                           </h4>
-                          <span className="text-[10px] text-slate-400 block truncate">
+                          <span className="text-[11px] text-zinc-500 block truncate">
                             {item.service_name || "Dịch vụ"}
                           </span>
                         </div>
                       </div>
-                      <span className="text-[10px] text-slate-400 whitespace-nowrap shrink-0">
+                      <span className="text-[11px] text-zinc-500 whitespace-nowrap shrink-0">
                         {formatTime(item.last_active_at)}
                       </span>
                     </div>
 
                     {item.last_message_preview && (
-                      <p className="text-[11.5px] text-slate-500 line-clamp-2 mb-2 leading-relaxed">
+                      <p className="text-[11.5px] text-zinc-500 line-clamp-2 mb-2 leading-relaxed">
                         {item.last_message_preview}
                       </p>
                     )}
 
                     <div className="flex items-center justify-between text-[10.5px]">
-                      <span className="text-slate-400 font-medium">
+                      <span className="text-zinc-400 font-medium">
                         💬 {item.message_count} tin nhắn
                       </span>
                       {getStatusBadge(item.status)}
@@ -383,37 +383,37 @@ export function ConversationsTab({ services = [], preselectedServiceId = null })
         </div>
 
         {/* Right Column: Detailed Transcript */}
-        <div className="col-span-12 lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-xs flex flex-col overflow-hidden">
+        <div className="col-span-12 lg:col-span-8 bg-white rounded-xl border border-zinc-200/90 shadow-xs flex flex-col overflow-hidden">
           {!selectedSessionId ? (
-            <div className="flex-1 flex flex-col items-center justify-center p-8 text-center text-slate-400">
+            <div className="flex-1 flex flex-col items-center justify-center p-8 text-center text-zinc-400">
               <MessagesSquare className="w-12 h-12 text-slate-300 stroke-[1.5] mb-3" />
-              <h3 className="text-sm font-bold text-slate-700">Chưa chọn cuộc trò chuyện</h3>
-              <p className="text-xs text-slate-400 mt-1 max-w-sm">
+              <h3 className="text-sm font-bold text-zinc-700">Chưa chọn cuộc trò chuyện</h3>
+              <p className="text-xs text-zinc-500 mt-1 max-w-sm">
                 Hãy bấm vào một cuộc trò chuyện từ danh sách bên trái để đọc toàn bộ câu hỏi và câu trả lời của AI.
               </p>
             </div>
           ) : loadingDetail && !sessionDetail ? (
-            <div className="flex-1 flex flex-col items-center justify-center p-8 text-center text-slate-400">
-              <RefreshCw className="w-6 h-6 animate-spin text-sky-600 mb-2" />
+            <div className="flex-1 flex flex-col items-center justify-center p-8 text-center text-zinc-400">
+              <RefreshCw className="w-6 h-6 animate-spin text-blue-600 mb-2" />
               <p className="text-xs font-medium">Đang tải toàn bộ cuộc trò chuyện...</p>
             </div>
           ) : sessionDetail ? (
             <>
               {/* Detail Header */}
-              <div className="px-6 py-3.5 border-b border-slate-200 bg-slate-50/50 flex flex-wrap items-center justify-between gap-3 shrink-0">
+              <div className="px-6 py-3.5 border-b border-zinc-200 bg-zinc-50/50 flex flex-wrap items-center justify-between gap-3 shrink-0">
                 <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-sky-100 border border-sky-200 text-sky-700 flex items-center justify-center font-bold text-sm">
+                  <div className="w-9 h-9 rounded-xl bg-sky-100 border border-blue-200 text-blue-700 flex items-center justify-center font-bold text-sm">
                     {sessionDetail.visitor_id.substring(4, 6).toUpperCase()}
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
-                      <h3 className="text-xs font-bold text-slate-800">
+                      <h3 className="text-xs font-bold text-zinc-900">
                         {sessionDetail.title || `Khách #${sessionDetail.visitor_id.substring(0, 8)}`}
                       </h3>
                       {getStatusBadge(sessionDetail.status)}
                     </div>
-                    <p className="text-[11px] text-slate-400 flex items-center gap-2 mt-0.5">
-                      <span>🏷️ Dịch vụ: <strong className="text-slate-600 font-semibold">{sessionDetail.service_name}</strong></span>
+                    <p className="text-[11px] text-zinc-500 flex items-center gap-2 mt-0.5">
+                      <span>🏷️ Dịch vụ: <strong className="text-zinc-600 font-semibold">{sessionDetail.service_name}</strong></span>
                       <span>•</span>
                       <span>Bắt đầu: {new Date(sessionDetail.created_at).toLocaleDateString("vi-VN")}</span>
                     </p>
@@ -422,13 +422,13 @@ export function ConversationsTab({ services = [], preselectedServiceId = null })
 
                 {/* Status Switcher & Delete Action */}
                 <div className="flex items-center gap-2">
-                  <div className="flex items-center bg-white border border-slate-200 rounded-xl p-0.5 shadow-2xs">
+                  <div className="flex items-center bg-white border border-zinc-200 rounded-xl p-0.5 shadow-2xs">
                     <button
                       onClick={() => canUpdateConversation && handleUpdateStatus("active")}
                       disabled={updatingStatus || !canUpdateConversation}
                       className={`px-2.5 py-1 text-[11px] font-semibold rounded-lg transition-all disabled:opacity-50 ${sessionDetail.status === "active"
                           ? "bg-emerald-50 text-emerald-700"
-                          : "text-slate-500 hover:text-slate-800"
+                          : "text-zinc-500 hover:text-zinc-900"
                         }`}
                     >
                       Đang chat
@@ -438,7 +438,7 @@ export function ConversationsTab({ services = [], preselectedServiceId = null })
                       disabled={updatingStatus || !canUpdateConversation}
                       className={`px-2.5 py-1 text-[11px] font-semibold rounded-lg transition-all disabled:opacity-50 ${sessionDetail.status === "needs_support"
                           ? "bg-rose-50 text-rose-700"
-                          : "text-slate-500 hover:text-slate-800"
+                          : "text-zinc-500 hover:text-zinc-900"
                         }`}
                     >
                       Cần hỗ trợ
@@ -447,8 +447,8 @@ export function ConversationsTab({ services = [], preselectedServiceId = null })
                       onClick={() => canUpdateConversation && handleUpdateStatus("resolved")}
                       disabled={updatingStatus || !canUpdateConversation}
                       className={`px-2.5 py-1 text-[11px] font-semibold rounded-lg transition-all disabled:opacity-50 ${sessionDetail.status === "resolved"
-                          ? "bg-slate-100 text-slate-700"
-                          : "text-slate-500 hover:text-slate-800"
+                          ? "bg-zinc-100 text-zinc-700"
+                          : "text-zinc-500 hover:text-zinc-900"
                         }`}
                     >
                       Đã xong
@@ -458,7 +458,7 @@ export function ConversationsTab({ services = [], preselectedServiceId = null })
                   {canDeleteConversation && (
                     <button
                       onClick={() => setShowDeleteConfirm(true)}
-                      className="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 border border-slate-200 rounded-xl transition-all cursor-pointer"
+                      className="p-1.5 text-zinc-400 hover:text-rose-600 hover:bg-rose-50 border border-zinc-200 rounded-xl transition-all cursor-pointer"
                       title="Xóa cuộc trò chuyện này"
                     >
                       <Trash2 className="w-4 h-4" />
@@ -468,9 +468,9 @@ export function ConversationsTab({ services = [], preselectedServiceId = null })
               </div>
 
               {/* Messages Transcript Scroll Feed */}
-              <div className="flex-1 p-6 overflow-y-auto custom-scrollbar space-y-4 bg-slate-50/30">
+              <div className="flex-1 p-6 overflow-y-auto custom-scrollbar space-y-4 bg-zinc-50/30">
                 {sessionDetail.messages?.length === 0 ? (
-                  <p className="text-center text-xs text-slate-400 py-10">
+                  <p className="text-center text-xs text-zinc-500 py-10">
                     Chưa có tin nhắn nào trong phiên này.
                   </p>
                 ) : (
@@ -487,7 +487,7 @@ export function ConversationsTab({ services = [], preselectedServiceId = null })
                         {/* Avatar */}
                         <div
                           className={`w-7 h-7 rounded-lg shrink-0 flex items-center justify-center text-xs shadow-2xs ${isUser
-                              ? "bg-sky-600 text-white"
+                              ? "bg-blue-600 text-white"
                               : "bg-slate-800 text-sky-400 border border-slate-700"
                             }`}
                         >
@@ -498,17 +498,17 @@ export function ConversationsTab({ services = [], preselectedServiceId = null })
                         <div className="space-y-1.5">
                           <div
                             className={`p-3.5 rounded-2xl text-xs leading-relaxed shadow-xs ${isUser
-                                ? "bg-sky-600 text-white rounded-tr-none"
-                                : "bg-white text-slate-800 border border-slate-200 rounded-tl-none"
+                                ? "bg-blue-600 text-white rounded-tr-none"
+                                : "bg-white text-zinc-900 border border-zinc-200 rounded-tl-none"
                               }`}
                           >
                             <p className="whitespace-pre-wrap">{msg.content}</p>
 
                             {/* Cited Sources for AI Responses */}
                             {!isUser && sources.length > 0 && (
-                              <div className="mt-3 pt-2.5 border-t border-slate-100 text-[11px] text-slate-500">
-                                <div className="font-semibold text-slate-600 flex items-center gap-1 mb-1">
-                                  <BookOpen className="w-3 h-3 text-sky-600" />
+                              <div className="mt-3 pt-2.5 border-t border-zinc-100 text-[11px] text-zinc-500">
+                                <div className="font-semibold text-zinc-600 flex items-center gap-1 mb-1">
+                                  <BookOpen className="w-3 h-3 text-blue-600" />
                                   <span>Tài liệu trích dẫn:</span>
                                 </div>
                                 <div className="flex flex-wrap gap-1.5">
@@ -517,7 +517,7 @@ export function ConversationsTab({ services = [], preselectedServiceId = null })
                                     return (
                                       <span
                                         key={idx}
-                                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200/80 text-slate-600 text-[10px]"
+                                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-zinc-100 border border-zinc-200/80 text-zinc-600 text-[10px]"
                                       >
                                         📄 {srcName || "Tài liệu nội bộ"}
                                       </span>
@@ -529,22 +529,22 @@ export function ConversationsTab({ services = [], preselectedServiceId = null })
 
                             {/* ReAct Trace Ladder for Tool-Calling AI Responses */}
                             {!isUser && msg.traces && Array.isArray(msg.traces.steps) && msg.traces.steps.length > 0 && (
-                              <div className="mt-3 pt-2.5 border-t border-slate-100 text-[11px]">
+                              <div className="mt-3 pt-2.5 border-t border-zinc-100 text-[11px]">
                                 <button
                                   type="button"
                                   onClick={() => toggleTrace(msg.id)}
-                                  className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-sky-50/80 hover:bg-sky-100/70 border border-sky-200/70 text-sky-800 font-semibold transition-colors cursor-pointer"
+                                  className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-blue-50/80 hover:bg-sky-100/70 border border-blue-200/70 text-sky-800 font-semibold transition-colors cursor-pointer"
                                 >
                                   <span className="flex items-center gap-1.5">
-                                    <Wrench className="w-3.5 h-3.5 text-sky-600" />
+                                    <Wrench className="w-3.5 h-3.5 text-blue-600" />
                                     <span>
                                       Vết suy luận ReAct ({msg.traces.tool_calls_count || 0} lệnh gọi API • {msg.traces.total_latency_ms}ms)
                                     </span>
                                   </span>
                                   {expandedTraces[msg.id] ? (
-                                    <ChevronDown className="w-3.5 h-3.5 text-sky-600" />
+                                    <ChevronDown className="w-3.5 h-3.5 text-blue-600" />
                                   ) : (
-                                    <ChevronRight className="w-3.5 h-3.5 text-sky-600" />
+                                    <ChevronRight className="w-3.5 h-3.5 text-blue-600" />
                                   )}
                                 </button>
 
@@ -557,7 +557,7 @@ export function ConversationsTab({ services = [], preselectedServiceId = null })
                                             <span className="text-amber-400 font-bold">[1. THOUGHT]</span>{" "}
                                             <span className="text-slate-300">{step.decision}</span>
                                             {step.thought && (
-                                              <div className="text-slate-400 mt-0.5">{step.thought}</div>
+                                              <div className="text-zinc-400 mt-0.5">{step.thought}</div>
                                             )}
                                           </div>
                                         )}
@@ -594,7 +594,7 @@ export function ConversationsTab({ services = [], preselectedServiceId = null })
                           </div>
 
                           <div
-                            className={`text-[10px] text-slate-400 px-1 ${isUser ? "text-right" : "text-left"
+                            className={`text-[11px] text-zinc-500 px-1 ${isUser ? "text-right" : "text-left"
                               }`}
                           >
                             {new Date(msg.created_at).toLocaleTimeString("vi-VN", {
@@ -617,24 +617,24 @@ export function ConversationsTab({ services = [], preselectedServiceId = null })
       {/* Delete Confirmation Modal */}
       {showDeleteConfirm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 backdrop-blur-xs p-4">
-          <div className="bg-white rounded-2xl border border-slate-200 p-6 max-w-sm w-full shadow-xl space-y-4">
+          <div className="bg-white rounded-xl border border-zinc-200/90 p-6 max-w-sm w-full shadow-xl space-y-4">
             <div className="flex items-center gap-3 text-rose-600">
               <div className="w-10 h-10 rounded-xl bg-rose-50 flex items-center justify-center shrink-0">
                 <ShieldAlert className="w-5 h-5" />
               </div>
               <div>
-                <h4 className="text-sm font-bold text-slate-800">Xóa cuộc trò chuyện?</h4>
-                <p className="text-xs text-slate-500">Hành động này sẽ xóa vĩnh viễn toàn bộ tin nhắn.</p>
+                <h4 className="text-sm font-bold text-zinc-900">Xóa cuộc trò chuyện?</h4>
+                <p className="text-xs text-zinc-500">Hành động này sẽ xóa vĩnh viễn toàn bộ tin nhắn.</p>
               </div>
             </div>
-            <p className="text-xs text-slate-600 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-100">
+            <p className="text-xs text-zinc-600 leading-relaxed bg-zinc-50 p-3 rounded-xl border border-zinc-100">
               Bạn có chắc chắn muốn xóa cuộc trò chuyện của <strong>{sessionDetail?.title || "khách hàng này"}</strong> không?
             </p>
             <div className="flex items-center justify-end gap-2 pt-1">
               <button
                 onClick={() => setShowDeleteConfirm(false)}
                 disabled={isDeleting}
-                className="px-3.5 py-1.5 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50"
+                className="px-3.5 py-1.5 rounded-xl border border-zinc-200 text-xs font-semibold text-zinc-600 hover:bg-zinc-50"
               >
                 Hủy
               </button>

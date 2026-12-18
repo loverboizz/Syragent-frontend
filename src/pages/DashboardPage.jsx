@@ -20,6 +20,7 @@ import { useAuth, SERVICE_ACCESS_PERMISSIONS } from "../context/AuthContext";
 export function DashboardPage({ onGoToLanding }) {
   const { hasPermission, hasAnyPermission, refreshUser } = useAuth();
   const [activeTab, setActiveTab] = useState("overview");
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
 
   // Global Data Store
   const [services, setServices] = useState([]);
@@ -179,9 +180,15 @@ export function DashboardPage({ onGoToLanding }) {
   };
 
   return (
-    <div className="flex h-screen overflow-hidden bg-slate-100/70 font-sans">
-      {/* 1. Sidebar Navigation */}
-      <Sidebar activeTab={activeTab} onSelectTab={setActiveTab} onGoToLanding={onGoToLanding} />
+    <div className="flex h-screen overflow-hidden bg-zinc-50 font-sans">
+      {/* 1. Sidebar Navigation (Desktop Rail + Mobile Drawer) */}
+      <Sidebar
+        activeTab={activeTab}
+        onSelectTab={setActiveTab}
+        onGoToLanding={onGoToLanding}
+        mobileOpen={mobileSidebarOpen}
+        onCloseMobile={() => setMobileSidebarOpen(false)}
+      />
 
       {/* 2. Main Viewport */}
       <div className="flex-1 flex flex-col h-screen overflow-hidden min-w-0">
@@ -189,10 +196,11 @@ export function DashboardPage({ onGoToLanding }) {
           activeTab={activeTab}
           onRefresh={() => fetchData(true, true)}
           isRefreshing={isRefreshing}
+          onOpenMobileMenu={() => setMobileSidebarOpen(true)}
         />
 
         {/* Keep-Alive Mounted Tabs Container (Zero-Latency tab switching, permission-gated) */}
-        <main className="flex-1 overflow-y-auto p-6 sm:p-8 custom-scrollbar">
+        <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 custom-scrollbar">
           <div className={activeTab === "overview" ? "block" : "hidden"}>
             <OverviewTab
               services={services}

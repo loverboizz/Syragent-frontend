@@ -2,8 +2,7 @@ import React, { useState, useEffect } from "react";
 import {
   Palette,
   Bot,
-  Sparkles,
-  MessageSquare,
+MessageSquare,
   Smile,
   Image as ImageIcon,
   Save,
@@ -186,8 +185,8 @@ export function WidgetCustomizerTab({ services = [], preselectedServiceId, onCon
     <div className="space-y-6 max-w-7xl mx-auto">
       {/* Top Header */}
       <div>
-        <h3 className="text-base font-bold text-slate-800">Tùy Biến Giao Diện Chatbot Widget</h3>
-        <p className="text-xs text-slate-500 mt-0.5">
+        <h3 className="text-base font-bold text-zinc-900">Tùy Biến Giao Diện Chatbot Widget</h3>
+        <p className="text-xs text-zinc-500 mt-0.5">
           Cá nhân hóa màu sắc thương hiệu, hình đại diện, tên trợ lý và câu chào hiển thị trên website khách hàng
         </p>
       </div>
@@ -197,14 +196,14 @@ export function WidgetCustomizerTab({ services = [], preselectedServiceId, onCon
         {/* LEFT COLUMN: Controls & Settings */}
         <div className="lg:col-span-7 space-y-6">
           {/* 1. Select Service */}
-          <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-sm">
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+          <div className="bg-white rounded-xl border border-zinc-200/90 p-5 shadow-hairline">
+            <label className="block text-xs font-bold text-zinc-700 uppercase tracking-wider mb-2">
               Chọn Dịch Vụ Cần Tùy Biến
             </label>
             <select
               value={selectedServiceId}
               onChange={(e) => setSelectedServiceId(e.target.value)}
-              className="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all bg-white"
+              className="w-full px-4 py-2.5 rounded-xl border border-zinc-300 text-xs font-semibold focus:ring-2 focus:ring-blue-600/15 focus:border-blue-600 outline-none transition-all bg-white"
             >
               {services.map((s) => (
                 <option key={s.id} value={s.id}>
@@ -215,15 +214,15 @@ export function WidgetCustomizerTab({ services = [], preselectedServiceId, onCon
           </div>
 
           {/* 2. Identity: Name & Avatar */}
-          <div className="bg-white rounded-2xl border border-slate-200/90 p-6 shadow-sm space-y-5">
-            <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
-              <Bot className="w-4 h-4 text-sky-600" />
-              <h4 className="text-sm font-bold text-slate-800">1. Nhận Diện Trợ Lý (Tên & Avatar)</h4>
+          <div className="bg-white rounded-xl border border-zinc-200/90 p-6 shadow-hairline space-y-5">
+            <div className="flex items-center gap-2 border-b border-zinc-100 pb-3">
+              <Bot className="w-4 h-4 text-blue-600" />
+              <h4 className="text-sm font-bold text-zinc-900">1. Nhận Diện Trợ Lý (Tên & Avatar)</h4>
             </div>
 
             {/* Agent Name */}
             <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-bold text-zinc-700 uppercase tracking-wider mb-1.5">
                 Tên Hiển Thị Của Trợ Lý (Agent Name)
               </label>
               <input
@@ -231,13 +230,13 @@ export function WidgetCustomizerTab({ services = [], preselectedServiceId, onCon
                 value={agentName}
                 onChange={(e) => setAgentName(e.target.value)}
                 placeholder="Ví dụ: Syragent Assistant, Mai Anh - Chuyên viên tư vấn"
-                className="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold focus:ring-2 focus:ring-sky-500 outline-none"
+                className="w-full px-4 py-2.5 rounded-xl border border-zinc-300 text-xs font-semibold focus:ring-2 focus:ring-sky-500 outline-none"
               />
             </div>
 
             {/* Avatar Selector */}
             <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+              <label className="block text-xs font-bold text-zinc-700 uppercase tracking-wider mb-2">
                 Ảnh Đại Diện / Biểu Tượng (Avatar)
               </label>
 
@@ -250,10 +249,10 @@ export function WidgetCustomizerTab({ services = [], preselectedServiceId, onCon
                     if (!PRESET_EMOJIS.includes(avatarValue)) setAvatarValue("🤖");
                   }}
                   className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${avatarType === "emoji"
-                    ? "bg-sky-600 text-white shadow-xs"
-                    : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-                      ? "bg-sky-600 text-white shadow-xs"
-                      : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                    ? "bg-blue-600 text-white shadow-xs"
+                    : "bg-zinc-100 text-zinc-600 hover:bg-slate-200"
+                      ? "bg-blue-600 text-white shadow-xs"
+                      : "bg-zinc-100 text-zinc-600 hover:bg-slate-200"
                     }`}
                 >
                   <Smile className="w-3.5 h-3.5" />
@@ -266,10 +265,10 @@ export function WidgetCustomizerTab({ services = [], preselectedServiceId, onCon
                     if (PRESET_EMOJIS.includes(avatarValue)) setAvatarValue("");
                   }}
                   className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${avatarType === "image"
-                    ? "bg-sky-600 text-white shadow-xs"
-                    : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-                      ? "bg-sky-600 text-white shadow-xs"
-                      : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                    ? "bg-blue-600 text-white shadow-xs"
+                    : "bg-zinc-100 text-zinc-600 hover:bg-slate-200"
+                      ? "bg-blue-600 text-white shadow-xs"
+                      : "bg-zinc-100 text-zinc-600 hover:bg-slate-200"
                     }`}
                 >
                   <ImageIcon className="w-3.5 h-3.5" />
@@ -285,10 +284,10 @@ export function WidgetCustomizerTab({ services = [], preselectedServiceId, onCon
                       type="button"
                       onClick={() => setAvatarValue(emoji)}
                       className={`w-11 h-11 rounded-xl text-xl flex items-center justify-center border transition-all ${avatarValue === emoji
-                        ? "border-sky-500 bg-sky-50 ring-2 ring-sky-500/20 scale-105"
-                        : "border-slate-200 hover:bg-slate-50"
-                          ? "border-sky-500 bg-sky-50 ring-2 ring-sky-500/20 scale-105"
-                          : "border-slate-200 hover:bg-slate-50"
+                        ? "border-sky-500 bg-blue-50 ring-2 ring-sky-500/20 scale-105"
+                        : "border-zinc-200 hover:bg-zinc-50"
+                          ? "border-sky-500 bg-blue-50 ring-2 ring-sky-500/20 scale-105"
+                          : "border-zinc-200 hover:bg-zinc-50"
                         }`}
                     >
                       {emoji}
@@ -297,7 +296,7 @@ export function WidgetCustomizerTab({ services = [], preselectedServiceId, onCon
                 </div>
               ) : (
                 <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 rounded-full border border-slate-300 bg-slate-100 overflow-hidden flex items-center justify-center shrink-0 shadow-inner">
+                  <div className="w-12 h-12 rounded-full border border-zinc-300 bg-zinc-100 overflow-hidden flex items-center justify-center shrink-0 shadow-inner">
                     {avatarValue ? (
                       <img
                         src={avatarValue}
@@ -308,7 +307,7 @@ export function WidgetCustomizerTab({ services = [], preselectedServiceId, onCon
                         }}
                       />
                     ) : (
-                      <ImageIcon className="w-5 h-5 text-slate-400" />
+                      <ImageIcon className="w-5 h-5 text-zinc-400" />
                     )}
                   </div>
                   <input
@@ -316,7 +315,7 @@ export function WidgetCustomizerTab({ services = [], preselectedServiceId, onCon
                     value={avatarValue}
                     onChange={(e) => setAvatarValue(e.target.value)}
                     placeholder="https://your-domain.com/logo.png"
-                    className="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 text-xs font-mono focus:ring-2 focus:ring-sky-500 outline-none"
+                    className="flex-1 px-4 py-2.5 rounded-xl border border-zinc-300 text-xs font-mono focus:ring-2 focus:ring-sky-500 outline-none"
                   />
                 </div>
               )}
@@ -324,7 +323,7 @@ export function WidgetCustomizerTab({ services = [], preselectedServiceId, onCon
 
             {/* Subtitle */}
             <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-bold text-zinc-700 uppercase tracking-wider mb-1.5">
                 Dòng Trạng Thái / Phụ Đề Header
               </label>
               <input
@@ -332,21 +331,21 @@ export function WidgetCustomizerTab({ services = [], preselectedServiceId, onCon
                 value={subtitle}
                 onChange={(e) => setSubtitle(e.target.value)}
                 placeholder="Ví dụ: Trực tuyến • Sẵn sàng hỗ trợ 24/7"
-                className="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold focus:ring-2 focus:ring-sky-500 outline-none"
+                className="w-full px-4 py-2.5 rounded-xl border border-zinc-300 text-xs font-semibold focus:ring-2 focus:ring-sky-500 outline-none"
               />
             </div>
           </div>
 
           {/* 3. Appearance: Color & Position */}
-          <div className="bg-white rounded-2xl border border-slate-200/90 p-6 shadow-sm space-y-5">
-            <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
-              <Palette className="w-4 h-4 text-sky-600" />
-              <h4 className="text-sm font-bold text-slate-800">2. Màu Sắc Chủ Đạo & Vị Trí Hiển Thị</h4>
+          <div className="bg-white rounded-xl border border-zinc-200/90 p-6 shadow-hairline space-y-5">
+            <div className="flex items-center gap-2 border-b border-zinc-100 pb-3">
+              <Palette className="w-4 h-4 text-blue-600" />
+              <h4 className="text-sm font-bold text-zinc-900">2. Màu Sắc Chủ Đạo & Vị Trí Hiển Thị</h4>
             </div>
 
             {/* Theme Color Palette */}
             <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2.5">
+              <label className="block text-xs font-bold text-zinc-700 uppercase tracking-wider mb-2.5">
                 Màu Sắc Thương Hiệu
               </label>
               <div className="grid grid-cols-3 sm:grid-cols-6 gap-2.5 mb-3">
@@ -356,10 +355,10 @@ export function WidgetCustomizerTab({ services = [], preselectedServiceId, onCon
                     type="button"
                     onClick={() => setPrimaryColor(col.hex)}
                     className={`flex flex-col items-center gap-1.5 p-2 rounded-xl border transition-all ${primaryColor.toLowerCase() === col.hex.toLowerCase()
-                      ? "border-sky-600 bg-sky-50/50 ring-2 ring-sky-600/20 scale-105"
-                      : "border-slate-200 hover:border-slate-300"
-                        ? "border-sky-600 bg-sky-50/50 ring-2 ring-sky-600/20 scale-105"
-                        : "border-slate-200 hover:border-slate-300"
+                      ? "border-sky-600 bg-blue-50/50 ring-2 ring-sky-600/20 scale-105"
+                      : "border-zinc-200 hover:border-zinc-300"
+                        ? "border-sky-600 bg-blue-50/50 ring-2 ring-sky-600/20 scale-105"
+                        : "border-zinc-200 hover:border-zinc-300"
                       }`}
                   >
                     <span
@@ -368,7 +367,7 @@ export function WidgetCustomizerTab({ services = [], preselectedServiceId, onCon
                     >
                       {primaryColor.toLowerCase() === col.hex.toLowerCase() && <Check className="w-3.5 h-3.5" />}
                     </span>
-                    <span className="text-[10px] font-bold text-slate-600 truncate w-full text-center">
+                    <span className="text-[10px] font-bold text-zinc-600 truncate w-full text-center">
                       {col.name}
                     </span>
                   </button>
@@ -381,16 +380,16 @@ export function WidgetCustomizerTab({ services = [], preselectedServiceId, onCon
                   type="color"
                   value={primaryColor}
                   onChange={(e) => setPrimaryColor(e.target.value)}
-                  className="w-10 h-10 rounded-xl border border-slate-300 cursor-pointer p-0.5 bg-white shrink-0"
+                  className="w-10 h-10 rounded-xl border border-zinc-300 cursor-pointer p-0.5 bg-white shrink-0"
                 />
                 <input
                   type="text"
                   value={primaryColor}
                   onChange={(e) => setPrimaryColor(e.target.value)}
-                  className="w-32 px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono font-bold uppercase focus:ring-2 focus:ring-sky-500 outline-none"
+                  className="w-32 px-3 py-2 rounded-xl border border-zinc-300 text-xs font-mono font-bold uppercase focus:ring-2 focus:ring-sky-500 outline-none"
                   placeholder="#0284c7"
                 />
-                <span className="text-[11px] text-slate-400">
+                <span className="text-[11px] text-zinc-500">
                   Chọn màu bất kỳ để đồng bộ theo màu sắc website của bạn
                 </span>
               </div>
@@ -398,7 +397,7 @@ export function WidgetCustomizerTab({ services = [], preselectedServiceId, onCon
 
             {/* Position Toggle */}
             <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+              <label className="block text-xs font-bold text-zinc-700 uppercase tracking-wider mb-2">
                 Vị Trí Bong Bóng Chat Trên Website
               </label>
               <div className="grid grid-cols-2 gap-3 max-w-md">
@@ -406,15 +405,15 @@ export function WidgetCustomizerTab({ services = [], preselectedServiceId, onCon
                   type="button"
                   onClick={() => setPosition("right")}
                   className={`p-3 rounded-xl border text-left flex items-center justify-between transition-all ${position === "right"
-                    ? "border-sky-600 bg-sky-50/60 ring-2 ring-sky-600/20"
-                    : "border-slate-200 hover:bg-slate-50"
-                      ? "border-sky-600 bg-sky-50/60 ring-2 ring-sky-600/20"
-                      : "border-slate-200 hover:bg-slate-50"
+                    ? "border-sky-600 bg-blue-50/60 ring-2 ring-sky-600/20"
+                    : "border-zinc-200 hover:bg-zinc-50"
+                      ? "border-sky-600 bg-blue-50/60 ring-2 ring-sky-600/20"
+                      : "border-zinc-200 hover:bg-zinc-50"
                     }`}
                 >
                   <div>
-                    <p className="text-xs font-bold text-slate-800">Góc Dưới Bên Phải</p>
-                    <p className="text-[10px] text-slate-500">Mặc định phổ biến nhất</p>
+                    <p className="text-xs font-bold text-zinc-900">Góc Dưới Bên Phải</p>
+                    <p className="text-[10px] text-zinc-500">Mặc định phổ biến nhất</p>
                   </div>
                   <div className="w-3 h-3 rounded-full border border-sky-600 flex items-center justify-center">
                     {position === "right" && <div className="w-1.5 h-1.5 rounded-full bg-sky-600"></div>}
@@ -425,15 +424,15 @@ export function WidgetCustomizerTab({ services = [], preselectedServiceId, onCon
                   type="button"
                   onClick={() => setPosition("left")}
                   className={`p-3 rounded-xl border text-left flex items-center justify-between transition-all ${position === "left"
-                    ? "border-sky-600 bg-sky-50/60 ring-2 ring-sky-600/20"
-                    : "border-slate-200 hover:bg-slate-50"
-                      ? "border-sky-600 bg-sky-50/60 ring-2 ring-sky-600/20"
-                      : "border-slate-200 hover:bg-slate-50"
+                    ? "border-sky-600 bg-blue-50/60 ring-2 ring-sky-600/20"
+                    : "border-zinc-200 hover:bg-zinc-50"
+                      ? "border-sky-600 bg-blue-50/60 ring-2 ring-sky-600/20"
+                      : "border-zinc-200 hover:bg-zinc-50"
                     }`}
                 >
                   <div>
-                    <p className="text-xs font-bold text-slate-800">Góc Dưới Bên Trái</p>
-                    <p className="text-[10px] text-slate-500">Tránh che các nút khác</p>
+                    <p className="text-xs font-bold text-zinc-900">Góc Dưới Bên Trái</p>
+                    <p className="text-[10px] text-zinc-500">Tránh che các nút khác</p>
                   </div>
                   <div className="w-3 h-3 rounded-full border border-sky-600 flex items-center justify-center">
                     {position === "left" && <div className="w-1.5 h-1.5 rounded-full bg-sky-600"></div>}
@@ -444,15 +443,15 @@ export function WidgetCustomizerTab({ services = [], preselectedServiceId, onCon
           </div>
 
           {/* 4. Greeting & Starter Prompts */}
-          <div className="bg-white rounded-2xl border border-slate-200/90 p-6 shadow-sm space-y-5">
-            <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
-              <MessageSquare className="w-4 h-4 text-sky-600" />
-              <h4 className="text-sm font-bold text-slate-800">3. Câu Chào & Gợi Ý Câu Hỏi Nhanh</h4>
+          <div className="bg-white rounded-xl border border-zinc-200/90 p-6 shadow-hairline space-y-5">
+            <div className="flex items-center gap-2 border-b border-zinc-100 pb-3">
+              <MessageSquare className="w-4 h-4 text-blue-600" />
+              <h4 className="text-sm font-bold text-zinc-900">3. Câu Chào & Gợi Ý Câu Hỏi Nhanh</h4>
             </div>
 
             {/* Greeting Message */}
             <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-bold text-zinc-700 uppercase tracking-wider mb-1.5">
                 Câu Chào Mở Đầu (First Greeting Message)
               </label>
               <textarea
@@ -460,29 +459,29 @@ export function WidgetCustomizerTab({ services = [], preselectedServiceId, onCon
                 value={greeting}
                 onChange={(e) => setGreeting(e.target.value)}
                 placeholder="Nhập lời chào thân thiện mở đầu cuộc trò chuyện..."
-                className="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-sky-500 outline-none leading-relaxed"
+                className="w-full px-4 py-2.5 rounded-xl border border-zinc-300 text-xs focus:ring-2 focus:ring-sky-500 outline-none leading-relaxed"
               />
-              <p className="text-[11px] text-slate-400 mt-1">
+              <p className="text-[11px] text-zinc-500 mt-1">
                 Lời chào xuất hiện đầu tiên khi khách mở bong bóng chat trên trang web
               </p>
             </div>
 
             {/* Starter Prompts */}
             <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+              <label className="block text-xs font-bold text-zinc-700 uppercase tracking-wider mb-1.5">
                 Gợi Ý Câu Hỏi Nhanh (Starter Prompts Chips)
               </label>
               <div className="flex flex-wrap gap-2 mb-3">
                 {starterPrompts.map((prompt, idx) => (
                   <span
                     key={idx}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200 shadow-2xs"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-zinc-100 text-zinc-700 border border-zinc-200 shadow-2xs"
                   >
                     <span>{prompt}</span>
                     <button
                       type="button"
                       onClick={() => handleRemovePrompt(idx)}
-                      className="text-slate-400 hover:text-rose-600 transition-colors"
+                      className="text-zinc-400 hover:text-rose-600 transition-colors"
                     >
                       <X className="w-3.5 h-3.5" />
                     </button>
@@ -503,7 +502,7 @@ export function WidgetCustomizerTab({ services = [], preselectedServiceId, onCon
                     }
                   }}
                   placeholder="Thêm câu hỏi mẫu mới (ấn Enter)..."
-                  className="flex-1 px-4 py-2 rounded-xl border border-slate-300 text-xs focus:ring-2 focus:ring-sky-500 outline-none"
+                  className="flex-1 px-4 py-2 rounded-xl border border-zinc-300 text-xs focus:ring-2 focus:ring-sky-500 outline-none"
                 />
                 <button
                   type="button"
@@ -525,14 +524,14 @@ export function WidgetCustomizerTab({ services = [], preselectedServiceId, onCon
                   <Code2 className="w-4 h-4 text-sky-400" />
                   <span>Mã Nhúng Tích Hợp Vào Website</span>
                 </h4>
-                <p className="text-xs text-slate-400 mt-0.5">
+                <p className="text-xs text-zinc-500 mt-0.5">
                   Dán 1 dòng mã này vào trước thẻ &lt;/body&gt; trên website của bạn
                 </p>
               </div>
 
               <button
                 onClick={handleCopyScript}
-                className="px-3 py-1.5 bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs rounded-xl transition-all flex items-center gap-1.5 shadow-sm shrink-0"
+                className="px-3 py-1.5 bg-sky-600 hover:bg-blue-500 text-white font-bold text-xs rounded-xl transition-all flex items-center gap-1.5 shadow-hairline shrink-0"
               >
                 {copied ? <Check className="w-3.5 h-3.5 text-emerald-300" /> : <Copy className="w-3.5 h-3.5" />}
                 <span>{copied ? "Đã copy!" : "Copy Mã Nhúng"}</span>
@@ -564,19 +563,19 @@ export function WidgetCustomizerTab({ services = [], preselectedServiceId, onCon
 
         {/* RIGHT COLUMN: Interactive Live Preview (Sticky) */}
         <div className="lg:col-span-5 sticky top-8">
-          <div className="bg-white rounded-2xl border border-slate-200/90 shadow-lg overflow-hidden flex flex-col">
+          <div className="bg-white rounded-xl border border-zinc-200/90 shadow-lg overflow-hidden flex flex-col">
             {/* Mockup Browser Bar */}
-            <div className="bg-slate-100 border-b border-slate-200 px-4 py-2.5 flex items-center justify-between">
+            <div className="bg-zinc-100 border-b border-zinc-200 px-4 py-2.5 flex items-center justify-between">
               <div className="flex items-center gap-1.5">
                 <span className="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
                 <span className="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
                 <span className="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
               </div>
-              <div className="px-3 py-1 bg-white rounded-lg border border-slate-200 text-[10px] font-mono text-slate-500 flex items-center gap-1.5">
+              <div className="px-3 py-1 bg-white rounded-lg border border-zinc-200 text-[10px] font-mono text-zinc-500 flex items-center gap-1.5">
                 <span>🔒</span>
                 <span>https://mywebsite.com/{selectedService?.code || "service"}</span>
               </div>
-              <div className="text-[10px] font-bold text-sky-700 bg-sky-50 px-2 py-0.5 rounded-md border border-sky-200">
+              <div className="text-[10px] font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-md border border-blue-200">
                 Live Preview
               </div>
             </div>
@@ -596,7 +595,7 @@ export function WidgetCustomizerTab({ services = [], preselectedServiceId, onCon
               {previewOpen && (
                 <div
                   className={`absolute bottom-20 ${position === "left" ? "left-6" : "right-6"
-                    } w-[340px] max-w-[calc(100%-3rem)] h-[490px] bg-white rounded-2xl shadow-2xl border border-slate-200/90 flex flex-col overflow-hidden z-20 transition-all duration-300 animate-in fade-in zoom-in-95`}
+                    } w-[340px] max-w-[calc(100%-3rem)] h-[490px] bg-white rounded-2xl shadow-2xl border border-zinc-200/90 flex flex-col overflow-hidden z-20 transition-all duration-300 animate-in fade-in zoom-in-95`}
                 >
                   {/* Widget Header */}
                   <div
@@ -628,19 +627,19 @@ export function WidgetCustomizerTab({ services = [], preselectedServiceId, onCon
                   </div>
 
                   {/* Widget Body */}
-                  <div className="flex-1 p-3.5 overflow-y-auto space-y-3 bg-slate-50/70 text-xs">
+                  <div className="flex-1 p-3.5 overflow-y-auto space-y-3 bg-zinc-50/70 text-xs">
                     {/* Bot Greeting Bubble */}
-                    <div className="bg-white p-3 rounded-2xl rounded-bl-sm border border-slate-200/80 shadow-2xs text-slate-800 space-y-2.5">
+                    <div className="bg-white p-3 rounded-2xl rounded-bl-sm border border-zinc-200/80 shadow-2xs text-zinc-900 space-y-2.5">
                       <p className="leading-relaxed text-[12px]">{greeting}</p>
 
                       {/* Starter Prompts inside Chat */}
                       {starterPrompts.length > 0 && (
-                        <div className="pt-2 border-t border-slate-100 flex flex-wrap gap-1.5">
+                        <div className="pt-2 border-t border-zinc-100 flex flex-wrap gap-1.5">
                           {starterPrompts.map((p, idx) => (
                             <button
                               key={idx}
                               onClick={() => handlePreviewSend(p)}
-                              className="px-2.5 py-1 rounded-lg text-[10px] font-semibold bg-slate-100 hover:text-white transition-all text-slate-700 border border-slate-200 text-left hover:border-transparent cursor-pointer"
+                              className="px-2.5 py-1 rounded-lg text-[10px] font-semibold bg-zinc-100 hover:text-white transition-all text-zinc-700 border border-zinc-200 text-left hover:border-transparent cursor-pointer"
                               style={{
                                 ":hover": { backgroundColor: primaryColor },
                               }}
@@ -666,9 +665,9 @@ export function WidgetCustomizerTab({ services = [], preselectedServiceId, onCon
                         key={idx}
                         className={`p-3 rounded-2xl text-[12px] max-w-[85%] ${m.isUser
                           ? "ml-auto rounded-br-sm text-white font-medium"
-                          : "mr-auto rounded-bl-sm bg-white border border-slate-200 text-slate-800"
+                          : "mr-auto rounded-bl-sm bg-white border border-zinc-200 text-zinc-900"
                             ? "ml-auto rounded-br-sm text-white font-medium"
-                            : "mr-auto rounded-bl-sm bg-white border border-slate-200 text-slate-800"
+                            : "mr-auto rounded-bl-sm bg-white border border-zinc-200 text-zinc-900"
                           }`}
                         style={m.isUser ? { backgroundColor: primaryColor } : {}}
                       >
@@ -683,14 +682,14 @@ export function WidgetCustomizerTab({ services = [], preselectedServiceId, onCon
                       e.preventDefault();
                       handlePreviewSend();
                     }}
-                    className="p-2.5 bg-white border-t border-slate-200 flex items-center gap-2"
+                    className="p-2.5 bg-white border-t border-zinc-200 flex items-center gap-2"
                   >
                     <input
                       type="text"
                       value={previewInput}
                       onChange={(e) => setPreviewInput(e.target.value)}
                       placeholder="Nhập câu hỏi thử nghiệm..."
-                      className="flex-1 px-3 py-1.5 rounded-full border border-slate-300 text-[11px] outline-none"
+                      className="flex-1 px-3 py-1.5 rounded-full border border-zinc-300 text-[11px] outline-none"
                     />
                     <button
                       type="submit"

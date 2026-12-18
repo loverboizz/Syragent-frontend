@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from "react";
-import { X, Sparkles, Globe, KeyRound, Check } from "lucide-react";
+import { Layers } from "lucide-react";
 import { apiRequest } from "../../api/client";
 import { useToast } from "../../context/ToastContext";
+import { ModalShell } from "../ui/ModalShell";
 
 export function ServiceModal({ isOpen, onClose, editingService, onSuccess }) {
   const [name, setName] = useState("");
@@ -25,8 +26,6 @@ export function ServiceModal({ isOpen, onClose, editingService, onSuccess }) {
     }
   }, [editingService, isOpen]);
 
-  if (!isOpen) return null;
-
   const isEdit = !!editingService;
 
   const handleSubmit = async (e) => {
@@ -35,7 +34,6 @@ export function ServiceModal({ isOpen, onClose, editingService, onSuccess }) {
 
     try {
       if (isEdit) {
-        // Update existing service
         await apiRequest(`/api/v1/services/${editingService.id}`, {
           method: "PATCH",
           json: {
@@ -47,7 +45,6 @@ export function ServiceModal({ isOpen, onClose, editingService, onSuccess }) {
         });
         showToast(`Đã cập nhật dịch vụ "${name}" thành công!`, "success");
       } else {
-        // Create new service
         const newService = await apiRequest("/api/v1/services/", {
           method: "POST",
           json: {
@@ -57,7 +54,6 @@ export function ServiceModal({ isOpen, onClose, editingService, onSuccess }) {
           },
         });
 
-        // Automatically initialize default Managed Agent
         try {
           await apiRequest("/api/v1/agents/", {
             method: "POST",
@@ -84,121 +80,106 @@ export function ServiceModal({ isOpen, onClose, editingService, onSuccess }) {
   };
 
   return (
-    <div className="fixed inset-0 z-[99999] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-slate-200 animate-in fade-in zoom-in-95 duration-200">
-        <div className="flex items-center justify-between pb-4 border-b border-slate-100">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center font-bold">
-              <Sparkles className="w-4 h-4" />
-            </div>
-            <div>
-              <h4 className="font-bold text-sm text-slate-800">
-                {isEdit ? `Chỉnh Sửa Dịch Vụ` : "Thêm Dịch Vụ Mới"}
-              </h4>
-              <p className="text-[11px] text-slate-400">
-                {isEdit ? `Mã ID: ${editingService.id}` : "Mỗi dịch vụ sở hữu 1 Trợ lý AI và 1 mã nhúng riêng"}
-              </p>
-            </div>
-          </div>
-          <button
-            onClick={onClose}
-            className="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-100 transition-colors"
-          >
-            <X className="w-5 h-5" />
-          </button>
+    <ModalShell
+      isOpen={isOpen}
+      onClose={onClose}
+      title={isEdit ? "Chỉnh sửa dịch vụ" : "Thêm dịch vụ mới"}
+      subtitle={
+        isEdit
+          ? `Mã định danh: ${editingService?.code}`
+          : "Mỗi dịch vụ sở hữu 1 Trợ lý AI độc lập và mã nhúng widget riêng"
+      }
+      icon={Layers}
+      maxWidth="max-w-lg"
+    >
+      <form onSubmit={handleSubmit} className="p-5 space-y-4 overflow-y-auto custom-scrollbar">
+        <div>
+          <label htmlFor="svc-name" className="block text-xs font-semibold text-zinc-700 mb-1.5">
+            Tên dịch vụ
+          </label>
+          <input
+            id="svc-name"
+            type="text"
+            required
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="VD: Hỗ trợ khách hàng E-commerce"
+            className="w-full px-3 py-2 rounded-lg border border-zinc-300 text-xs text-zinc-900 focus:ring-2 focus:ring-blue-600/15 focus:border-blue-600 outline-none transition-colors"
+          />
         </div>
 
-        <form onSubmit={handleSubmit} className="py-4 space-y-4">
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
-              Tên Dịch Vụ
-            </label>
-            <input
-              type="text"
-              required
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="VD: Khảo Sát Drone LiDAR Zenmuse L2"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all"
-            />
-          </div>
+        <div>
+          <label htmlFor="svc-code" className="block text-xs font-semibold text-zinc-700 mb-1.5">
+            Mã dịch vụ (Slug duy nhất)
+          </label>
+          <input
+            id="svc-code"
+            type="text"
+            required
+            value={code}
+            onChange={(e) => setCode(e.target.value)}
+            placeholder="VD: support-desk hoặc s0257"
+            className="w-full px-3 py-2 rounded-lg border border-zinc-300 text-xs font-mono text-zinc-900 focus:ring-2 focus:ring-blue-600/15 focus:border-blue-600 outline-none transition-colors"
+          />
+          <p className="text-[11px] text-zinc-500 mt-1">
+            Chỉ chứa chữ thường, chữ số và dấu gạch nối.
+          </p>
+        </div>
 
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
-              Mã Dịch Vụ (Slug duy nhất)
-            </label>
-            <input
-              type="text"
-              required
-              value={code}
-              onChange={(e) => setCode(e.target.value)}
-              placeholder="VD: s0257 hoặc lidar-survey"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none font-mono transition-all"
-            />
-            <p className="text-[11px] text-slate-400 mt-1">Chỉ chứa chữ thường, số và dấu gạch nối.</p>
-          </div>
+        <div>
+          <label htmlFor="svc-url" className="block text-xs font-semibold text-zinc-700 mb-1.5">
+            Website nhúng (Whitelist URL)
+          </label>
+          <input
+            id="svc-url"
+            type="url"
+            required
+            value={serviceUrl}
+            onChange={(e) => setServiceUrl(e.target.value)}
+            placeholder="https://mycompany.vn"
+            className="w-full px-3 py-2 rounded-lg border border-zinc-300 text-xs font-mono text-zinc-900 focus:ring-2 focus:ring-blue-600/15 focus:border-blue-600 outline-none transition-colors"
+          />
+          <p className="text-[11px] text-zinc-500 mt-1">
+            Chỉ cho phép website khớp tên miền này gọi Chat Widget ở môi trường production.
+          </p>
+        </div>
 
-          <div>
-            <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
-              Website Nhúng (Whitelist URL)
-            </label>
+        {isEdit && (
+          <label className="flex items-start gap-3 p-3 rounded-lg border border-zinc-200 bg-zinc-50 cursor-pointer hover:bg-zinc-100/70 transition-colors">
             <input
-              type="url"
-              required
-              value={serviceUrl}
-              onChange={(e) => setServiceUrl(e.target.value)}
-              placeholder="https://mycompany.vn hoặc http://localhost:5500"
-              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none transition-all"
+              type="checkbox"
+              checked={isActive}
+              onChange={(e) => setIsActive(e.target.checked)}
+              className="mt-0.5 w-4 h-4 rounded border-zinc-300 text-blue-600 focus:ring-blue-600"
             />
-            <p className="text-[11px] text-slate-400 mt-1">
-              Chỉ cho phép website này gọi Chat Widget để bảo mật tài nguyên AI.
-            </p>
-          </div>
-
-          {isEdit && (
-            <div className="pt-2">
-              <label className="flex items-center gap-3 p-3 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer hover:bg-slate-100/70 transition-colors">
-                <input
-                  type="checkbox"
-                  checked={isActive}
-                  onChange={(e) => setIsActive(e.target.checked)}
-                  className="w-4 h-4 rounded border-slate-300 text-sky-600 focus:ring-sky-500"
-                />
-                <div>
-                  <span className="text-xs font-semibold text-slate-800 block">
-                    Kích hoạt hoạt động (ON)
-                  </span>
-                  <span className="text-[11px] text-slate-500 block">
-                    Bật để Chat Widget trên website phục vụ khách hàng. Tắt để tạm dừng.
-                  </span>
-                </div>
-              </label>
+            <div>
+              <span className="text-xs font-semibold text-zinc-900 block">
+                Kích hoạt hoạt động
+              </span>
+              <span className="text-[11px] text-zinc-500 block mt-0.5">
+                Bật để Chat Widget phục vụ khách hàng. Tắt để tạm dừng tiếp nhận hội thoại.
+              </span>
             </div>
-          )}
+          </label>
+        )}
 
-          <div className="pt-3 flex gap-3">
-            <button
-              type="button"
-              onClick={onClose}
-              className="flex-1 py-2.5 rounded-xl border border-slate-300 text-slate-700 font-semibold text-xs hover:bg-slate-50 transition-colors"
-            >
-              Hủy
-            </button>
-            <button
-              type="submit"
-              disabled={loading}
-              className="flex-1 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-semibold text-xs shadow-md shadow-sky-600/20 transition-all flex items-center justify-center gap-2 disabled:opacity-50"
-            >
-              {loading ? (
-                <span>Đang xử lý...</span>
-              ) : (
-                <span>{isEdit ? "Lưu Cập Nhật" : "Tạo Dịch Vụ & Trợ Lý AI"}</span>
-              )}
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+        <div className="pt-3 border-t border-zinc-100 flex items-center justify-end gap-2.5">
+          <button
+            type="button"
+            onClick={onClose}
+            className="px-4 py-2 rounded-lg border border-zinc-200 bg-white text-zinc-700 font-medium text-xs hover:bg-zinc-50 transition-colors cursor-pointer"
+          >
+            Hủy
+          </button>
+          <button
+            type="submit"
+            disabled={loading}
+            className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs transition-colors disabled:opacity-50 cursor-pointer"
+          >
+            {loading ? "Đang xử lý..." : isEdit ? "Lưu thay đổi" : "Tạo dịch vụ"}
+          </button>
+        </div>
+      </form>
+    </ModalShell>
   );
 }
-

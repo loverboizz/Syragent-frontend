@@ -10,7 +10,7 @@ import {
   Zap,
   Ticket,
   RefreshCw,
-  Sparkles,
+  SlidersHorizontal,
   Eye,
   FlaskConical,
   ChevronRight,
@@ -349,7 +349,7 @@ export function ToolsTab({ services = [], preselectedServiceId }) {
 
   const getMethodBadge = (method) => {
     const styles = {
-      GET: "bg-sky-50 text-sky-700 border-sky-200",
+      GET: "bg-blue-50 text-blue-700 border-blue-200",
       POST: "bg-emerald-50 text-emerald-700 border-emerald-200",
       PUT: "bg-amber-50 text-amber-700 border-amber-200",
       DELETE: "bg-rose-50 text-rose-700 border-rose-200",
@@ -377,21 +377,21 @@ export function ToolsTab({ services = [], preselectedServiceId }) {
   return (
     <div className="space-y-4">
       {/* Compact Sandbox Sample Selector Bar */}
-      <div className="bg-white rounded-2xl border border-slate-200/90 px-4 py-3 shadow-2xs flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+      <div className="bg-white rounded-xl border border-zinc-200/90 px-4 py-3 shadow-2xs flex flex-col xl:flex-row xl:items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2.5 min-w-0">
           <div className="w-8 h-8 rounded-xl bg-amber-50 border border-amber-200/80 text-amber-600 flex items-center justify-center shrink-0">
             <FlaskConical className="w-4 h-4" />
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <span className="text-xs font-bold text-slate-800">
+              <span className="text-xs font-bold text-zinc-900">
                 Thư Viện Công Cụ Mẫu (Sandbox Demo)
               </span>
-              <span className="px-2 py-0.5 rounded-md bg-slate-100 text-slate-500 text-[10px] font-semibold">
+              <span className="px-2 py-0.5 rounded-md bg-zinc-100 text-zinc-500 text-[10px] font-semibold">
                 Chỉ dùng để chạy thử • Không gắn vào Agent
               </span>
             </div>
-            <p className="text-[11px] text-slate-400 truncate">
+            <p className="text-[11px] text-zinc-500 truncate">
               Chọn 1 công cụ mẫu bên phải để xem cấu trúc JSON Schema hoặc bấm chạy thử dữ liệu thật
             </p>
           </div>
@@ -403,7 +403,7 @@ export function ToolsTab({ services = [], preselectedServiceId }) {
             <select
               value={selectedSampleId}
               onChange={(e) => setSelectedSampleId(e.target.value)}
-              className="w-full pl-3 pr-8 py-2 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-white text-xs font-semibold text-slate-700 focus:ring-2 focus:ring-sky-500 focus:bg-white outline-none transition-all cursor-pointer"
+              className="w-full pl-3 pr-8 py-2 rounded-xl border border-zinc-200 bg-zinc-50/70 hover:bg-white text-xs font-semibold text-zinc-700 focus:ring-2 focus:ring-sky-500 focus:bg-white outline-none transition-all cursor-pointer"
             >
               {SAMPLE_TOOLS_LIST.map((item) => (
                 <option key={item.id} value={item.id}>
@@ -426,32 +426,32 @@ export function ToolsTab({ services = [], preselectedServiceId }) {
           <button
             type="button"
             onClick={() => handleOpenSampleConfig(currentSample.template)}
-            className="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors shrink-0 cursor-pointer"
+            className="px-3 py-2 rounded-xl border border-zinc-200 bg-white hover:bg-zinc-50 text-zinc-700 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors shrink-0 cursor-pointer"
           >
-            <Eye className="w-3.5 h-3.5 text-slate-500" />
+            <Eye className="w-3.5 h-3.5 text-zinc-500" />
             <span>Xem Cấu Hình</span>
           </button>
         </div>
       </div>
 
       {/* Main Enterprise Real Tools Card */}
-      <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
+      <div className="bg-white rounded-xl border border-zinc-200/90 shadow-hairline overflow-hidden">
         {/* Unified Card Header & Toolbar */}
-        <div className="px-5 py-4 border-b border-slate-100 flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
+        <div className="px-5 py-4 border-b border-zinc-100 flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-sky-600 text-white flex items-center justify-center shadow-sm shadow-sky-600/20 shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-hairline shrink-0">
               <Wrench className="w-4 h-4" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="text-sm font-bold text-slate-800">
+                <h3 className="text-sm font-bold text-zinc-900">
                   Công Cụ API Của AI Agent
                 </h3>
-                <span className="px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200/80 text-[10px] font-bold">
+                <span className="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200/80 text-[10px] font-bold">
                   {filteredTools.length} công cụ
                 </span>
               </div>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-[11px] text-zinc-500">
                 Các REST API do doanh nghiệp đăng ký để AI tự động gọi khi trả lời khách hàng
               </p>
             </div>
@@ -463,7 +463,7 @@ export function ToolsTab({ services = [], preselectedServiceId }) {
             <select
               value={selectedServiceId}
               onChange={(e) => setSelectedServiceId(e.target.value)}
-              className="px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50/70 text-xs font-semibold text-slate-700 focus:ring-2 focus:ring-sky-500 focus:bg-white outline-none cursor-pointer"
+              className="px-3 py-1.5 rounded-xl border border-zinc-200 bg-zinc-50/70 text-xs font-semibold text-zinc-700 focus:ring-2 focus:ring-sky-500 focus:bg-white outline-none cursor-pointer"
             >
               {services.map((s) => (
                 <option key={s.id} value={s.id}>
@@ -474,23 +474,23 @@ export function ToolsTab({ services = [], preselectedServiceId }) {
 
             {/* Search Input */}
             <div className="relative w-48 sm:w-56">
-              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Tìm tên hàm, URL..."
-                className="w-full pl-8 pr-3 py-1.5 rounded-xl border border-slate-200 text-xs focus:ring-2 focus:ring-sky-500 outline-none"
+                className="w-full pl-8 pr-3 py-1.5 rounded-xl border border-zinc-200 text-xs focus:ring-2 focus:ring-sky-500 outline-none"
               />
             </div>
 
             {/* Refresh */}
             <button
               onClick={fetchTools}
-              className="p-1.5 rounded-xl border border-slate-200 text-slate-500 hover:text-slate-800 hover:bg-slate-50 transition-colors cursor-pointer"
+              className="p-1.5 rounded-xl border border-zinc-200 text-zinc-500 hover:text-zinc-900 hover:bg-zinc-50 transition-colors cursor-pointer"
               title="Làm mới danh sách"
             >
-              <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin text-sky-600" : ""}`} />
+              <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin text-blue-600" : ""}`} />
             </button>
 
             {/* Create Tool Button */}
@@ -498,7 +498,7 @@ export function ToolsTab({ services = [], preselectedServiceId }) {
               <button
                 onClick={handleOpenCreate}
                 disabled={noAgentWarning || !selectedServiceId}
-                className="px-3.5 py-1.5 bg-sky-600 hover:bg-sky-700 text-white font-semibold text-xs rounded-xl shadow-sm shadow-sky-600/20 transition-all inline-flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
+                className="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs rounded-xl shadow-hairline transition-all inline-flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>Thêm Công Cụ</span>
@@ -516,9 +516,9 @@ export function ToolsTab({ services = [], preselectedServiceId }) {
             {canConfigureAgent && (
               <button
                 onClick={handleInitDefaultAgent}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-sm transition-all cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-hairline transition-all cursor-pointer"
               >
-                <Sparkles className="w-3.5 h-3.5" />
+                <Wrench className="w-3.5 h-3.5" />
                 <span>Kích Hoạt Trợ Lý AI Ngay</span>
               </button>
             )}
@@ -526,7 +526,7 @@ export function ToolsTab({ services = [], preselectedServiceId }) {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
-              <thead className="bg-slate-50/80 text-slate-400 uppercase text-[10px] font-bold tracking-wider border-b border-slate-100">
+              <thead className="bg-zinc-50 text-zinc-500 uppercase text-[10px] font-bold tracking-wider border-b border-zinc-100">
                 <tr>
                   <th className="px-5 py-3">Tên Hàm & Mô Tả</th>
                   <th className="px-5 py-3">Endpoint API</th>
@@ -536,10 +536,10 @@ export function ToolsTab({ services = [], preselectedServiceId }) {
                   <th className="px-5 py-3 text-right">Thao Tác</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 text-slate-700">
+              <tbody className="divide-y divide-zinc-100 text-zinc-700">
                 {loading ? (
                   <tr>
-                    <td colSpan={6} className="px-5 py-10 text-center text-slate-400">
+                    <td colSpan={6} className="px-5 py-10 text-center text-zinc-400">
                       Đang tải danh sách công cụ...
                     </td>
                   </tr>
@@ -547,13 +547,13 @@ export function ToolsTab({ services = [], preselectedServiceId }) {
                   <tr>
                     <td colSpan={6} className="px-5 py-12 text-center">
                       <div className="max-w-sm mx-auto space-y-2">
-                        <div className="w-10 h-10 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
+                        <div className="w-10 h-10 rounded-2xl bg-zinc-100 text-zinc-400 flex items-center justify-center mx-auto">
                           <Wrench className="w-5 h-5" />
                         </div>
-                        <p className="text-xs font-bold text-slate-700">
+                        <p className="text-xs font-bold text-zinc-700">
                           Chưa có công cụ API nào được gắn cho AI Agent
                         </p>
-                        <p className="text-[11px] text-slate-400 leading-relaxed">
+                        <p className="text-[11px] text-zinc-500 leading-relaxed">
                           Bấm <strong>"+ Thêm Công Cụ"</strong> ở góc phải trên để kết nối REST API của doanh nghiệp, hoặc chọn công cụ mẫu ở thanh trên để chạy thử.
                         </p>
                       </div>
@@ -567,14 +567,14 @@ export function ToolsTab({ services = [], preselectedServiceId }) {
                     return (
                       <tr
                         key={tool.id}
-                        className="hover:bg-slate-50/70 transition-colors"
+                        className="hover:bg-zinc-50/70 transition-colors"
                       >
                         <td className="px-5 py-3.5 max-w-xs">
-                          <div className="font-mono font-bold text-sky-700 text-xs">
+                          <div className="font-mono font-bold text-blue-700 text-xs">
                             {tool.name}()
                           </div>
                           <p
-                            className="text-[11px] text-slate-500 line-clamp-1 mt-0.5"
+                            className="text-[11px] text-zinc-500 line-clamp-1 mt-0.5"
                             title={tool.description}
                           >
                             {tool.description}
@@ -585,7 +585,7 @@ export function ToolsTab({ services = [], preselectedServiceId }) {
                           <div className="flex items-center gap-2">
                             {getMethodBadge(tool.http_method)}
                             <code
-                              className="font-mono text-[11px] text-slate-600 truncate"
+                              className="font-mono text-[11px] text-zinc-600 truncate"
                               title={tool.endpoint_url}
                             >
                               {tool.endpoint_url}
@@ -621,7 +621,7 @@ export function ToolsTab({ services = [], preselectedServiceId }) {
 
                         <td className="px-5 py-3.5">
                           {paramNames.length === 0 ? (
-                            <span className="text-[11px] text-slate-400 italic">
+                            <span className="text-[11px] text-zinc-500 italic">
                               Không có
                             </span>
                           ) : (
@@ -629,7 +629,7 @@ export function ToolsTab({ services = [], preselectedServiceId }) {
                               {paramNames.map((p) => (
                                 <span
                                   key={p}
-                                  className="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-200/80 font-mono text-[10px] text-slate-600"
+                                  className="px-1.5 py-0.5 rounded bg-zinc-100 border border-zinc-200/80 font-mono text-[10px] text-zinc-600"
                                 >
                                   {p}
                                 </span>
@@ -646,7 +646,7 @@ export function ToolsTab({ services = [], preselectedServiceId }) {
                             className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold transition-all ${canManageTools ? "cursor-pointer" : "opacity-75 cursor-not-allowed"} ${
                               tool.is_active
                                 ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                                : "bg-slate-100 text-slate-500 border border-slate-200"
+                                : "bg-zinc-100 text-zinc-500 border border-zinc-200"
                             }`}
                           >
                             <span
@@ -677,7 +677,7 @@ export function ToolsTab({ services = [], preselectedServiceId }) {
                                 <button
                                   type="button"
                                   onClick={() => handleOpenEdit(tool)}
-                                  className="p-1.5 rounded-lg text-slate-400 hover:text-sky-600 hover:bg-sky-50 transition-colors cursor-pointer"
+                                  className="p-1.5 rounded-lg text-zinc-400 hover:text-blue-600 hover:bg-blue-50 transition-colors cursor-pointer"
                                   title="Chỉnh sửa"
                                 >
                                   <Edit2 className="w-3.5 h-3.5" />
@@ -686,7 +686,7 @@ export function ToolsTab({ services = [], preselectedServiceId }) {
                                 <button
                                   type="button"
                                   onClick={() => handleDeleteTool(tool)}
-                                  className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+                                  className="p-1.5 rounded-lg text-zinc-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
                                   title="Xóa"
                                 >
                                   <Trash2 className="w-3.5 h-3.5" />
