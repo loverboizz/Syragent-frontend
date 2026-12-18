@@ -21,7 +21,7 @@ import { apiRequest } from "../../api/client";
 import { useToast } from "../../context/ToastContext";
 import { useAuth } from "../../context/AuthContext";
 
-export const MANAGED_MODELS = [
+const MANAGED_MODELS = [
   {
     provider: "google",
     providerLabel: "Google DeepMind",
