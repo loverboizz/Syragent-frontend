@@ -16,6 +16,7 @@ export function ToolTestModal({ isOpen, onClose, serviceId, tool }) {
   const [paramValues, setParamValues] = useState({});
   const [testing, setTesting] = useState(false);
   const [testResult, setTestResult] = useState(null);
+  const [testUser, setTestUser] = useState({ user_id: "", email: "", role: "" });
   const { showToast } = useToast();
 
   useEffect(() => {
@@ -131,6 +132,15 @@ export function ToolTestModal({ isOpen, onClose, serviceId, tool }) {
             method: "POST",
             json: {
               test_parameters: cleanedParams,
+              ...(testUser.user_id.trim()
+                ? {
+                    test_user: {
+                      user_id: testUser.user_id.trim(),
+                      email: testUser.email.trim() || null,
+                      role: testUser.role.trim() || null,
+                    },
+                  }
+                : {}),
             },
           }
         );
@@ -272,6 +282,34 @@ export function ToolTestModal({ isOpen, onClose, serviceId, tool }) {
             </div>
           )}
         </div>
+
+        {/* Simulated end-user for {{$user_*}} tools */}
+        {!isSandboxSample && /\{\{\$user_/.test(tool.endpoint_url || "") && (
+          <div className="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200 space-y-2">
+            <div className="text-xs font-bold text-amber-900">
+              User giả lập (tool này dùng {"{{$user_id}}"})
+            </div>
+            <div className="grid grid-cols-3 gap-2">
+              {[
+                ["user_id", "user_id *"],
+                ["email", "email"],
+                ["role", "role"],
+              ].map(([k, ph]) => (
+                <input
+                  key={k}
+                  value={testUser[k]}
+                  onChange={(e) => setTestUser((p) => ({ ...p, [k]: e.target.value }))}
+                  placeholder={ph}
+                  aria-label={ph}
+                  className="px-2.5 py-1.5 rounded-lg border border-amber-200 bg-white text-xs font-mono outline-none"
+                />
+              ))}
+            </div>
+            <p className="text-[10px] text-amber-800">
+              Chỉ dùng để thử. Gọi API thật của doanh nghiệp với user này, không tạo phiên chat và không lưu dữ liệu.
+            </p>
+          </div>
+        )}
 
         {/* Submit Test Button */}
         <div>

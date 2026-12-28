@@ -23,6 +23,9 @@ export function EmbedModal({ isOpen, onClose, service }) {
   const [rotatingSecret, setRotatingSecret] = useState(false);
   const [savingRequire, setSavingRequire] = useState(false);
   const [snippetLang, setSnippetLang] = useState("node");
+  const [verifyInput, setVerifyInput] = useState("");
+  const [verifyResult, setVerifyResult] = useState(null);
+  const [verifying, setVerifying] = useState(false);
 
   const { showToast } = useToast();
   const { hasPermission } = useAuth();
@@ -109,6 +112,26 @@ export function EmbedModal({ isOpen, onClose, service }) {
     }
   };
 
+  const handleVerifyToken = async () => {
+    if (!verifyInput.trim()) {
+      showToast("Vui lòng dán identity token cần kiểm tra.", "error");
+      return;
+    }
+    setVerifying(true);
+    setVerifyResult(null);
+    try {
+      const data = await apiRequest(
+        `/api/v1/services/${service.id}/identity-config/verify-token`,
+        { method: "POST", json: { token: verifyInput.trim() } }
+      );
+      setVerifyResult(data);
+    } catch (err) {
+      showToast(err.message || "Không thể kiểm tra token", "error");
+    } finally {
+      setVerifying(false);
+    }
+  };
+
   const nodeSnippet = `// 1. Backend doanh nghiệp (Node.js) ký HS256 JWT sau khi user đăng nhập:
 import jwt from "jsonwebtoken";
 
@@ -126,8 +149,30 @@ const identityToken = jwt.sign(
 // 2. Frontend doanh nghiệp truyền token vào Widget:
 window.SyragentWidget?.identify({ identity_token: identityToken });
 
+// 2b. Khi token hết hạn giữa phiên chat, Widget tự gọi hàm này để xin token mới:
+window.SyragentWidget.onTokenExpired = async () => {
+  const r = await fetch("/api/syragent-token"); // route ký JWT của bạn
+  return (await r.json()).identity_token;
+};
+
 // 3. Gọi khi user đăng xuất để xóa sạch khung chat:
-window.SyragentWidget?.logout();`;
+window.SyragentWidget?.logout();
+
+// 4. (Khuyến nghị) API của bạn xác minh request đến từ Syragent:
+import crypto from "crypto";
+function verifySyragent(req, rawBody) {
+  const ts = req.header("X-Syragent-Timestamp");
+  const uid = req.header("X-Syragent-User-Id");
+  if (Math.abs(Date.now() / 1000 - Number(ts)) > 300) return false; // chống replay
+  const expected = "sha256=" + crypto
+    .createHmac("sha256", process.env.SYRAGENT_IDENTITY_SECRET)
+    .update(ts + "." + uid + ".")
+    .update(rawBody || "") // body thô. GET/DELETE để trống
+    .digest("hex");
+  const got = req.header("X-Syragent-Signature") || "";
+  return got.length === expected.length &&
+    crypto.timingSafeEqual(Buffer.from(got), Buffer.from(expected));
+}`;
 
   const pythonSnippet = `# 1. Backend doanh nghiệp (Python) ký HS256 JWT sau khi user đăng nhập:
 import os, time, jwt
@@ -145,7 +190,22 @@ identity_token = jwt.encode(
 )
 
 # 2. Frontend: window.SyragentWidget?.identify({ identity_token })
-# 3. Khi user đăng xuất: window.SyragentWidget?.logout()`;
+#    Token hết hạn giữa phiên: gán window.SyragentWidget.onTokenExpired = async () => (token mới)
+# 3. Khi user đăng xuất: window.SyragentWidget?.logout()
+
+# 4. (Khuyến nghị) API của bạn xác minh request đến từ Syragent:
+import hmac, hashlib
+
+def verify_syragent(headers, raw_body: bytes) -> bool:
+    ts = headers.get("X-Syragent-Timestamp", "")
+    uid = headers.get("X-Syragent-User-Id", "")
+    if abs(time.time() - float(ts or 0)) > 300:  # chống replay
+        return False
+    msg = f"{ts}.{uid}.".encode() + (raw_body or b"")
+    expected = "sha256=" + hmac.new(
+        os.environ["SYRAGENT_IDENTITY_SECRET"].encode(), msg, hashlib.sha256
+    ).hexdigest()
+    return hmac.compare_digest(headers.get("X-Syragent-Signature", ""), expected)`;
 
   const activeSnippet = snippetLang === "node" ? nodeSnippet : pythonSnippet;
 
@@ -360,6 +420,68 @@ identity_token = jwt.encode(
                       }`}
                     />
                   </button>
+                </div>
+
+                {/* Go-live checklist */}
+                <div className="p-3.5 rounded-lg border border-zinc-200 bg-white space-y-2">
+                  <div className="text-xs font-semibold text-zinc-900">Checklist go-live (5 bước)</div>
+                  <ol className="list-decimal pl-4 space-y-1 text-[11px] text-zinc-600 leading-relaxed">
+                    <li>Whitelist: URL website khớp với <span className="font-mono">{service.service_url}</span>.</li>
+                    <li>Lưu Identity Secret vào biến môi trường <span className="font-mono">SYRAGENT_IDENTITY_SECRET</span> ở Backend.</li>
+                    <li>Thêm route ký JWT (có <span className="font-mono">sub</span> và <span className="font-mono">exp</span>) sau khi user đăng nhập.</li>
+                    <li>Frontend gọi <span className="font-mono">identify()</span>, gán <span className="font-mono">onTokenExpired</span>, và <span className="font-mono">logout()</span> khi đăng xuất.</li>
+                    <li>Dán token thật vào ô “Kiểm tra token” bên dưới, sau đó bấm Test Tool với user giả lập.</li>
+                  </ol>
+                  <div className="text-[11px] text-zinc-500 pt-1">
+                    Lỗi thường gặp: <strong>Sai chữ ký</strong> (sai secret / đã xoay khóa), <strong>Thiếu exp</strong>, <strong>Hết hạn</strong> (đồng hồ lệch hoặc exp quá ngắn), <strong>CORS/Whitelist</strong> (domain chưa khai báo).
+                  </div>
+                </div>
+
+                {/* Token verifier */}
+                <div className="p-3.5 rounded-lg border border-zinc-200 bg-zinc-50/70 space-y-2">
+                  <div className="text-xs font-semibold text-zinc-900">Kiểm tra token tích hợp</div>
+                  <textarea
+                    rows={3}
+                    value={verifyInput}
+                    onChange={(e) => setVerifyInput(e.target.value)}
+                    placeholder="Dán identity_token do Backend doanh nghiệp ký (eyJhbGciOi...)"
+                    aria-label="Identity token cần kiểm tra"
+                    className="w-full p-2.5 rounded-lg border border-zinc-200 bg-white font-mono text-[11px] outline-none resize-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleVerifyToken}
+                    disabled={verifying}
+                    className="px-3 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold disabled:opacity-50 cursor-pointer"
+                  >
+                    {verifying ? "Đang kiểm tra..." : "Kiểm tra"}
+                  </button>
+                  {verifyResult && (
+                    <div
+                      className={`p-2.5 rounded-lg border text-[11px] space-y-1 ${
+                        verifyResult.valid
+                          ? "bg-emerald-50 border-emerald-200 text-emerald-800"
+                          : "bg-rose-50 border-rose-200 text-rose-800"
+                      }`}
+                    >
+                      <div className="font-semibold">{verifyResult.message}</div>
+                      {verifyResult.claims && (
+                        <div className="font-mono">
+                          sub={verifyResult.claims.sub} · name={verifyResult.claims.name || "-"} · email=
+                          {verifyResult.claims.email || "-"} · role={verifyResult.claims.role || "-"}
+                        </div>
+                      )}
+                      {verifyResult.expires_in_seconds !== null &&
+                        verifyResult.expires_in_seconds !== undefined && (
+                          <div>
+                            {verifyResult.expires_in_seconds >= 0
+                              ? `Còn hiệu lực ${verifyResult.expires_in_seconds} giây`
+                              : `Đã hết hạn ${Math.abs(verifyResult.expires_in_seconds)} giây trước`}
+                          </div>
+                        )}
+                    </div>
+                  )}
+                  <p className="text-[10px] text-zinc-500">Token chỉ được giải mã tại server để chẩn đoán, không được lưu hay ghi log.</p>
                 </div>
 
                 {/* Integration Code Sample */}

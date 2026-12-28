@@ -115,6 +115,7 @@ export function AgentConfigTab({ services = [], preselectedServiceId, onConfigSa
   const [modelName, setModelName] = useState("models/gemini-3.6-flash");
   const [systemPrompt, setSystemPrompt] = useState("");
   const [temperature, setTemperature] = useState(0.3);
+  const [llmHealth, setLlmHealth] = useState(null);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
 
@@ -142,6 +143,20 @@ export function AgentConfigTab({ services = [], preselectedServiceId, onConfigSa
   }, [services, selectedServiceId]);
 
   // Update when preselectedServiceId changes
+  useEffect(() => {
+    if (!selectedServiceId) return undefined;
+    let cancelled = false;
+    apiRequest(`/api/v1/services/${selectedServiceId}/llm-health`)
+      .then((d) => {
+        if (!cancelled) setLlmHealth(d);
+      })
+      .catch(() => {
+        if (!cancelled) setLlmHealth(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedServiceId]);
   useEffect(() => {
     if (preselectedServiceId) {
       setSelectedServiceId(preselectedServiceId);
@@ -367,10 +382,28 @@ export function AgentConfigTab({ services = [], preselectedServiceId, onConfigSa
                     <label className="block text-xs font-bold text-zinc-700 uppercase tracking-wider">
                       Chọn Mô Hình Ngôn Ngữ Lớn (LLM Model)
                     </label>
-                    <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-200">
-                      <Shield className="w-3 h-3 text-blue-600" />
-                      Syragent Managed AI
-                    </span>
+                    <div className="flex items-center gap-1.5">
+                      {llmHealth && (
+                        <span
+                          title={
+                            llmHealth.gemini_direct_healthy
+                              ? "Google trực tiếp hoạt động bình thường"
+                              : `Google trực tiếp tạm lỗi, đang chuyển qua OpenRouter (thử lại sau ~${llmHealth.gemini_direct_retry_in_seconds}s)`
+                          }
+                          className={`inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${
+                            llmHealth.gemini_direct_healthy
+                              ? "text-emerald-700 bg-emerald-50 border-emerald-200"
+                              : "text-amber-700 bg-amber-50 border-amber-200"
+                          }`}
+                        >
+                          {llmHealth.gemini_direct_healthy ? "Google trực tiếp" : "Đang dùng OpenRouter dự phòng"}
+                        </span>
+                      )}
+                      <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-full border border-blue-200">
+                        <Shield className="w-3 h-3 text-blue-600" />
+                        Syragent Managed AI
+                      </span>
+                    </div>
                   </div>
 
                   <select
