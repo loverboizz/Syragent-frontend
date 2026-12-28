@@ -373,6 +373,13 @@ export function ToolModal({
           <p className="text-[10px] text-slate-500 mt-1.5 flex items-center gap-1">
             <span>💡 Hỗ trợ cả Public Domain và <strong>IP Private / Localhost</strong> (<code>127.0.0.1</code>, <code>192.168.x.x</code>). Dùng <code>{"{tên_biến}"}</code> để truyền tham số trên URL.</span>
           </p>
+          <div className="mt-2 p-2.5 rounded-lg bg-zinc-50 border border-zinc-200/90 text-[10.5px] text-zinc-600 leading-relaxed">
+            <strong className="text-zinc-800">Biến danh tính an toàn (Zero-Trust Anti-IDOR):</strong> Dùng{" "}
+            <code className="font-mono text-blue-700 bg-blue-50 px-1 py-0.5 rounded">{"{{$user_id}}"}</code>,{" "}
+            <code className="font-mono text-blue-700 bg-blue-50 px-1 py-0.5 rounded">{"{{$user_email}}"}</code> hoặc{" "}
+            <code className="font-mono text-blue-700 bg-blue-50 px-1 py-0.5 rounded">{"{{$user_role}}"}</code> trong URL (không khai báo vào Parameters Schema) để Server tự điền từ JWT đã xác thực và tự gắn chữ ký{" "}
+            <code className="font-mono text-zinc-800">X-Syragent-Signature</code>.
+          </div>
         </div>
 
         {/* 4. Parameters Schema Builder */}

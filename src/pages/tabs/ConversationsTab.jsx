@@ -17,15 +17,23 @@ import {
   Wrench,
   ShieldAlert,
   Check,
+  ThumbsUp,
+  ThumbsDown,
+  BookmarkPlus,
+  Loader2,
 } from "lucide-react";
 import { apiRequest } from "../../api/client";
 import { useAuth } from "../../context/AuthContext";
+import { useToast } from "../../context/ToastContext";
+import { ModalShell } from "../../components/ui/ModalShell";
 
 export function ConversationsTab({ services = [], preselectedServiceId = null }) {
   const { hasPermission } = useAuth();
+  const { showToast } = useToast();
   const canReadConversations = hasPermission("conversation:read");
   const canUpdateConversation = hasPermission("conversation:update");
   const canDeleteConversation = hasPermission("conversation:delete");
+  const canWriteKnowledge = hasPermission("knowledge:write");
   const [conversations, setConversations] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -52,8 +60,73 @@ export function ConversationsTab({ services = [], preselectedServiceId = null })
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [expandedTraces, setExpandedTraces] = useState({});
 
+  // 1-Click Save-to-Q&A Modal State
+  const [qaModalOpen, setQaModalOpen] = useState(false);
+  const [qaQuestion, setQaQuestion] = useState("");
+  const [qaAnswer, setQaAnswer] = useState("");
+  const [qaSource, setQaSource] = useState("");
+  const [savingQa, setSavingQa] = useState(false);
+
   const toggleTrace = (msgId) => {
     setExpandedTraces((prev) => ({ ...prev, [msgId]: !prev[msgId] }));
+  };
+
+  const handleOpenQaModal = (assistantMsg, msgIdx) => {
+    const msgs = sessionDetail?.messages || [];
+    let matchedUserQuestion = "";
+    for (let i = msgIdx - 1; i >= 0; i--) {
+      if (msgs[i]?.role === "user" && msgs[i]?.content?.trim()) {
+        matchedUserQuestion = msgs[i].content.trim();
+        break;
+      }
+    }
+    setQaQuestion(matchedUserQuestion);
+    setQaAnswer((assistantMsg?.content || "").trim());
+    setQaSource(
+      matchedUserQuestion
+        ? `Q&A: ${matchedUserQuestion.slice(0, 60)}`
+        : "Q&A từ Hội thoại"
+    );
+    setQaModalOpen(true);
+  };
+
+  const handleSaveQa = async (e) => {
+    e.preventDefault();
+    if (!sessionDetail?.agent_id) {
+      showToast("Dịch vụ này chưa có Trợ lý AI để lưu Q&A.", "error");
+      return;
+    }
+    if (!qaQuestion.trim() || !qaAnswer.trim()) {
+      showToast("Vui lòng nhập đầy đủ Câu hỏi và Câu trả lời chuẩn.", "info");
+      return;
+    }
+
+    setSavingQa(true);
+    try {
+      const payload = {
+        question: qaQuestion.trim(),
+        answer: qaAnswer.trim(),
+      };
+      if (qaSource.trim()) {
+        payload.source = qaSource.trim();
+      }
+      const res = await apiRequest(
+        `/api/v1/agents/${sessionDetail.agent_id}/documents/qa`,
+        {
+          method: "POST",
+          json: payload,
+        }
+      );
+      showToast(
+        res?.message || "Đã lưu cặp Hỏi–Đáp (Q&A) vào Kho Tri Thức thành công!",
+        "success"
+      );
+      setQaModalOpen(false);
+    } catch (err) {
+      showToast(err.message || "Không thể lưu Q&A vào Kho Tri Thức", "error");
+    } finally {
+      setSavingQa(false);
+    }
   };
 
   const messagesEndRef = useRef(null);
@@ -350,11 +423,22 @@ export function ConversationsTab({ services = [], preselectedServiceId = null })
                           {item.visitor_id ? item.visitor_id.substring(4, 6).toUpperCase() : "KH"}
                         </div>
                         <div className="min-w-0">
-                          <h4 className="text-xs font-bold text-zinc-900 truncate">
-                            {item.title || `Khách #${item.visitor_id.substring(0, 8)}`}
-                          </h4>
+                          <div className="flex items-center gap-1.5">
+                            <h4 className="text-xs font-bold text-zinc-900 truncate">
+                              {item.external_user_name || item.title || `Khách #${item.visitor_id.substring(0, 8)}`}
+                            </h4>
+                            {item.external_user_id && (
+                              <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-700 text-[9.5px] font-semibold shrink-0">
+                                Đã xác thực
+                              </span>
+                            )}
+                          </div>
                           <span className="text-[11px] text-zinc-500 block truncate">
-                            {item.service_name || "Dịch vụ"}
+                            {item.external_user_email
+                              ? `${item.external_user_email} • ${item.service_name || "Dịch vụ"}`
+                              : item.external_user_id
+                                ? `ID: ${item.external_user_id} • ${item.service_name || "Dịch vụ"}`
+                                : item.service_name || "Dịch vụ"}
                           </span>
                         </div>
                       </div>
@@ -406,13 +490,26 @@ export function ConversationsTab({ services = [], preselectedServiceId = null })
                     {sessionDetail.visitor_id.substring(4, 6).toUpperCase()}
                   </div>
                   <div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <h3 className="text-xs font-bold text-zinc-900">
-                        {sessionDetail.title || `Khách #${sessionDetail.visitor_id.substring(0, 8)}`}
+                        {sessionDetail.external_user_name || sessionDetail.title || `Khách #${sessionDetail.visitor_id.substring(0, 8)}`}
                       </h3>
+                      {sessionDetail.external_user_id && (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                          Đã xác thực{sessionDetail.external_user_role ? ` • ${sessionDetail.external_user_role}` : ""}
+                        </span>
+                      )}
                       {getStatusBadge(sessionDetail.status)}
                     </div>
-                    <p className="text-[11px] text-zinc-500 flex items-center gap-2 mt-0.5">
+                    <p className="text-[11px] text-zinc-500 flex flex-wrap items-center gap-2 mt-0.5">
+                      {sessionDetail.external_user_id && (
+                        <>
+                          <span className="font-mono text-zinc-700">
+                            {sessionDetail.external_user_email || sessionDetail.external_user_id}
+                          </span>
+                          <span>•</span>
+                        </>
+                      )}
                       <span>🏷️ Dịch vụ: <strong className="text-zinc-600 font-semibold">{sessionDetail.service_name}</strong></span>
                       <span>•</span>
                       <span>Bắt đầu: {new Date(sessionDetail.created_at).toLocaleDateString("vi-VN")}</span>
@@ -474,7 +571,7 @@ export function ConversationsTab({ services = [], preselectedServiceId = null })
                     Chưa có tin nhắn nào trong phiên này.
                   </p>
                 ) : (
-                  sessionDetail.messages.map((msg) => {
+                  sessionDetail.messages.map((msg, msgIdx) => {
                     const isUser = msg.role === "user";
                     const sources = msg.sources || [];
 
@@ -594,13 +691,41 @@ export function ConversationsTab({ services = [], preselectedServiceId = null })
                           </div>
 
                           <div
-                            className={`text-[11px] text-zinc-500 px-1 ${isUser ? "text-right" : "text-left"
+                            className={`flex flex-wrap items-center gap-2 text-[11px] text-zinc-500 px-1 ${isUser ? "justify-end" : "justify-start"
                               }`}
                           >
-                            {new Date(msg.created_at).toLocaleTimeString("vi-VN", {
-                              hour: "2-digit",
-                              minute: "2-digit",
-                            })}
+                            <span>
+                              {new Date(msg.created_at).toLocaleTimeString("vi-VN", {
+                                hour: "2-digit",
+                                minute: "2-digit",
+                              })}
+                            </span>
+
+                            {!isUser && msg.feedback === "up" && (
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-semibold">
+                                <ThumbsUp className="w-3 h-3" strokeWidth={1.75} />
+                                <span>Hữu ích</span>
+                              </span>
+                            )}
+
+                            {!isUser && msg.feedback === "down" && (
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-rose-50 border border-rose-200 text-rose-700 text-[10px] font-semibold">
+                                <ThumbsDown className="w-3 h-3" strokeWidth={1.75} />
+                                <span>Chưa tốt</span>
+                              </span>
+                            )}
+
+                            {!isUser && canWriteKnowledge && sessionDetail?.agent_id && (
+                              <button
+                                type="button"
+                                onClick={() => handleOpenQaModal(msg, msgIdx)}
+                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-zinc-200 bg-white hover:border-blue-200 hover:bg-blue-50 text-zinc-600 hover:text-blue-700 text-[10px] font-semibold transition-colors duration-150 cursor-pointer"
+                                title="Chỉnh sửa và lưu cặp Hỏi–Đáp này vào Kho Tri Thức RAG"
+                              >
+                                <BookmarkPlus className="w-3 h-3" strokeWidth={1.75} />
+                                <span>Lưu thành Q&A</span>
+                              </button>
+                            )}
                           </div>
                         </div>
                       </div>
@@ -613,6 +738,86 @@ export function ConversationsTab({ services = [], preselectedServiceId = null })
           ) : null}
         </div>
       </div>
+
+      {/* 1-Click Save-to-Q&A Modal */}
+      <ModalShell
+        isOpen={qaModalOpen}
+        onClose={() => !savingQa && setQaModalOpen(false)}
+        title="Lưu thành cặp Hỏi–Đáp (Q&A) vào Kho Tri Thức"
+        subtitle="Chỉnh sửa lại câu trả lời chuẩn để Trợ lý AI học ngay cho các lượt hỏi sau"
+        icon={BookmarkPlus}
+        maxWidth="max-w-lg"
+      >
+        <form onSubmit={handleSaveQa} className="space-y-4">
+          <div>
+            <label className="block text-xs font-semibold text-zinc-700 mb-1.5">
+              Câu hỏi của khách hàng <span className="text-rose-600">*</span>
+            </label>
+            <input
+              type="text"
+              value={qaQuestion}
+              onChange={(e) => setQaQuestion(e.target.value)}
+              placeholder="Nhập câu hỏi khách hàng thường hỏi..."
+              className="w-full px-3.5 py-2 rounded-lg border border-zinc-200 text-xs text-zinc-900 placeholder:text-zinc-400 focus:ring-2 focus:ring-blue-600/15 focus:border-blue-600 outline-none"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-zinc-700 mb-1.5">
+              Câu trả lời chuẩn <span className="text-rose-600">*</span>
+            </label>
+            <textarea
+              rows={5}
+              value={qaAnswer}
+              onChange={(e) => setQaAnswer(e.target.value)}
+              placeholder="Hiệu chỉnh câu trả lời chính xác nhất để AI ghi nhớ..."
+              className="w-full px-3.5 py-2.5 rounded-lg border border-zinc-200 text-xs text-zinc-900 placeholder:text-zinc-400 focus:ring-2 focus:ring-blue-600/15 focus:border-blue-600 outline-none leading-relaxed"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-zinc-700 mb-1.5">
+              Nhãn nguồn tài liệu (tùy chọn)
+            </label>
+            <input
+              type="text"
+              value={qaSource}
+              onChange={(e) => setQaSource(e.target.value)}
+              placeholder="VD: FAQ Bảo hành"
+              maxLength={255}
+              className="w-full px-3.5 py-2 rounded-lg border border-zinc-200 text-xs text-zinc-900 placeholder:text-zinc-400 focus:ring-2 focus:ring-blue-600/15 focus:border-blue-600 outline-none"
+            />
+          </div>
+
+          <div className="flex items-center justify-end gap-2 pt-2 border-t border-zinc-100">
+            <button
+              type="button"
+              onClick={() => setQaModalOpen(false)}
+              disabled={savingQa}
+              className="px-3.5 py-2 rounded-lg border border-zinc-200 text-xs font-semibold text-zinc-600 hover:bg-zinc-50 disabled:opacity-50"
+            >
+              Hủy
+            </button>
+            <button
+              type="submit"
+              disabled={savingQa || !qaQuestion.trim() || !qaAnswer.trim()}
+              className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-hairline inline-flex items-center gap-1.5 disabled:opacity-50"
+            >
+              {savingQa ? (
+                <>
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  <span>Đang vector hóa Q&A...</span>
+                </>
+              ) : (
+                <>
+                  <BookmarkPlus className="w-3.5 h-3.5" />
+                  <span>Lưu vào Kho Tri Thức</span>
+                </>
+              )}
+            </button>
+          </div>
+        </form>
+      </ModalShell>
 
       {/* Delete Confirmation Modal */}
       {showDeleteConfirm && (
