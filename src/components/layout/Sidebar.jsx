@@ -3,6 +3,7 @@ import {
   BarChart3,
   BookOpen,
   Bot,
+  FileCode2,
   Layers,
   LayoutDashboard,
   LogOut,
@@ -47,6 +48,12 @@ export function Sidebar({
           id: "services",
           label: "Quản lý Dịch vụ",
           icon: Layers,
+          visible: hasAnyPermission("service:read", "service:create", "service:update", "service:delete"),
+        },
+        {
+          id: "setup",
+          label: "Cài đặt & Tích hợp",
+          icon: FileCode2,
           visible: hasAnyPermission("service:read", "service:create", "service:update", "service:delete"),
         },
         {

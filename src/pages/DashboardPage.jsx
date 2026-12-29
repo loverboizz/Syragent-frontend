@@ -3,6 +3,7 @@ import { Sidebar } from "../components/layout/Sidebar";
 import { Header } from "../components/layout/Header";
 import { OverviewTab } from "./tabs/OverviewTab";
 import { ServicesTab } from "./tabs/ServicesTab";
+import { SetupCenterTab } from "./tabs/SetupCenterTab";
 import { ConversationsTab } from "./tabs/ConversationsTab";
 import { WidgetCustomizerTab } from "./tabs/WidgetCustomizerTab";
 import { AgentConfigTab } from "./tabs/AgentConfigTab";
@@ -49,6 +50,7 @@ export function DashboardPage({ onGoToLanding }) {
     () => ({
       overview: true,
       services: hasAnyPermission("service:read", "service:create", "service:update", "service:delete"),
+      setup: hasAnyPermission("service:read", "service:create", "service:update", "service:delete"),
       conversations: hasAnyPermission("conversation:read", "conversation:update", "conversation:delete"),
       widget: hasAnyPermission("widget:read", "widget:update"),
       agents: hasAnyPermission("agent:read", "agent:configure", "agent:test"),
@@ -170,6 +172,12 @@ export function DashboardPage({ onGoToLanding }) {
     setActiveTab("conversations");
   };
 
+  const handleGoToSetup = (serviceId) => {
+    if (!allowedTabs.setup) return;
+    setJumpServiceId(serviceId);
+    setActiveTab("setup");
+  };
+
   const handleServiceSuccess = () => {
     fetchData(true);
   };
@@ -226,6 +234,17 @@ export function DashboardPage({ onGoToLanding }) {
                 onGoToKnowledge={handleGoToKnowledge}
                 onGoToWidget={handleGoToWidget}
                 onGoToConversations={handleGoToConversations}
+              />
+            </div>
+          )}
+
+          {allowedTabs.setup && (
+            <div className={activeTab === "setup" ? "block" : "hidden"}>
+              <SetupCenterTab
+                services={services}
+                preselectedServiceId={jumpServiceId}
+                onOpenEmbed={handleOpenEmbedModal}
+                onSwitchTab={setActiveTab}
               />
             </div>
           )}
@@ -309,6 +328,10 @@ export function DashboardPage({ onGoToLanding }) {
         isOpen={isEmbedModalOpen}
         onClose={() => setIsEmbedModalOpen(false)}
         service={embedService}
+        onOpenSetup={(svc) => {
+          setIsEmbedModalOpen(false);
+          handleGoToSetup(svc?.id);
+        }}
       />
 
       <UserModal

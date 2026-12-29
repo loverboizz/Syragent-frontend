@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from "react";
 import {
+  ArrowRight,
   Check,
   Code2,
   Copy,
@@ -14,7 +15,7 @@ import { useAuth } from "../../context/AuthContext";
 import { API_BASE_URL, apiRequest } from "../../api/client";
 import { ModalShell } from "../ui/ModalShell";
 
-export function EmbedModal({ isOpen, onClose, service }) {
+export function EmbedModal({ isOpen, onClose, service, onOpenSetup }) {
   const [activeTab, setActiveTab] = useState("basic");
   const [copiedKey, setCopiedKey] = useState("");
   const [identityCfg, setIdentityCfg] = useState(null);
@@ -422,20 +423,23 @@ def verify_syragent(headers, raw_body: bytes) -> bool:
                   </button>
                 </div>
 
-                {/* Go-live checklist */}
-                <div className="p-3.5 rounded-lg border border-zinc-200 bg-white space-y-2">
-                  <div className="text-xs font-semibold text-zinc-900">Checklist go-live (5 bước)</div>
-                  <ol className="list-decimal pl-4 space-y-1 text-[11px] text-zinc-600 leading-relaxed">
-                    <li>Whitelist: URL website khớp với <span className="font-mono">{service.service_url}</span>.</li>
-                    <li>Lưu Identity Secret vào biến môi trường <span className="font-mono">SYRAGENT_IDENTITY_SECRET</span> ở Backend.</li>
-                    <li>Thêm route ký JWT (có <span className="font-mono">sub</span> và <span className="font-mono">exp</span>) sau khi user đăng nhập.</li>
-                    <li>Frontend gọi <span className="font-mono">identify()</span>, gán <span className="font-mono">onTokenExpired</span>, và <span className="font-mono">logout()</span> khi đăng xuất.</li>
-                    <li>Dán token thật vào ô “Kiểm tra token” bên dưới, sau đó bấm Test Tool với user giả lập.</li>
-                  </ol>
-                  <div className="text-[11px] text-zinc-500 pt-1">
-                    Lỗi thường gặp: <strong>Sai chữ ký</strong> (sai secret / đã xoay khóa), <strong>Thiếu exp</strong>, <strong>Hết hạn</strong> (đồng hồ lệch hoặc exp quá ngắn), <strong>CORS/Whitelist</strong> (domain chưa khai báo).
+                {/* Go-live & AI Kit banner (full guide lives in Setup Center) */}
+                {onOpenSetup && (
+                  <div className="p-3.5 rounded-lg border border-blue-200/80 bg-blue-50/50 flex items-center justify-between gap-3">
+                    <div className="text-[11px] text-zinc-700 leading-relaxed">
+                      <strong className="text-zinc-900">Cài đặt theo Framework &amp; Bộ AI Kit</strong>{" "}
+                      (Antigravity, Claude Code, Cursor, trạng thái tự phát hiện và xử lý lỗi).
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => onOpenSetup(service)}
+                      className="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-semibold cursor-pointer"
+                    >
+                      <span>Mở Trung tâm Cài đặt</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
                   </div>
-                </div>
+                )}
 
                 {/* Token verifier */}
                 <div className="p-3.5 rounded-lg border border-zinc-200 bg-zinc-50/70 space-y-2">
