@@ -130,8 +130,10 @@ export function ConversationsTab({ services = [], preselectedServiceId = null })
   };
 
   const messagesEndRef = useRef(null);
+  const convSeqRef = useRef(0);
+  const detailSeqRef = useRef(0);
 
-  // Fetch Conversation Sessions List
+  // Fetch Conversation Sessions List (sequence-guarded against rapid filter/service switching)
   const fetchConversations = async (silent = false) => {
     if (!canReadConversations) {
       setConversations([]);
@@ -139,6 +141,7 @@ export function ConversationsTab({ services = [], preselectedServiceId = null })
       setIsRefreshing(false);
       return;
     }
+    const reqSeq = ++convSeqRef.current;
     if (silent) setIsRefreshing(true);
     else setLoading(true);
 
@@ -155,6 +158,7 @@ export function ConversationsTab({ services = [], preselectedServiceId = null })
       }
 
       const data = await apiRequest(endpoint);
+      if (convSeqRef.current !== reqSeq) return;
       setConversations(data || []);
 
       // Auto-select first conversation if none is selected or current selection is gone
@@ -168,27 +172,34 @@ export function ConversationsTab({ services = [], preselectedServiceId = null })
         setSessionDetail(null);
       }
     } catch (err) {
+      if (convSeqRef.current !== reqSeq) return;
       console.error("Failed to load conversations:", err);
     } finally {
-      setLoading(false);
-      setIsRefreshing(false);
+      if (convSeqRef.current === reqSeq) {
+        setLoading(false);
+        setIsRefreshing(false);
+      }
     }
   };
 
-  // Fetch Detail for Active Session
+  // Fetch Detail for Active Session (sequence-guarded so slow session A never overwrites session B)
   const fetchSessionDetail = async (sessionId) => {
+    const reqSeq = ++detailSeqRef.current;
     if (!sessionId) {
       setSessionDetail(null);
+      setLoadingDetail(false);
       return;
     }
     setLoadingDetail(true);
     try {
       const data = await apiRequest(`/api/v1/conversations/${sessionId}`);
+      if (detailSeqRef.current !== reqSeq) return;
       setSessionDetail(data);
     } catch (err) {
+      if (detailSeqRef.current !== reqSeq) return;
       console.error("Failed to fetch session transcript:", err);
     } finally {
-      setLoadingDetail(false);
+      if (detailSeqRef.current === reqSeq) setLoadingDetail(false);
     }
   };
 

@@ -32,23 +32,37 @@ export function EmbedModal({ isOpen, onClose, service, onOpenSetup }) {
   const { hasPermission } = useAuth();
   const canUpdateService = hasPermission("service:update");
 
-  const fetchIdentityConfig = useCallback(async () => {
+  // Reset sensitive identity state whenever modal closes or target service changes
+  useEffect(() => {
+    setActiveTab("basic");
+    setIdentityCfg(null);
+    setShowSecret(false);
+    setVerifyInput("");
+    setVerifyResult(null);
+    setCopiedKey("");
+  }, [isOpen, service?.id]);
+
+  const fetchIdentityConfig = useCallback(async (signal) => {
     if (!service?.id || !canUpdateService) return;
     setLoadingIdentity(true);
     try {
-      const data = await apiRequest(`/api/v1/services/${service.id}/identity-config`);
-      setIdentityCfg(data);
+      const data = await apiRequest(`/api/v1/services/${service.id}/identity-config`, { signal });
+      if (!signal?.aborted) setIdentityCfg(data);
     } catch (err) {
+      if (err?.name === "AbortError") return;
       showToast(err.message || "Không thể tải cấu hình xác thực danh tính", "error");
     } finally {
-      setLoadingIdentity(false);
+      if (!signal?.aborted) setLoadingIdentity(false);
     }
   }, [service?.id, canUpdateService, showToast]);
 
   useEffect(() => {
     if (isOpen && activeTab === "identity" && canUpdateService && service?.id) {
-      fetchIdentityConfig();
+      const ctrl = new AbortController();
+      fetchIdentityConfig(ctrl.signal);
+      return () => ctrl.abort();
     }
+    return undefined;
   }, [isOpen, activeTab, canUpdateService, service?.id, fetchIdentityConfig]);
 
   if (!service) return null;
@@ -162,17 +176,18 @@ window.SyragentWidget?.logout();
 // 4. (Khuyến nghị) API của bạn xác minh request đến từ Syragent:
 import crypto from "crypto";
 function verifySyragent(req, rawBody) {
-  const ts = req.header("X-Syragent-Timestamp");
-  const uid = req.header("X-Syragent-User-Id");
-  if (Math.abs(Date.now() / 1000 - Number(ts)) > 300) return false; // chống replay
+  const ts = req.header("X-Syragent-Timestamp") || "";
+  const uid = req.header("X-Syragent-User-Id") || "";
+  const tsNum = Number(ts);
+  if (!uid || !Number.isFinite(tsNum) || Math.abs(Date.now() / 1000 - tsNum) > 300) return false;
   const expected = "sha256=" + crypto
     .createHmac("sha256", process.env.SYRAGENT_IDENTITY_SECRET)
     .update(ts + "." + uid + ".")
     .update(rawBody || "") // body thô. GET/DELETE để trống
     .digest("hex");
-  const got = req.header("X-Syragent-Signature") || "";
-  return got.length === expected.length &&
-    crypto.timingSafeEqual(Buffer.from(got), Buffer.from(expected));
+  const gotBuf = Buffer.from(req.header("X-Syragent-Signature") || "", "utf8");
+  const expBuf = Buffer.from(expected, "utf8");
+  return gotBuf.length === expBuf.length && crypto.timingSafeEqual(gotBuf, expBuf);
 }`;
 
   const pythonSnippet = `# 1. Backend doanh nghiệp (Python) ký HS256 JWT sau khi user đăng nhập:
@@ -198,9 +213,13 @@ identity_token = jwt.encode(
 import hmac, hashlib
 
 def verify_syragent(headers, raw_body: bytes) -> bool:
-    ts = headers.get("X-Syragent-Timestamp", "")
-    uid = headers.get("X-Syragent-User-Id", "")
-    if abs(time.time() - float(ts or 0)) > 300:  # chống replay
+    ts = (headers.get("X-Syragent-Timestamp") or "").strip()
+    uid = (headers.get("X-Syragent-User-Id") or "").strip()
+    try:
+        ts_int = int(ts)
+    except ValueError:
+        return False
+    if not uid or abs(time.time() - ts_int) > 300:  # chống replay
         return False
     msg = f"{ts}.{uid}.".encode() + (raw_body or b"")
     expected = "sha256=" + hmac.new(
@@ -219,7 +238,7 @@ def verify_syragent(headers, raw_body: bytes) -> bool:
       icon={Code2}
       maxWidth="max-w-2xl"
     >
-      <div className="p-5 space-y-4">
+      <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar p-5 space-y-4">
         {/* Tabs */}
         <div className="flex items-center gap-1 bg-zinc-100 p-1 rounded-lg border border-zinc-200/70">
           <button

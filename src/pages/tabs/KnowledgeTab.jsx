@@ -265,8 +265,13 @@ export function KnowledgeTab({ services = [], preselectedServiceId, onKnowledgeC
     setExpandedContentMap({});
   };
 
+  const loadSeqRef = useRef(0);
+  const chunkSeqRef = useRef(0);
+  const [initializingAgent, setInitializingAgent] = useState(false);
+
   const fetchChunksForSource = useCallback(
     async (targetAgentId, sourceName, searchTerm = "") => {
+      const reqSeq = ++chunkSeqRef.current;
       if (!targetAgentId || !canReadKnowledge || !sourceName) {
         setSourceChunks([], sourceName);
         return [];
@@ -283,6 +288,7 @@ export function KnowledgeTab({ services = [], preselectedServiceId, onKnowledgeC
         const data = await apiRequest(
           `/api/v1/agents/${targetAgentId}/documents?${params.toString()}`
         );
+        if (chunkSeqRef.current !== reqSeq) return [];
         const sorted = sortChunksByIndex(data || []);
         setSourceChunks(sorted, sourceName);
         if (selectedServiceId && knowledgeCacheRef.current[selectedServiceId]) {
@@ -293,22 +299,25 @@ export function KnowledgeTab({ services = [], preselectedServiceId, onKnowledgeC
         }
         return sorted;
       } catch (err) {
+        if (chunkSeqRef.current !== reqSeq) return [];
         showToast(err.message || "Không thể tải danh sách đoạn tri thức", "error");
         return [];
       } finally {
-        setLoadingChunks(false);
+        if (chunkSeqRef.current === reqSeq) setLoadingChunks(false);
       }
     },
     [canReadKnowledge, selectedServiceId, setSourceChunks, showToast]
   );
 
-  // Load Agent & Document Sources (Level 1) with Cache
+  // Load Agent & Document Sources (Level 1) with Cache & sequence guard (NEVER auto-POSTs DB writes on mount)
   const loadAgentAndSources = useCallback(
     async (forceRefresh = false) => {
       if (!selectedServiceId) return;
+      const targetServiceId = selectedServiceId;
+      const reqSeq = ++loadSeqRef.current;
 
-      if (!forceRefresh && knowledgeCacheRef.current[selectedServiceId]) {
-        const cached = knowledgeCacheRef.current[selectedServiceId];
+      if (!forceRefresh && knowledgeCacheRef.current[targetServiceId]) {
+        const cached = knowledgeCacheRef.current[targetServiceId];
         setAgent(cached.agent);
         setSources(cached.sources || []);
         return;
@@ -316,46 +325,62 @@ export function KnowledgeTab({ services = [], preselectedServiceId, onKnowledgeC
 
       setLoadingSources(true);
       try {
-        const srv = await apiRequest(`/api/v1/services/${selectedServiceId}`);
-        let targetAgent = srv.agent;
+        const srv = await apiRequest(`/api/v1/services/${targetServiceId}`);
+        if (loadSeqRef.current !== reqSeq) return;
 
-        if (!targetAgent && canConfigureAgent) {
-          targetAgent = await apiRequest("/api/v1/agents/", {
-            method: "POST",
-            json: {
-              service_id: selectedServiceId,
-              llm_provider: "google",
-              model_name: "models/gemini-3.6-flash",
-            },
-          });
-        }
-
-        setAgent(targetAgent || null);
+        const targetAgent = srv.agent || null;
+        setAgent(targetAgent);
 
         let normalizedSources = [];
         if (targetAgent?.id && canReadKnowledge) {
           const rawSources = await apiRequest(
             `/api/v1/agents/${targetAgent.id}/documents/sources`
           );
+          if (loadSeqRef.current !== reqSeq) return;
           normalizedSources = (rawSources || []).map(normalizeSourceSummary);
           setSources(normalizedSources);
         } else {
           setSources([]);
         }
 
-        knowledgeCacheRef.current[selectedServiceId] = {
-          agent: targetAgent || null,
+        knowledgeCacheRef.current[targetServiceId] = {
+          agent: targetAgent,
           sources: normalizedSources,
           chunksBySource: {},
         };
       } catch (err) {
+        if (loadSeqRef.current !== reqSeq) return;
         showToast(err.message || "Không thể tải kho tri thức", "error");
       } finally {
-        setLoadingSources(false);
+        if (loadSeqRef.current === reqSeq) setLoadingSources(false);
       }
     },
-    [selectedServiceId, canConfigureAgent, canReadKnowledge, showToast]
+    [selectedServiceId, canReadKnowledge, showToast]
   );
+
+  const handleInitDefaultAgent = async () => {
+    if (!selectedServiceId || !canConfigureAgent || initializingAgent) return;
+    setInitializingAgent(true);
+    try {
+      const created = await apiRequest("/api/v1/agents/", {
+        method: "POST",
+        json: {
+          service_id: selectedServiceId,
+          llm_provider: "google",
+          model_name: "models/gemini-3.6-flash",
+        },
+      });
+      delete knowledgeCacheRef.current[selectedServiceId];
+      setAgent(created || null);
+      showToast("Đã kích hoạt Trợ lý AI mặc định cho dịch vụ!", "success");
+      onKnowledgeChanged?.();
+      await loadAgentAndSources(true);
+    } catch (err) {
+      showToast(err.message || "Không thể kích hoạt Trợ lý AI", "error");
+    } finally {
+      setInitializingAgent(false);
+    }
+  };
 
   // Load sources asynchronously when selectedServiceId changes
   useEffect(() => {
@@ -892,7 +917,7 @@ export function KnowledgeTab({ services = [], preselectedServiceId, onKnowledgeC
               ))
             )}
           </select>
-          {agent?.id && (
+          {agent?.id ? (
             <div className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-zinc-50 border border-zinc-200 text-[11px] text-zinc-600 shrink-0">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
               <span>Agent sẵn sàng</span>
@@ -900,6 +925,25 @@ export function KnowledgeTab({ services = [], preselectedServiceId, onKnowledgeC
                 #{String(agent.id).slice(0, 8)}
               </span>
             </div>
+          ) : (
+            !loadingSources &&
+            selectedServiceId && (
+              <div className="inline-flex items-center gap-2 shrink-0">
+                <span className="text-[11px] font-medium text-amber-700 bg-amber-50 border border-amber-200 px-2.5 py-1.5 rounded-lg">
+                  Dịch vụ chưa có Trợ lý AI
+                </span>
+                {canConfigureAgent && (
+                  <button
+                    type="button"
+                    onClick={handleInitDefaultAgent}
+                    disabled={initializingAgent}
+                    className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold disabled:opacity-50 cursor-pointer"
+                  >
+                    {initializingAgent ? "Đang kích hoạt..." : "Kích hoạt Trợ lý AI mặc định"}
+                  </button>
+                )}
+              </div>
+            )
           )}
         </div>
       </div>

@@ -34,22 +34,23 @@ export async function apiRequest(endpoint, options = {}) {
   const cleanEndpoint = endpoint.startsWith("/") ? endpoint : `/${endpoint}`;
   const url = `${API_BASE_URL}${cleanEndpoint}`;
 
-  const headers = { ...(options.headers || {}) };
+  const { json, skipAuthRedirect, headers: extraHeaders, ...fetchOptions } = options;
+  const headers = { ...(extraHeaders || {}) };
   const token = getToken();
 
   if (token && !headers["Authorization"]) {
     headers["Authorization"] = `Bearer ${token}`;
   }
 
-  let body = options.body;
-  if (options.json) {
+  let body = fetchOptions.body;
+  if (json !== undefined) {
     headers["Content-Type"] = "application/json";
-    body = JSON.stringify(options.json);
+    body = JSON.stringify(json);
   }
 
   try {
     const response = await fetch(url, {
-      ...options,
+      ...fetchOptions,
       headers,
       body,
     });
@@ -59,32 +60,61 @@ export async function apiRequest(endpoint, options = {}) {
       return null;
     }
 
-    // Parse JSON or text
+    // Parse JSON or text safely (never throw SyntaxError on empty/truncated error bodies)
     const contentType = response.headers.get("content-type") || "";
     const isJson = contentType.includes("application/json");
-    const data = isJson ? await response.json() : await response.text();
+    let data = null;
+    if (isJson) {
+      const rawText = await response.text();
+      if (rawText) {
+        try {
+          data = JSON.parse(rawText);
+        } catch {
+          data = rawText;
+        }
+      }
+    } else {
+      data = await response.text();
+    }
 
     if (!response.ok) {
-      if (response.status === 401) {
+      const isAuthCredentialEndpoint =
+        cleanEndpoint.startsWith("/api/v1/auth/login") ||
+        cleanEndpoint.startsWith("/api/v1/auth/register");
+
+      if (response.status === 401 && token && !skipAuthRedirect && !isAuthCredentialEndpoint) {
         clearAuthSession();
         window.dispatchEvent(new CustomEvent("auth:unauthorized"));
       }
 
       let errorMsg = "Yêu cầu máy chủ thất bại.";
       if (typeof data === "object" && data !== null) {
-        if (typeof data.detail === "string") errorMsg = data.detail;
-        else if (Array.isArray(data.detail)) errorMsg = data.detail.map((e) => e.msg || JSON.stringify(e)).join(", ");
-        else if (data.message) errorMsg = data.message;
+        if (typeof data.detail === "string") {
+          errorMsg = data.detail;
+        } else if (Array.isArray(data.detail)) {
+          errorMsg = data.detail.map((e) => e.msg || JSON.stringify(e)).join(", ");
+        } else if (typeof data.detail === "object" && data.detail !== null) {
+          errorMsg = data.detail.message || data.detail.error || data.detail.code || JSON.stringify(data.detail);
+        } else if (data.message) {
+          errorMsg = data.message;
+        }
       } else if (typeof data === "string" && data.trim()) {
         errorMsg = data;
       }
-      throw new Error(errorMsg);
+      const err = new Error(errorMsg);
+      err.status = response.status;
+      err.data = data;
+      throw err;
     }
 
     return data;
   } catch (err) {
-    if (err.name === "TypeError" && err.message.includes("Failed to fetch")) {
-      throw new Error(`Không thể kết nối đến máy chủ Backend (${API_BASE_URL}). Vui lòng đảm bảo server đang chạy.`);
+    if (err?.name === "AbortError") {
+      throw err;
+    }
+    if (err instanceof TypeError) {
+      const target = API_BASE_URL || (typeof window !== "undefined" ? window.location.origin : "");
+      throw new Error(`Không thể kết nối đến máy chủ Backend (${target}). Vui lòng đảm bảo server đang chạy.`);
     }
     throw err;
   }

@@ -212,12 +212,13 @@ export function getOutboundVerifySnippet(framework) {
 import hashlib, hmac, os, time
 
 def verify_syragent_request(headers, raw_body: bytes = b"") -> str | None:
-    ts = headers.get("X-Syragent-Timestamp", "")
-    uid = headers.get("X-Syragent-User-Id", "")
+    ts = (headers.get("X-Syragent-Timestamp") or "").strip()
+    uid = (headers.get("X-Syragent-User-Id") or "").strip()
     try:
-        if abs(time.time() - float(ts)) > 300:  # chống replay ±5 phút
-            return None
+        ts_int = int(ts)
     except ValueError:
+        return None
+    if not uid or abs(time.time() - ts_int) > 300:  # chống replay ±5 phút
         return None
     expected = "sha256=" + hmac.new(
         os.environ["SYRAGENT_IDENTITY_SECRET"].encode(),
@@ -244,17 +245,18 @@ function verifySyragentRequest(\\Illuminate\\Http\\Request $request): ?string {
 import crypto from "crypto";
 
 export function verifySyragentRequest(req, rawBody = "") {
-  const ts = req.header("X-Syragent-Timestamp");
-  const uid = req.header("X-Syragent-User-Id");
-  if (!ts || Math.abs(Date.now() / 1000 - Number(ts)) > 300) return null;
+  const ts = (req.header("X-Syragent-Timestamp") || "").trim();
+  const uid = (req.header("X-Syragent-User-Id") || "").trim();
+  const tsNum = Number(ts);
+  if (!uid || !Number.isFinite(tsNum) || Math.abs(Date.now() / 1000 - tsNum) > 300) return null;
   const expected = "sha256=" + crypto
     .createHmac("sha256", process.env.SYRAGENT_IDENTITY_SECRET)
     .update(ts + "." + uid + ".")
     .update(rawBody) // GET/DELETE để chuỗi rỗng ""
     .digest("hex");
-  const got = req.header("X-Syragent-Signature") || "";
-  const ok = got.length === expected.length &&
-    crypto.timingSafeEqual(Buffer.from(got), Buffer.from(expected));
+  const gotBuf = Buffer.from(req.header("X-Syragent-Signature") || "", "utf8");
+  const expBuf = Buffer.from(expected, "utf8");
+  const ok = gotBuf.length === expBuf.length && crypto.timingSafeEqual(gotBuf, expBuf);
   return ok ? uid : null;
 }`;
 }

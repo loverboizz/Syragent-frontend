@@ -251,8 +251,6 @@ export function WidgetCustomizerTab({ services = [], preselectedServiceId, onCon
                   className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${avatarType === "emoji"
                     ? "bg-blue-600 text-white shadow-xs"
                     : "bg-zinc-100 text-zinc-600 hover:bg-slate-200"
-                      ? "bg-blue-600 text-white shadow-xs"
-                      : "bg-zinc-100 text-zinc-600 hover:bg-slate-200"
                     }`}
                 >
                   <Smile className="w-3.5 h-3.5" />
@@ -267,8 +265,6 @@ export function WidgetCustomizerTab({ services = [], preselectedServiceId, onCon
                   className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${avatarType === "image"
                     ? "bg-blue-600 text-white shadow-xs"
                     : "bg-zinc-100 text-zinc-600 hover:bg-slate-200"
-                      ? "bg-blue-600 text-white shadow-xs"
-                      : "bg-zinc-100 text-zinc-600 hover:bg-slate-200"
                     }`}
                 >
                   <ImageIcon className="w-3.5 h-3.5" />
@@ -286,8 +282,6 @@ export function WidgetCustomizerTab({ services = [], preselectedServiceId, onCon
                       className={`w-11 h-11 rounded-xl text-xl flex items-center justify-center border transition-all ${avatarValue === emoji
                         ? "border-sky-500 bg-blue-50 ring-2 ring-sky-500/20 scale-105"
                         : "border-zinc-200 hover:bg-zinc-50"
-                          ? "border-sky-500 bg-blue-50 ring-2 ring-sky-500/20 scale-105"
-                          : "border-zinc-200 hover:bg-zinc-50"
                         }`}
                     >
                       {emoji}
@@ -357,8 +351,6 @@ export function WidgetCustomizerTab({ services = [], preselectedServiceId, onCon
                     className={`flex flex-col items-center gap-1.5 p-2 rounded-xl border transition-all ${primaryColor.toLowerCase() === col.hex.toLowerCase()
                       ? "border-sky-600 bg-blue-50/50 ring-2 ring-sky-600/20 scale-105"
                       : "border-zinc-200 hover:border-zinc-300"
-                        ? "border-sky-600 bg-blue-50/50 ring-2 ring-sky-600/20 scale-105"
-                        : "border-zinc-200 hover:border-zinc-300"
                       }`}
                   >
                     <span
@@ -407,8 +399,6 @@ export function WidgetCustomizerTab({ services = [], preselectedServiceId, onCon
                   className={`p-3 rounded-xl border text-left flex items-center justify-between transition-all ${position === "right"
                     ? "border-sky-600 bg-blue-50/60 ring-2 ring-sky-600/20"
                     : "border-zinc-200 hover:bg-zinc-50"
-                      ? "border-sky-600 bg-blue-50/60 ring-2 ring-sky-600/20"
-                      : "border-zinc-200 hover:bg-zinc-50"
                     }`}
                 >
                   <div>
@@ -426,8 +416,6 @@ export function WidgetCustomizerTab({ services = [], preselectedServiceId, onCon
                   className={`p-3 rounded-xl border text-left flex items-center justify-between transition-all ${position === "left"
                     ? "border-sky-600 bg-blue-50/60 ring-2 ring-sky-600/20"
                     : "border-zinc-200 hover:bg-zinc-50"
-                      ? "border-sky-600 bg-blue-50/60 ring-2 ring-sky-600/20"
-                      : "border-zinc-200 hover:bg-zinc-50"
                     }`}
                 >
                   <div>
@@ -666,8 +654,6 @@ export function WidgetCustomizerTab({ services = [], preselectedServiceId, onCon
                         className={`p-3 rounded-2xl text-[12px] max-w-[85%] ${m.isUser
                           ? "ml-auto rounded-br-sm text-white font-medium"
                           : "mr-auto rounded-bl-sm bg-white border border-zinc-200 text-zinc-900"
-                            ? "ml-auto rounded-br-sm text-white font-medium"
-                            : "mr-auto rounded-bl-sm bg-white border border-zinc-200 text-zinc-900"
                           }`}
                         style={m.isUser ? { backgroundColor: primaryColor } : {}}
                       >

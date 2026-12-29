@@ -33,7 +33,7 @@ const PLAN_PRESETS = {
 const OPERATION_LABELS = {
   CHAT_STREAM: { label: "Widget Stream", cls: "bg-sky-50 text-sky-700 border-sky-200" },
   CHAT_SYNC: { label: "Widget Sync", cls: "bg-indigo-50 text-indigo-700 border-indigo-200" },
-  REACT_AGENT: { label: "ReAct Tool", cls: "bg-violet-50 text-violet-700 border-violet-200" },
+  REACT_LOOP: { label: "ReAct Tool", cls: "bg-violet-50 text-violet-700 border-violet-200" },
   PLAYGROUND: { label: "Playground", cls: "bg-teal-50 text-teal-700 border-teal-200" },
   EMBEDDING: { label: "RAG Embedding", cls: "bg-amber-50 text-amber-700 border-amber-200" },
 };
@@ -128,7 +128,7 @@ export function UsageTab({ services = [] }) {
     service_limits: {}, // { [service_id]: string }
   });
 
-  const fetchOverviewData = useCallback(async () => {
+  const fetchOverviewData = useCallback(async (signal) => {
     if (!canRead) {
       setLoading(false);
       return;
@@ -139,23 +139,25 @@ export function UsageTab({ services = [] }) {
       if (selectedServiceId) qs.set("service_id", selectedServiceId);
 
       const [sumData, tsData, bdData, qData] = await Promise.all([
-        apiRequest(`/api/v1/usage/summary?${qs.toString()}`),
-        apiRequest(`/api/v1/usage/timeseries?${qs.toString()}`),
-        apiRequest(`/api/v1/usage/breakdown?days=${days}`),
-        apiRequest("/api/v1/usage/quota"),
+        apiRequest(`/api/v1/usage/summary?${qs.toString()}`, { signal }),
+        apiRequest(`/api/v1/usage/timeseries?${qs.toString()}`, { signal }),
+        apiRequest(`/api/v1/usage/breakdown?days=${days}`, { signal }),
+        apiRequest("/api/v1/usage/quota", { signal }),
       ]);
+      if (signal?.aborted) return;
       setSummary(sumData);
       setTimeseries(tsData || []);
       setBreakdown(bdData || { by_model: [], by_service: [] });
       setQuotaConfig(qData);
     } catch (err) {
+      if (err?.name === "AbortError") return;
       showToast(err.message || "Không thể tải dữ liệu thống kê sử dụng AI.", "error");
     } finally {
-      setLoading(false);
+      if (!signal?.aborted) setLoading(false);
     }
   }, [canRead, days, selectedServiceId, showToast]);
 
-  const fetchLogs = useCallback(async () => {
+  const fetchLogs = useCallback(async (signal) => {
     if (!canRead) return;
     setLoadingLogs(true);
     try {
@@ -167,21 +169,27 @@ export function UsageTab({ services = [] }) {
       if (logOperation) qs.set("operation", logOperation);
       if (logStatus) qs.set("status", logStatus);
 
-      const data = await apiRequest(`/api/v1/usage/logs?${qs.toString()}`);
+      const data = await apiRequest(`/api/v1/usage/logs?${qs.toString()}`, { signal });
+      if (signal?.aborted) return;
       setLogsPage(data || { total: 0, items: [] });
     } catch (err) {
+      if (err?.name === "AbortError") return;
       showToast(err.message || "Không thể tải nhật ký gọi AI.", "error");
     } finally {
-      setLoadingLogs(false);
+      if (!signal?.aborted) setLoadingLogs(false);
     }
   }, [canRead, logPage, selectedServiceId, logOperation, logStatus, showToast]);
 
   useEffect(() => {
-    fetchOverviewData();
+    const ctrl = new AbortController();
+    fetchOverviewData(ctrl.signal);
+    return () => ctrl.abort();
   }, [fetchOverviewData]);
 
   useEffect(() => {
-    fetchLogs();
+    const ctrl = new AbortController();
+    fetchLogs(ctrl.signal);
+    return () => ctrl.abort();
   }, [fetchLogs]);
 
   // Reset log pagination when filters change
@@ -855,7 +863,7 @@ export function UsageTab({ services = [] }) {
               <option value="">Tất cả loại tác vụ</option>
               <option value="CHAT_STREAM">Widget Stream</option>
               <option value="CHAT_SYNC">Widget Sync</option>
-              <option value="REACT_AGENT">ReAct Tool</option>
+              <option value="REACT_LOOP">ReAct Tool</option>
               <option value="PLAYGROUND">Playground</option>
               <option value="EMBEDDING">RAG Embedding</option>
             </select>

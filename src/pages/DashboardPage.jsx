@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useMemo } from "react";
+import React, { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import { Sidebar } from "../components/layout/Sidebar";
 import { Header } from "../components/layout/Header";
 import { OverviewTab } from "./tabs/OverviewTab";
@@ -21,7 +21,18 @@ import { useAuth, SERVICE_ACCESS_PERMISSIONS } from "../context/AuthContext";
 export function DashboardPage({ onGoToLanding }) {
   const { hasPermission, hasAnyPermission, refreshUser } = useAuth();
   const [activeTab, setActiveTab] = useState("overview");
+  const [visitedTabs, setVisitedTabs] = useState(() => new Set(["overview"]));
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+
+  const selectTab = useCallback((tabId) => {
+    setActiveTab(tabId);
+    setVisitedTabs((prev) => {
+      if (prev.has(tabId)) return prev;
+      const next = new Set(prev);
+      next.add(tabId);
+      return next;
+    });
+  }, []);
 
   // Global Data Store
   const [services, setServices] = useState([]);
@@ -145,37 +156,37 @@ export function DashboardPage({ onGoToLanding }) {
   const handleGoToAgent = (serviceId) => {
     if (!allowedTabs.agents) return;
     setJumpServiceId(serviceId);
-    setActiveTab("agents");
+    selectTab("agents");
   };
 
   const handleGoToKnowledge = (serviceId) => {
     if (!allowedTabs.knowledge) return;
     setJumpServiceId(serviceId);
-    setActiveTab("knowledge");
+    selectTab("knowledge");
   };
 
   const handleGoToTools = (serviceId) => {
     if (!allowedTabs.tools) return;
     setJumpServiceId(serviceId);
-    setActiveTab("tools");
+    selectTab("tools");
   };
 
   const handleGoToWidget = (serviceId) => {
     if (!allowedTabs.widget) return;
     setJumpServiceId(serviceId);
-    setActiveTab("widget");
+    selectTab("widget");
   };
 
   const handleGoToConversations = (serviceId) => {
     if (!allowedTabs.conversations) return;
     setJumpServiceId(serviceId);
-    setActiveTab("conversations");
+    selectTab("conversations");
   };
 
   const handleGoToSetup = (serviceId) => {
     if (!allowedTabs.setup) return;
     setJumpServiceId(serviceId);
-    setActiveTab("setup");
+    selectTab("setup");
   };
 
   const handleServiceSuccess = () => {
@@ -192,7 +203,7 @@ export function DashboardPage({ onGoToLanding }) {
       {/* 1. Sidebar Navigation (Desktop Rail + Mobile Drawer) */}
       <Sidebar
         activeTab={activeTab}
-        onSelectTab={setActiveTab}
+        onSelectTab={selectTab}
         onGoToLanding={onGoToLanding}
         mobileOpen={mobileSidebarOpen}
         onCloseMobile={() => setMobileSidebarOpen(false)}
@@ -216,11 +227,11 @@ export function DashboardPage({ onGoToLanding }) {
               loading={loadingData}
               onOpenCreateService={handleOpenCreateService}
               onOpenEmbed={handleOpenEmbedModal}
-              onSwitchTab={setActiveTab}
+              onSwitchTab={selectTab}
             />
           </div>
 
-          {allowedTabs.services && (
+          {allowedTabs.services && visitedTabs.has("services") && (
             <div className={activeTab === "services" ? "block" : "hidden"}>
               <ServicesTab
                 services={services}
@@ -238,18 +249,18 @@ export function DashboardPage({ onGoToLanding }) {
             </div>
           )}
 
-          {allowedTabs.setup && (
+          {allowedTabs.setup && visitedTabs.has("setup") && (
             <div className={activeTab === "setup" ? "block" : "hidden"}>
               <SetupCenterTab
                 services={services}
                 preselectedServiceId={jumpServiceId}
                 onOpenEmbed={handleOpenEmbedModal}
-                onSwitchTab={setActiveTab}
+                onSwitchTab={selectTab}
               />
             </div>
           )}
 
-          {allowedTabs.conversations && (
+          {allowedTabs.conversations && visitedTabs.has("conversations") && (
             <div className={activeTab === "conversations" ? "block" : "hidden"}>
               <ConversationsTab
                 services={services}
@@ -258,7 +269,7 @@ export function DashboardPage({ onGoToLanding }) {
             </div>
           )}
 
-          {allowedTabs.widget && (
+          {allowedTabs.widget && visitedTabs.has("widget") && (
             <div className={activeTab === "widget" ? "block" : "hidden"}>
               <WidgetCustomizerTab
                 services={services}
@@ -268,7 +279,7 @@ export function DashboardPage({ onGoToLanding }) {
             </div>
           )}
 
-          {allowedTabs.agents && (
+          {allowedTabs.agents && visitedTabs.has("agents") && (
             <div className={activeTab === "agents" ? "block" : "hidden"}>
               <AgentConfigTab
                 services={services}
@@ -278,7 +289,7 @@ export function DashboardPage({ onGoToLanding }) {
             </div>
           )}
 
-          {allowedTabs.tools && (
+          {allowedTabs.tools && visitedTabs.has("tools") && (
             <div className={activeTab === "tools" ? "block" : "hidden"}>
               <ToolsTab
                 services={services}
@@ -287,7 +298,7 @@ export function DashboardPage({ onGoToLanding }) {
             </div>
           )}
 
-          {allowedTabs.knowledge && (
+          {allowedTabs.knowledge && visitedTabs.has("knowledge") && (
             <div className={activeTab === "knowledge" ? "block" : "hidden"}>
               <KnowledgeTab
                 services={services}
@@ -297,13 +308,13 @@ export function DashboardPage({ onGoToLanding }) {
             </div>
           )}
 
-          {allowedTabs.usage && (
+          {allowedTabs.usage && visitedTabs.has("usage") && (
             <div className={activeTab === "usage" ? "block" : "hidden"}>
               <UsageTab services={services} />
             </div>
           )}
 
-          {allowedTabs.users && (
+          {allowedTabs.users && visitedTabs.has("users") && (
             <div className={activeTab === "users" ? "block" : "hidden"}>
               <UsersTab
                 reloadKey={usersReloadKey}

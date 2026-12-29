@@ -233,7 +233,7 @@ export function ToolsTab({ services = [], preselectedServiceId }) {
     }
   }, [preselectedServiceId]);
 
-  const fetchTools = async () => {
+  const fetchTools = async (signal) => {
     if (!selectedServiceId) return;
     if (!canReadTools) {
       setTools([]);
@@ -243,9 +243,11 @@ export function ToolsTab({ services = [], preselectedServiceId }) {
     setLoading(true);
     setNoAgentWarning(false);
     try {
-      const data = await apiRequest(`/api/v1/services/${selectedServiceId}/tools`);
+      const data = await apiRequest(`/api/v1/services/${selectedServiceId}/tools`, { signal });
+      if (signal?.aborted) return;
       setTools(data || []);
     } catch (err) {
+      if (err?.name === "AbortError") return;
       if (err.message && err.message.includes("chưa được khởi tạo AI Agent")) {
         setNoAgentWarning(true);
         setTools([]);
@@ -253,12 +255,14 @@ export function ToolsTab({ services = [], preselectedServiceId }) {
         showToast(err.message || "Không thể tải danh sách công cụ", "error");
       }
     } finally {
-      setLoading(false);
+      if (!signal?.aborted) setLoading(false);
     }
   };
 
   useEffect(() => {
-    fetchTools();
+    const ctrl = new AbortController();
+    fetchTools(ctrl.signal);
+    return () => ctrl.abort();
   }, [selectedServiceId]);
 
   const handleInitDefaultAgent = async () => {

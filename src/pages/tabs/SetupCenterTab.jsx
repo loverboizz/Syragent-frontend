@@ -146,21 +146,26 @@ export function SetupCenterTab({
   const apiBase =
     API_BASE_URL || (typeof window !== "undefined" ? window.location.origin : "");
 
-  const fetchSetupStatus = useCallback(async () => {
-    if (!selectedService?.id) return;
+  const activeServiceId = selectedService?.id || "";
+
+  const fetchSetupStatus = useCallback(async (signal) => {
+    if (!activeServiceId) return;
     setLoadingStatus(true);
     try {
-      const data = await apiRequest(`/api/v1/services/${selectedService.id}/setup-status`);
-      setStatusData(data);
+      const data = await apiRequest(`/api/v1/services/${activeServiceId}/setup-status`, { signal });
+      if (!signal?.aborted) setStatusData(data);
     } catch (err) {
+      if (err?.name === "AbortError") return;
       showToast(err.message || "Không thể tải trạng thái cài đặt", "error");
     } finally {
-      setLoadingStatus(false);
+      if (!signal?.aborted) setLoadingStatus(false);
     }
-  }, [selectedService?.id, showToast]);
+  }, [activeServiceId, showToast]);
 
   useEffect(() => {
-    fetchSetupStatus();
+    const ctrl = new AbortController();
+    fetchSetupStatus(ctrl.signal);
+    return () => ctrl.abort();
   }, [fetchSetupStatus]);
 
   const handleCopy = (text, key, msg) => {

@@ -178,10 +178,14 @@ export function AgentConfigTab({ services = [], preselectedServiceId, onConfigSa
       return;
     }
 
+    const ctrl = new AbortController();
+    const targetServiceId = selectedServiceId;
+
     async function loadAgentConfig() {
       setLoading(true);
       try {
-        const srv = await apiRequest(`/api/v1/services/${selectedServiceId}`);
+        const srv = await apiRequest(`/api/v1/services/${targetServiceId}`, { signal: ctrl.signal });
+        if (ctrl.signal.aborted) return;
         if (srv.agent) {
           const cfg = {
             id: srv.agent.id,
@@ -190,7 +194,7 @@ export function AgentConfigTab({ services = [], preselectedServiceId, onConfigSa
             system_prompt: srv.agent.system_prompt || "",
             temperature: srv.agent.temperature !== undefined ? srv.agent.temperature : 0.3,
           };
-          agentCacheRef.current[selectedServiceId] = cfg;
+          agentCacheRef.current[targetServiceId] = cfg;
           setAgentId(cfg.id);
           setLlmProvider(cfg.llm_provider);
           setModelName(cfg.model_name);
@@ -204,7 +208,7 @@ export function AgentConfigTab({ services = [], preselectedServiceId, onConfigSa
             system_prompt: "",
             temperature: 0.3,
           };
-          agentCacheRef.current[selectedServiceId] = cfg;
+          agentCacheRef.current[targetServiceId] = cfg;
           setAgentId("");
           setLlmProvider("google");
           setModelName("models/gemini-3.6-flash");
@@ -212,13 +216,15 @@ export function AgentConfigTab({ services = [], preselectedServiceId, onConfigSa
           setTemperature(0.3);
         }
       } catch (err) {
-        showToast("Lỗi khi tải cấu hình Agent", "error");
+        if (err?.name === "AbortError") return;
+        showToast(err.message || "Lỗi khi tải cấu hình Agent", "error");
       } finally {
-        setLoading(false);
+        if (!ctrl.signal.aborted) setLoading(false);
       }
     }
 
     loadAgentConfig();
+    return () => ctrl.abort();
   }, [selectedServiceId]);
 
   const handleModelDropdownChange = (e) => {

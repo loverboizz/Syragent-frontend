@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from "react";
+import React, { createContext, useContext, useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { apiRequest, setAuthSession, clearAuthSession, getToken, getUser } from "../api/client";
 import { useToast } from "./ToastContext";
 
@@ -31,6 +31,7 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(getUser);
   const [company, setCompany] = useState(null);
   const [loading, setLoading] = useState(true);
+  const unauthorizedNotifiedRef = useRef(false);
   const { showToast } = useToast();
 
   const fetchProfile = useCallback(async () => {
@@ -47,15 +48,20 @@ export function AuthProvider({ children }) {
         apiRequest("/api/v1/auth/me"),
         apiRequest("/api/v1/companies/me"),
       ]);
+      unauthorizedNotifiedRef.current = false;
       setUser(userData);
       setCompany(companyData);
       setAuthSession(token, userData);
       return userData;
     } catch (err) {
       console.error("Auth profile fetch error:", err);
-      clearAuthSession();
-      setUser(null);
-      setCompany(null);
+      // Only wipe session on actual authentication/authorization rejection (401/403),
+      // never on transient 5xx or network hiccups (e.g., Render cold-start or Wi-Fi blip).
+      if (err?.status === 401 || err?.status === 403) {
+        clearAuthSession();
+        setUser(null);
+        setCompany(null);
+      }
       return null;
     } finally {
       setLoading(false);
@@ -68,7 +74,10 @@ export function AuthProvider({ children }) {
     const handleUnauthorized = () => {
       setUser(null);
       setCompany(null);
-      showToast("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.", "info");
+      if (!unauthorizedNotifiedRef.current) {
+        unauthorizedNotifiedRef.current = true;
+        showToast("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.", "info");
+      }
     };
 
     window.addEventListener("auth:unauthorized", handleUnauthorized);
@@ -82,6 +91,7 @@ export function AuthProvider({ children }) {
     });
 
     if (res?.access_token) {
+      unauthorizedNotifiedRef.current = false;
       setAuthSession(res.access_token, res.user || null);
       if (res.user) setUser(res.user);
       const profile = (await fetchProfile()) || res.user;
@@ -99,6 +109,7 @@ export function AuthProvider({ children }) {
     });
 
     if (res?.access_token) {
+      unauthorizedNotifiedRef.current = false;
       setAuthSession(res.access_token, res.user || null);
       if (res.user) setUser(res.user);
       await fetchProfile();
