@@ -131,12 +131,19 @@ function getSourceIcon(sourceName, sourceType) {
   return <FileText className="w-4 h-4 text-zinc-600 shrink-0" strokeWidth={1.75} />;
 }
 
-export function KnowledgeTab({ services = [], preselectedServiceId, reloadKey = 0, onKnowledgeChanged }) {
+export function KnowledgeTab({
+  services = [],
+  preselectedServiceId,
+  lockedServiceId = null,
+  reloadKey = 0,
+  onKnowledgeChanged,
+}) {
   const [serviceSelection, setServiceSelection] = useState({
-    serviceId: preselectedServiceId || "",
-    preselected: preselectedServiceId || "",
+    serviceId: lockedServiceId || preselectedServiceId || "",
+    preselected: lockedServiceId || preselectedServiceId || "",
   });
   const selectedServiceId =
+    lockedServiceId ||
     (serviceSelection.preselected === (preselectedServiceId || "")
       ? serviceSelection.serviceId
       : preselectedServiceId) ||
@@ -874,43 +881,50 @@ export function KnowledgeTab({ services = [], preselectedServiceId, reloadKey = 
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
-      {/* Service Selector Card */}
-      <div className="bg-white rounded-xl border border-zinc-200 p-5 shadow-hairline">
-        <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-          <label className="block text-[11px] font-semibold text-zinc-600 uppercase tracking-wider">
-            Chọn dịch vụ cần quản lý tri thức
-          </label>
-          {canReadKnowledge && (
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-zinc-50 border border-zinc-200 text-xs text-zinc-600">
-              <Database className="w-3.5 h-3.5 text-zinc-500" strokeWidth={1.75} />
-              <span className="font-mono tabular-nums font-medium text-zinc-900">
-                {sources.length}
-              </span>
-              <span>nguồn</span>
-              <span className="text-zinc-300">·</span>
-              <span className="font-mono tabular-nums font-medium text-zinc-900">
-                {totalActiveChunksCount}/{totalChunksCount}
-              </span>
-              <span>đoạn bật</span>
-            </span>
+      {/* Service Selector / Compact Status Bar */}
+      <div className="bg-white rounded-xl border border-zinc-200 px-5 py-3.5 shadow-hairline">
+        {!lockedServiceId && (
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <label className="block text-[11px] font-semibold text-zinc-600 uppercase tracking-wider">
+              Chọn dịch vụ cần quản lý tri thức
+            </label>
+          </div>
+        )}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          {!lockedServiceId ? (
+            <select
+              value={selectedServiceId}
+              onChange={(e) => handleServiceChange(e.target.value)}
+              className="flex-1 px-3.5 py-2.5 rounded-lg border border-zinc-200 text-xs font-semibold text-zinc-900 focus:ring-2 focus:ring-blue-600/15 focus:border-blue-600 outline-none transition-colors duration-150 bg-white"
+            >
+              {services.length === 0 ? (
+                <option value="">Chưa có dịch vụ nào</option>
+              ) : (
+                services.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name} ({s.code})
+                  </option>
+                ))
+              )}
+            </select>
+          ) : (
+            <div className="flex flex-wrap items-center gap-2.5">
+              {canReadKnowledge && (
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-zinc-50 border border-zinc-200 text-xs text-zinc-600">
+                  <Database className="w-3.5 h-3.5 text-zinc-500" strokeWidth={1.75} />
+                  <span className="font-mono tabular-nums font-medium text-zinc-900">
+                    {sources.length}
+                  </span>
+                  <span>nguồn</span>
+                  <span className="text-zinc-300">·</span>
+                  <span className="font-mono tabular-nums font-medium text-zinc-900">
+                    {totalActiveChunksCount}/{totalChunksCount}
+                  </span>
+                  <span>đoạn bật</span>
+                </span>
+              )}
+            </div>
           )}
-        </div>
-        <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-          <select
-            value={selectedServiceId}
-            onChange={(e) => handleServiceChange(e.target.value)}
-            className="flex-1 px-3.5 py-2.5 rounded-lg border border-zinc-200 text-xs font-semibold text-zinc-900 focus:ring-2 focus:ring-blue-600/15 focus:border-blue-600 outline-none transition-colors duration-150 bg-white"
-          >
-            {services.length === 0 ? (
-              <option value="">Chưa có dịch vụ nào</option>
-            ) : (
-              services.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.name} ({s.code})
-                </option>
-              ))
-            )}
-          </select>
           {agent?.id ? (
             <div className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-zinc-50 border border-zinc-200 text-[11px] text-zinc-600 shrink-0">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />

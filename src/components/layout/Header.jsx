@@ -3,44 +3,46 @@ import { Menu, RefreshCw } from "lucide-react";
 
 const TAB_METADATA = {
   overview: {
-    title: "Tổng quan",
-    subtitle: "Chỉ số vận hành và các dịch vụ trợ lý AI đang hoạt động",
-  },
-  services: {
-    title: "Quản lý Dịch vụ",
-    subtitle: "Danh sách dịch vụ, tên miền whitelist và mã nhúng độc lập",
+    title: "Tổng quan dịch vụ",
+    subtitle: "Chỉ số vận hành, tiến độ 5 bước, mã nhúng 1 dòng và link cho AI Agent",
   },
   conversations: {
     title: "Cuộc trò chuyện",
-    subtitle: "Lịch sử hội thoại khách hàng, nguồn trích dẫn và dấu vết xử lý",
-  },
-  widget: {
-    title: "Giao diện Widget",
-    subtitle: "Tùy chỉnh màu thương hiệu, tên trợ lý, ảnh đại diện và câu chào",
-  },
-  agents: {
-    title: "Cấu hình Trợ lý AI",
-    subtitle: "Lựa chọn mô hình ngôn ngữ (LLM), tham số sinh và kiểm thử Playground",
-  },
-  tools: {
-    title: "Công cụ & Hành động",
-    subtitle: "Khai báo REST API ngoại vi, JSON Schema và kiểm định Action Gateway",
+    subtitle: "Lịch sử hội thoại khách hàng, nguồn trích dẫn và dấu vết suy luận",
   },
   knowledge: {
     title: "Kho Tri thức & RAG",
     subtitle: "Nạp tài liệu Word, Excel, PDF và quản lý các đoạn vector",
   },
-  usage: {
-    title: "Thống kê & Hạn mức",
-    subtitle: "Theo dõi token tiêu thụ, chi phí ước tính và cấu hình hạn mức tháng",
+  agents: {
+    title: "Cấu hình Trợ lý AI",
+    subtitle: "Lựa chọn mô hình ngôn ngữ (LLM), System Prompt và kiểm thử Playground",
   },
-  users: {
-    title: "Phân quyền Nhân sự",
-    subtitle: "Quản lý tài khoản phụ (Sub-Admin), 26 mã quyền và phạm vi dịch vụ",
+  tools: {
+    title: "Công cụ & Hành động",
+    subtitle: "Khai báo REST API ngoại vi, JSON Schema và kiểm định Action Gateway",
+  },
+  widget: {
+    title: "Giao diện Widget",
+    subtitle: "Tùy chỉnh màu thương hiệu, tên trợ lý, ảnh đại diện và câu chào",
+  },
+  usage: {
+    title: "Thống kê dịch vụ",
+    subtitle: "Theo dõi token tiêu thụ, chi phí ước tính và nhật ký gọi AI của dịch vụ này",
+  },
+  settings: {
+    title: "Cài đặt dịch vụ",
+    subtitle: "Thông tin chung, tên miền Whitelist, khóa Identity Secret và kiểm tra JWT",
   },
 };
 
-export function Header({ activeTab, onRefresh, isRefreshing, onOpenMobileMenu }) {
+export function Header({
+  activeTab,
+  activeService,
+  onRefresh,
+  isRefreshing,
+  onOpenMobileMenu,
+}) {
   const meta = TAB_METADATA[activeTab] || TAB_METADATA.overview;
 
   return (
@@ -69,6 +71,21 @@ export function Header({ activeTab, onRefresh, isRefreshing, onOpenMobileMenu })
       </div>
 
       <div className="flex items-center gap-2.5 shrink-0">
+        {activeService && (
+          <span
+            className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-blue-50/70 border border-blue-200/80 text-[11px] font-mono text-blue-700"
+            title={`Đang cấu hình dịch vụ ${activeService.name}`}
+          >
+            <span
+              className={`w-1.5 h-1.5 rounded-full ${
+                activeService.is_active ? "bg-emerald-500" : "bg-zinc-400"
+              }`}
+              aria-hidden="true"
+            />
+            <span className="font-semibold">{activeService.code}</span>
+          </span>
+        )}
+
         {onRefresh && (
           <button
             type="button"
@@ -86,11 +103,6 @@ export function Header({ activeTab, onRefresh, isRefreshing, onOpenMobileMenu })
             </span>
           </button>
         )}
-
-        <div className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-zinc-50 border border-zinc-200/90 text-[11px] font-mono text-zinc-600">
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" aria-hidden="true" />
-          <span>API Online</span>
-        </div>
       </div>
     </header>
   );

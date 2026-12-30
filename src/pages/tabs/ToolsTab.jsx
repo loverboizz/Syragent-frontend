@@ -189,9 +189,9 @@ const SAMPLE_TOOLS_LIST = [
   },
 ];
 
-export function ToolsTab({ services = [], preselectedServiceId }) {
+export function ToolsTab({ services = [], preselectedServiceId, lockedServiceId = null }) {
   const [selectedServiceId, setSelectedServiceId] = useState(
-    preselectedServiceId || services[0]?.id || ""
+    lockedServiceId || preselectedServiceId || services[0]?.id || ""
   );
   const [tools, setTools] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -226,10 +226,11 @@ export function ToolsTab({ services = [], preselectedServiceId }) {
   }, [services, selectedServiceId]);
 
   useEffect(() => {
-    if (preselectedServiceId) {
-      setSelectedServiceId(preselectedServiceId);
+    const nextId = lockedServiceId || preselectedServiceId;
+    if (nextId) {
+      setSelectedServiceId(nextId);
     }
-  }, [preselectedServiceId]);
+  }, [lockedServiceId, preselectedServiceId]);
 
   const fetchTools = async (signal) => {
     if (!selectedServiceId) return;
@@ -459,20 +460,21 @@ export function ToolsTab({ services = [], preselectedServiceId }) {
             </div>
           </div>
 
-          {/* Right Toolbar: Service Selector + Search + Refresh + Create */}
+          {/* Right Toolbar: Service Selector (if unlocked) + Search + Refresh + Create */}
           <div className="flex flex-wrap items-center gap-2 shrink-0">
-            {/* Service Dropdown */}
-            <select
-              value={selectedServiceId}
-              onChange={(e) => setSelectedServiceId(e.target.value)}
-              className="px-3 py-1.5 rounded-lg border border-zinc-200 bg-zinc-50/70 text-xs font-medium text-zinc-700 focus:ring-2 focus:ring-blue-600/15 focus:border-blue-600 focus:bg-white outline-none cursor-pointer max-w-[240px]"
-            >
-              {services.map((s) => (
-                <option key={s.id} value={s.id}>
-                  Dịch vụ: {s.name} ({s.code})
-                </option>
-              ))}
-            </select>
+            {!lockedServiceId && (
+              <select
+                value={selectedServiceId}
+                onChange={(e) => setSelectedServiceId(e.target.value)}
+                className="px-3 py-1.5 rounded-lg border border-zinc-200 bg-zinc-50/70 text-xs font-medium text-zinc-700 focus:ring-2 focus:ring-blue-600/15 focus:border-blue-600 focus:bg-white outline-none cursor-pointer max-w-[240px]"
+              >
+                {services.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    Dịch vụ: {s.name} ({s.code})
+                  </option>
+                ))}
+              </select>
+            )}
 
             {/* Search Input */}
             <div className="relative w-44 sm:w-52">

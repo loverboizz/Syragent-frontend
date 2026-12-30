@@ -27,7 +27,12 @@ import { useToast } from "../../context/ToastContext";
 import { ModalShell } from "../../components/ui/ModalShell";
 import { SimpleMarkdown, stripMarkdownPreview } from "../../components/ui/SimpleMarkdown";
 
-export function ConversationsTab({ services = [], preselectedServiceId = null, onQaSaved }) {
+export function ConversationsTab({
+  services = [],
+  preselectedServiceId = null,
+  lockedServiceId = null,
+  onQaSaved,
+}) {
   const { hasPermission } = useAuth();
   const { showToast } = useToast();
   const canReadConversations = hasPermission("conversation:read");
@@ -39,15 +44,18 @@ export function ConversationsTab({ services = [], preselectedServiceId = null, o
   const [isRefreshing, setIsRefreshing] = useState(false);
 
   // Filters
-  const [selectedServiceId, setSelectedServiceId] = useState(preselectedServiceId || "");
+  const [selectedServiceId, setSelectedServiceId] = useState(
+    lockedServiceId || preselectedServiceId || ""
+  );
   const [selectedStatus, setSelectedStatus] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
 
   useEffect(() => {
-    if (preselectedServiceId) {
-      setSelectedServiceId(preselectedServiceId);
+    const nextId = lockedServiceId || preselectedServiceId;
+    if (nextId) {
+      setSelectedServiceId(nextId);
     }
-  }, [preselectedServiceId]);
+  }, [lockedServiceId, preselectedServiceId]);
 
   // Active Selected Session
   const [selectedSessionId, setSelectedSessionId] = useState(null);
@@ -345,22 +353,24 @@ export function ConversationsTab({ services = [], preselectedServiceId = null, o
             />
           </div>
 
-          {/* Service Filter */}
-          <div className="flex items-center gap-1.5">
-            <Filter className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
-            <select
-              value={selectedServiceId}
-              onChange={(e) => setSelectedServiceId(e.target.value)}
-              className="text-xs bg-zinc-50 border border-zinc-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-600/15 focus:border-blue-600 text-zinc-700 font-medium max-w-[200px]"
-            >
-              <option value="">Tất cả dịch vụ</option>
-              {services.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.name} ({s.code})
-                </option>
-              ))}
-            </select>
-          </div>
+          {/* Service Filter (hidden when locked to a single Service Dashboard) */}
+          {!lockedServiceId && (
+            <div className="flex items-center gap-1.5">
+              <Filter className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
+              <select
+                value={selectedServiceId}
+                onChange={(e) => setSelectedServiceId(e.target.value)}
+                className="text-xs bg-zinc-50 border border-zinc-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-600/15 focus:border-blue-600 text-zinc-700 font-medium max-w-[200px]"
+              >
+                <option value="">Tất cả dịch vụ</option>
+                {services.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name} ({s.code})
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
 
           {/* Status Filter */}
           <div className="flex items-center gap-1 bg-zinc-100 p-0.5 rounded-lg shrink-0">

@@ -77,10 +77,11 @@ function formatDateTime(isoStr) {
   }
 }
 
-export function UsageTab({ services = [] }) {
+export function UsageTab({ services = [], lockedServiceId = null, scope = "company" }) {
   const { user, isSuperAdmin, hasPermission } = useAuth();
   const { showToast } = useToast();
 
+  const isServiceScope = scope === "service" && Boolean(lockedServiceId);
   const canRead = hasPermission("usage:read");
   const canManage = hasPermission("usage:manage");
   const canEditCompanyQuota =
@@ -88,7 +89,8 @@ export function UsageTab({ services = [] }) {
 
   // Filters
   const [days, setDays] = useState(30);
-  const [selectedServiceId, setSelectedServiceId] = useState("");
+  const [selectedServiceId, setSelectedServiceId] = useState(lockedServiceId || "");
+  const activeServiceId = isServiceScope ? lockedServiceId : selectedServiceId;
   const [chartMetric, setChartMetric] = useState("tokens"); // "tokens" | "requests" | "cost"
 
   // Logs filters & pagination
@@ -128,7 +130,7 @@ export function UsageTab({ services = [] }) {
     setLoading(true);
     try {
       const qs = new URLSearchParams({ days: String(days) });
-      if (selectedServiceId) qs.set("service_id", selectedServiceId);
+      if (activeServiceId) qs.set("service_id", activeServiceId);
 
       const [sumData, tsData] = await Promise.all([
         apiRequest(`/api/v1/usage/summary?${qs.toString()}`, { signal }),
@@ -143,10 +145,10 @@ export function UsageTab({ services = [] }) {
     } finally {
       if (!signal?.aborted) setLoading(false);
     }
-  }, [canRead, days, selectedServiceId, showToast]);
+  }, [canRead, days, activeServiceId, showToast]);
 
   const fetchCompanyBreakdownAndQuota = useCallback(async (signal) => {
-    if (!canRead) return;
+    if (!canRead || isServiceScope) return;
     try {
       const [bdData, qData] = await Promise.all([
         apiRequest(`/api/v1/usage/breakdown?days=${days}`, { signal }),
@@ -159,7 +161,7 @@ export function UsageTab({ services = [] }) {
       if (err?.name === "AbortError") return;
       showToast(err.message || "Không thể tải phân bổ sử dụng và hạn mức.", "error");
     }
-  }, [canRead, days, showToast]);
+  }, [canRead, isServiceScope, days, showToast]);
 
   const fetchLogs = useCallback(async (signal) => {
     if (!canRead) return;
@@ -169,7 +171,7 @@ export function UsageTab({ services = [] }) {
         limit: String(LOG_PAGE_SIZE),
         offset: String(logPage * LOG_PAGE_SIZE),
       });
-      if (selectedServiceId) qs.set("service_id", selectedServiceId);
+      if (activeServiceId) qs.set("service_id", activeServiceId);
       if (logOperation) qs.set("operation", logOperation);
       if (logStatus) qs.set("status", logStatus);
 
@@ -182,7 +184,7 @@ export function UsageTab({ services = [] }) {
     } finally {
       if (!signal?.aborted) setLoadingLogs(false);
     }
-  }, [canRead, logPage, selectedServiceId, logOperation, logStatus, showToast]);
+  }, [canRead, logPage, activeServiceId, logOperation, logStatus, showToast]);
 
   useEffect(() => {
     const ctrl = new AbortController();
@@ -289,7 +291,7 @@ export function UsageTab({ services = [] }) {
     setExporting(true);
     try {
       const qs = new URLSearchParams({ days: String(days) });
-      if (selectedServiceId) qs.set("service_id", selectedServiceId);
+      if (activeServiceId) qs.set("service_id", activeServiceId);
       const token = getToken();
       const res = await fetch(`${API_BASE_URL}/api/v1/usage/export?${qs.toString()}`, {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
@@ -346,7 +348,8 @@ export function UsageTab({ services = [] }) {
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
-      {/* 1. Quota Banner */}
+      {/* 1. Quota Banner (Company-level only) */}
+      {!isServiceScope && (
       <div
         className={`rounded-xl border p-5 shadow-hairline transition-colors ${
           quotaStatus === "EXCEEDED"
@@ -460,6 +463,7 @@ export function UsageTab({ services = [] }) {
           </div>
         </div>
       </div>
+      )}
 
       {/* 2. Filter Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3 bg-white p-3.5 rounded-xl border border-zinc-200/90 shadow-hairline">
@@ -480,24 +484,26 @@ export function UsageTab({ services = [] }) {
             ))}
           </div>
 
-          <div className="flex items-center gap-1.5">
-            <Filter className="w-3.5 h-3.5 text-zinc-400" />
-            <select
-              value={selectedServiceId}
-              onChange={(e) => {
-                setSelectedServiceId(e.target.value);
-                setLogPage(0);
-              }}
-              className="text-xs font-medium text-zinc-700 bg-white border border-zinc-200 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-600/15 focus:border-blue-600"
-            >
-              <option value="">Tất cả dịch vụ ({services.length})</option>
-              {services.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.name} ({s.code})
-                </option>
-              ))}
-            </select>
-          </div>
+          {!isServiceScope && (
+            <div className="flex items-center gap-1.5">
+              <Filter className="w-3.5 h-3.5 text-zinc-400" />
+              <select
+                value={selectedServiceId}
+                onChange={(e) => {
+                  setSelectedServiceId(e.target.value);
+                  setLogPage(0);
+                }}
+                className="text-xs font-medium text-zinc-700 bg-white border border-zinc-200 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-600/15 focus:border-blue-600"
+              >
+                <option value="">Tất cả dịch vụ ({services.length})</option>
+                {services.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name} ({s.code})
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
         </div>
 
         <div className="flex items-center gap-2">
@@ -616,7 +622,8 @@ export function UsageTab({ services = [] }) {
         onChangeMetric={setChartMetric}
       />
 
-      {/* 5. Breakdown Grid: By Model & By Service */}
+      {/* 5. Breakdown Grid: By Model & By Service (Company-level only) */}
+      {!isServiceScope && (
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Breakdown by Model */}
         <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-hairline">
@@ -741,6 +748,7 @@ export function UsageTab({ services = [] }) {
           )}
         </div>
       </div>
+      )}
 
       {/* 6. Usage Audit Logs Table */}
       <div className="bg-white rounded-2xl border border-slate-200/90 shadow-hairline overflow-hidden">

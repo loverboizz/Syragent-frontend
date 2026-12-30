@@ -105,8 +105,15 @@ const PROMPT_TEMPLATES = [
   },
 ];
 
-export function AgentConfigTab({ services = [], preselectedServiceId, onConfigSaved }) {
-  const [selectedServiceId, setSelectedServiceId] = useState(preselectedServiceId || (services[0]?.id || ""));
+export function AgentConfigTab({
+  services = [],
+  preselectedServiceId,
+  lockedServiceId = null,
+  onConfigSaved,
+}) {
+  const [selectedServiceId, setSelectedServiceId] = useState(
+    lockedServiceId || preselectedServiceId || services[0]?.id || ""
+  );
   const [agentId, setAgentId] = useState("");
   const [llmProvider, setLlmProvider] = useState("google");
   const [modelName, setModelName] = useState("models/gemini-3.6-flash");
@@ -155,10 +162,11 @@ export function AgentConfigTab({ services = [], preselectedServiceId, onConfigSa
     };
   }, [selectedServiceId]);
   useEffect(() => {
-    if (preselectedServiceId) {
-      setSelectedServiceId(preselectedServiceId);
+    const nextId = lockedServiceId || preselectedServiceId;
+    if (nextId) {
+      setSelectedServiceId(nextId);
     }
-  }, [preselectedServiceId]);
+  }, [lockedServiceId, preselectedServiceId]);
 
   // Load agent for selected service with Cache (syncs if services prop now includes newly created agent)
   const activeServiceRef = useRef(selectedServiceId);
@@ -356,23 +364,25 @@ export function AgentConfigTab({ services = [], preselectedServiceId, onConfigSa
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* LEFT COLUMN: Configuration Form */}
         <div className="lg:col-span-7 space-y-6">
-          {/* 1. Service Selector Card */}
-          <div className="bg-white rounded-xl border border-zinc-200/90 p-5 shadow-hairline">
-            <label className="block text-xs font-bold text-zinc-700 uppercase tracking-wider mb-2">
-              Chọn Dịch Vụ Cần Cấu Hình AI
-            </label>
-            <select
-              value={selectedServiceId}
-              onChange={(e) => setSelectedServiceId(e.target.value)}
-              className="w-full px-4 py-2.5 rounded-xl border border-zinc-300 text-xs font-semibold focus:ring-2 focus:ring-blue-600/15 focus:border-blue-600 outline-none transition-all bg-white"
-            >
-              {services.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.name} ({s.code}) {s.is_active ? "• Đang hoạt động" : "• Tạm dừng"}
-                </option>
-              ))}
-            </select>
-          </div>
+          {/* 1. Service Selector Card (hidden when locked to a single Service Dashboard) */}
+          {!lockedServiceId && (
+            <div className="bg-white rounded-xl border border-zinc-200/90 p-5 shadow-hairline">
+              <label className="block text-xs font-bold text-zinc-700 uppercase tracking-wider mb-2">
+                Chọn Dịch Vụ Cần Cấu Hình AI
+              </label>
+              <select
+                value={selectedServiceId}
+                onChange={(e) => setSelectedServiceId(e.target.value)}
+                className="w-full px-4 py-2.5 rounded-xl border border-zinc-300 text-xs font-semibold focus:ring-2 focus:ring-blue-600/15 focus:border-blue-600 outline-none transition-all bg-white"
+              >
+                {services.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.name} ({s.code}) {s.is_active ? "• Đang hoạt động" : "• Tạm dừng"}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
 
           {/* 2. Model & Prompt Configuration Card */}
           <div className="bg-white rounded-xl border border-zinc-200/90 p-6 shadow-hairline">
