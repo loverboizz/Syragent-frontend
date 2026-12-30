@@ -245,6 +245,7 @@ export function SetupCenterTab({
     apiBase,
     serviceCode: selectedService.code,
     serviceUrl: selectedService.service_url,
+    level,
   };
 
   const fullAiPrompt = buildStepAiPrompt("full", ctx);
@@ -264,8 +265,8 @@ export function SetupCenterTab({
     <div className="space-y-6 max-w-5xl">
       {/* Top Bar: Service Selector + Level Switcher */}
       <div className="bg-white rounded-xl border border-zinc-200/90 p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div className="flex flex-col sm:flex-row sm:items-center gap-3 min-w-0">
-          <div className="min-w-0">
+        <div className="flex flex-col sm:flex-row sm:items-end gap-4 min-w-0">
+          <div className="min-w-0 shrink-0">
             <label className="block text-[11px] font-semibold text-zinc-500 uppercase tracking-wider mb-1">
               Dịch vụ đang cấu hình
             </label>
@@ -284,7 +285,7 @@ export function SetupCenterTab({
               ))}
             </select>
           </div>
-          <div className="text-[11px] text-zinc-500 sm:pt-5 truncate">
+          <div className="text-[11px] text-zinc-500 sm:pb-2 truncate">
             Whitelist:{" "}
             <span className="font-mono text-zinc-800 font-medium">
               {selectedService.service_url}

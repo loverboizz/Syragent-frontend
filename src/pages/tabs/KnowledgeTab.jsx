@@ -130,7 +130,7 @@ function getSourceIcon(sourceName, sourceType) {
   return <FileText className="w-4 h-4 text-zinc-600 shrink-0" strokeWidth={1.75} />;
 }
 
-export function KnowledgeTab({ services = [], preselectedServiceId, onKnowledgeChanged }) {
+export function KnowledgeTab({ services = [], preselectedServiceId, reloadKey = 0, onKnowledgeChanged }) {
   const [serviceSelection, setServiceSelection] = useState({
     serviceId: preselectedServiceId || "",
     preselected: preselectedServiceId || "",
@@ -397,12 +397,20 @@ export function KnowledgeTab({ services = [], preselectedServiceId, onKnowledgeC
     };
   }, [selectedServiceId, loadAgentAndSources]);
 
-  // Debounced server-side search when a source is expanded
+  // Refresh sources if another tab (e.g., ConversationsTab 1-Click Q&A) mutated Knowledge Base
+  useEffect(() => {
+    if (!reloadKey || !selectedServiceId) return;
+    delete knowledgeCacheRef.current[selectedServiceId];
+    loadAgentAndSources(true);
+  }, [reloadKey, selectedServiceId, loadAgentAndSources]);
+
+  // Debounced server-side search when a source is expanded (single owner — immediate when search is empty)
   useEffect(() => {
     if (!expandedSource || !agent?.id || !canReadKnowledge) return;
+    const delay = chunkSearch.trim() ? 280 : 0;
     const timer = setTimeout(() => {
       fetchChunksForSource(agent.id, expandedSource, chunkSearch);
-    }, 280);
+    }, delay);
     return () => clearTimeout(timer);
   }, [chunkSearch, expandedSource, agent?.id, canReadKnowledge, fetchChunksForSource]);
 
@@ -644,7 +652,7 @@ export function KnowledgeTab({ services = [], preselectedServiceId, onKnowledgeC
   // ---------------------------------------------------------------------------
   // Level 1 & Level 2 Knowledge Management Handlers
   // ---------------------------------------------------------------------------
-  const handleToggleExpandSource = async (sourceName) => {
+  const handleToggleExpandSource = (sourceName) => {
     if (expandedSource === sourceName) {
       setExpandedSource(null);
       setSourceChunks([]);
@@ -655,9 +663,6 @@ export function KnowledgeTab({ services = [], preselectedServiceId, onKnowledgeC
     setExpandedSource(sourceName);
     setChunkSearch("");
     setEditingChunkId(null);
-    if (agent?.id && canReadKnowledge) {
-      await fetchChunksForSource(agent.id, sourceName, "");
-    }
   };
 
   const handleToggleSourceActive = async (src) => {
@@ -1453,7 +1458,7 @@ export function KnowledgeTab({ services = [], preselectedServiceId, onKnowledgeC
 
                     {/* Level 1 Actions */}
                     <div className="flex flex-wrap items-center gap-2 pl-8 lg:pl-0 shrink-0">
-                      {canWriteKnowledge && src.source_type === "url" && (
+                      {canWriteKnowledge && src.source_type === "url" && /^https?:\/\//i.test(src.source || "") && (
                         <button
                           type="button"
                           disabled={isResyncing}

@@ -83,7 +83,9 @@ function RootContent() {
   if (currentRoute === "/login") {
     return (
       <LoginPage
+        key="login"
         initialRegister={false}
+        onSwitchMode={(reg) => navigate(reg ? "/register" : "/login")}
         onBack={() => navigate("/")}
       />
     );
@@ -93,7 +95,9 @@ function RootContent() {
   if (currentRoute === "/register") {
     return (
       <LoginPage
+        key="register"
         initialRegister={true}
+        onSwitchMode={(reg) => navigate(reg ? "/register" : "/login")}
         onBack={() => navigate("/")}
       />
     );

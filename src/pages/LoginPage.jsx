@@ -14,7 +14,7 @@ import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
 import { BrandMark } from "../components/ui/BrandMark";
 
-export function LoginPage({ initialRegister = false, onBack }) {
+export function LoginPage({ initialRegister = false, onSwitchMode, onBack }) {
   const [isRegister, setIsRegister] = useState(initialRegister);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -26,14 +26,29 @@ export function LoginPage({ initialRegister = false, onBack }) {
   const { login, register } = useAuth();
   const { showToast } = useToast();
 
+  const toggleMode = (nextRegister) => {
+    setIsRegister(nextRegister);
+    onSwitchMode?.(nextRegister);
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setSubmitting(true);
 
     try {
       if (isRegister) {
-        if (!companyName.trim()) {
-          showToast("Vui lòng nhập tên công ty / doanh nghiệp", "info");
+        if (companyName.trim().length < 2) {
+          showToast("Tên công ty / doanh nghiệp phải có ít nhất 2 ký tự.", "info");
+          setSubmitting(false);
+          return;
+        }
+        if (!fullName.trim()) {
+          showToast("Vui lòng nhập họ và tên quản trị viên.", "info");
+          setSubmitting(false);
+          return;
+        }
+        if (password.length < 8) {
+          showToast("Mật khẩu đăng ký phải có ít nhất 8 ký tự.", "info");
           setSubmitting(false);
           return;
         }
@@ -213,11 +228,11 @@ export function LoginPage({ initialRegister = false, onBack }) {
                   id="auth-password"
                   type={showPassword ? "text" : "password"}
                   required
-                  minLength={6}
+                  minLength={isRegister ? 8 : undefined}
                   autoComplete={isRegister ? "new-password" : "current-password"}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Nhập mật khẩu"
+                  placeholder={isRegister ? "Tối thiểu 8 ký tự" : "Nhập mật khẩu"}
                   className="w-full pl-9 pr-10 py-2.5 rounded-lg border border-zinc-300 bg-white text-xs text-zinc-900 placeholder:text-zinc-400 focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15 outline-none transition-colors"
                 />
                 <button
@@ -257,7 +272,7 @@ export function LoginPage({ initialRegister = false, onBack }) {
                 Đã có tài khoản?{" "}
                 <button
                   type="button"
-                  onClick={() => setIsRegister(false)}
+                  onClick={() => toggleMode(false)}
                   className="text-blue-600 font-semibold hover:text-blue-700 hover:underline cursor-pointer"
                 >
                   Đăng nhập ngay
@@ -268,7 +283,7 @@ export function LoginPage({ initialRegister = false, onBack }) {
                 Chưa có không gian doanh nghiệp?{" "}
                 <button
                   type="button"
-                  onClick={() => setIsRegister(true)}
+                  onClick={() => toggleMode(true)}
                   className="text-blue-600 font-semibold hover:text-blue-700 hover:underline cursor-pointer"
                 >
                   Tạo tài khoản mới

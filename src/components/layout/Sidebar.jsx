@@ -54,7 +54,7 @@ export function Sidebar({
           id: "setup",
           label: "Cài đặt & Tích hợp",
           icon: FileCode2,
-          visible: hasAnyPermission("service:read", "service:create", "service:update", "service:delete"),
+          visible: hasAnyPermission("service:read"),
         },
         {
           id: "conversations",

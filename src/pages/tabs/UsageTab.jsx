@@ -138,17 +138,13 @@ export function UsageTab({ services = [] }) {
       const qs = new URLSearchParams({ days: String(days) });
       if (selectedServiceId) qs.set("service_id", selectedServiceId);
 
-      const [sumData, tsData, bdData, qData] = await Promise.all([
+      const [sumData, tsData] = await Promise.all([
         apiRequest(`/api/v1/usage/summary?${qs.toString()}`, { signal }),
         apiRequest(`/api/v1/usage/timeseries?${qs.toString()}`, { signal }),
-        apiRequest(`/api/v1/usage/breakdown?days=${days}`, { signal }),
-        apiRequest("/api/v1/usage/quota", { signal }),
       ]);
       if (signal?.aborted) return;
       setSummary(sumData);
       setTimeseries(tsData || []);
-      setBreakdown(bdData || { by_model: [], by_service: [] });
-      setQuotaConfig(qData);
     } catch (err) {
       if (err?.name === "AbortError") return;
       showToast(err.message || "Không thể tải dữ liệu thống kê sử dụng AI.", "error");
@@ -156,6 +152,22 @@ export function UsageTab({ services = [] }) {
       if (!signal?.aborted) setLoading(false);
     }
   }, [canRead, days, selectedServiceId, showToast]);
+
+  const fetchCompanyBreakdownAndQuota = useCallback(async (signal) => {
+    if (!canRead) return;
+    try {
+      const [bdData, qData] = await Promise.all([
+        apiRequest(`/api/v1/usage/breakdown?days=${days}`, { signal }),
+        apiRequest("/api/v1/usage/quota", { signal }),
+      ]);
+      if (signal?.aborted) return;
+      setBreakdown(bdData || { by_model: [], by_service: [] });
+      setQuotaConfig(qData);
+    } catch (err) {
+      if (err?.name === "AbortError") return;
+      showToast(err.message || "Không thể tải phân bổ sử dụng và hạn mức.", "error");
+    }
+  }, [canRead, days, showToast]);
 
   const fetchLogs = useCallback(async (signal) => {
     if (!canRead) return;
@@ -188,14 +200,15 @@ export function UsageTab({ services = [] }) {
 
   useEffect(() => {
     const ctrl = new AbortController();
+    fetchCompanyBreakdownAndQuota(ctrl.signal);
+    return () => ctrl.abort();
+  }, [fetchCompanyBreakdownAndQuota]);
+
+  useEffect(() => {
+    const ctrl = new AbortController();
     fetchLogs(ctrl.signal);
     return () => ctrl.abort();
   }, [fetchLogs]);
-
-  // Reset log pagination when filters change
-  useEffect(() => {
-    setLogPage(0);
-  }, [selectedServiceId, logOperation, logStatus]);
 
   const handleOpenQuotaModal = () => {
     if (!quotaConfig) return;
@@ -254,6 +267,7 @@ export function UsageTab({ services = [] }) {
       setIsQuotaModalOpen(false);
       showToast("Đã cập nhật cấu hình hạn mức AI thành công!", "success");
       fetchOverviewData();
+      fetchCompanyBreakdownAndQuota();
     } catch (err) {
       showToast(err.message || "Không thể lưu cấu hình hạn mức.", "error");
     } finally {
@@ -478,7 +492,10 @@ export function UsageTab({ services = [] }) {
             <Filter className="w-3.5 h-3.5 text-zinc-400" />
             <select
               value={selectedServiceId}
-              onChange={(e) => setSelectedServiceId(e.target.value)}
+              onChange={(e) => {
+                setSelectedServiceId(e.target.value);
+                setLogPage(0);
+              }}
               className="text-xs font-medium text-zinc-700 bg-white border border-zinc-200 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-blue-600/15 focus:border-blue-600"
             >
               <option value="">Tất cả dịch vụ ({services.length})</option>
@@ -495,6 +512,7 @@ export function UsageTab({ services = [] }) {
           <button
             onClick={() => {
               fetchOverviewData();
+              fetchCompanyBreakdownAndQuota();
               fetchLogs();
             }}
             disabled={loading}
@@ -857,7 +875,10 @@ export function UsageTab({ services = [] }) {
           <div className="flex flex-wrap items-center gap-2">
             <select
               value={logOperation}
-              onChange={(e) => setLogOperation(e.target.value)}
+              onChange={(e) => {
+                setLogOperation(e.target.value);
+                setLogPage(0);
+              }}
               className="text-xs font-medium text-slate-700 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5"
             >
               <option value="">Tất cả loại tác vụ</option>
@@ -870,7 +891,10 @@ export function UsageTab({ services = [] }) {
 
             <select
               value={logStatus}
-              onChange={(e) => setLogStatus(e.target.value)}
+              onChange={(e) => {
+                setLogStatus(e.target.value);
+                setLogPage(0);
+              }}
               className="text-xs font-medium text-slate-700 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5"
             >
               <option value="">Tất cả trạng thái</option>

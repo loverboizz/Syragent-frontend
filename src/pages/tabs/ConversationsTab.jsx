@@ -27,7 +27,7 @@ import { useAuth } from "../../context/AuthContext";
 import { useToast } from "../../context/ToastContext";
 import { ModalShell } from "../../components/ui/ModalShell";
 
-export function ConversationsTab({ services = [], preselectedServiceId = null }) {
+export function ConversationsTab({ services = [], preselectedServiceId = null, onQaSaved }) {
   const { hasPermission } = useAuth();
   const { showToast } = useToast();
   const canReadConversations = hasPermission("conversation:read");
@@ -122,6 +122,7 @@ export function ConversationsTab({ services = [], preselectedServiceId = null })
         "success"
       );
       setQaModalOpen(false);
+      onQaSaved?.();
     } catch (err) {
       showToast(err.message || "Không thể lưu Q&A vào Kho Tri Thức", "error");
     } finally {
@@ -203,18 +204,20 @@ export function ConversationsTab({ services = [], preselectedServiceId = null })
     }
   };
 
-  // Re-fetch on filter changes
+  // Single unified effect for filter + debounced search (eliminates double mount fetch)
+  const isFirstSearchRef = useRef(true);
   useEffect(() => {
-    fetchConversations(false);
-  }, [selectedServiceId, selectedStatus]);
-
-  // Handle Search submit / debounce
-  useEffect(() => {
+    if (isFirstSearchRef.current) {
+      isFirstSearchRef.current = false;
+      fetchConversations(false);
+      return undefined;
+    }
+    const delay = searchQuery ? 350 : 0;
     const timer = setTimeout(() => {
-      fetchConversations(true);
-    }, 350);
+      fetchConversations(Boolean(searchQuery));
+    }, delay);
     return () => clearTimeout(timer);
-  }, [searchQuery]);
+  }, [selectedServiceId, selectedStatus, searchQuery]);
 
   // Load detail whenever active session changes
   useEffect(() => {
@@ -248,7 +251,7 @@ export function ConversationsTab({ services = [], preselectedServiceId = null })
         prev.map((c) => (c.id === selectedSessionId ? { ...c, status: newStatus } : c))
       );
     } catch (err) {
-      alert("Không thể cập nhật trạng thái cuộc trò chuyện: " + (err.message || err));
+      showToast("Không thể cập nhật trạng thái cuộc trò chuyện: " + (err.message || err), "error");
     } finally {
       setUpdatingStatus(false);
     }
@@ -267,8 +270,9 @@ export function ConversationsTab({ services = [], preselectedServiceId = null })
       const remaining = conversations.filter((c) => c.id !== selectedSessionId);
       setConversations(remaining);
       setSelectedSessionId(remaining.length > 0 ? remaining[0].id : null);
+      showToast("Đã xóa cuộc trò chuyện.", "success");
     } catch (err) {
-      alert("Không thể xóa cuộc trò chuyện: " + (err.message || err));
+      showToast("Không thể xóa cuộc trò chuyện: " + (err.message || err), "error");
     } finally {
       setIsDeleting(false);
     }
@@ -431,12 +435,12 @@ export function ConversationsTab({ services = [], preselectedServiceId = null })
                     <div className="flex items-start justify-between gap-2 mb-1.5">
                       <div className="flex items-center gap-2 min-w-0">
                         <div className="w-7 h-7 rounded-lg bg-gradient-to-tr from-slate-200 to-slate-100 border border-zinc-300/60 flex items-center justify-center text-zinc-600 font-bold text-xs shrink-0">
-                          {item.visitor_id ? item.visitor_id.substring(4, 6).toUpperCase() : "KH"}
+                          {(item.visitor_id && item.visitor_id.length >= 6) ? item.visitor_id.slice(4, 6).toUpperCase() : "KH"}
                         </div>
                         <div className="min-w-0">
                           <div className="flex items-center gap-1.5">
                             <h4 className="text-xs font-bold text-zinc-900 truncate">
-                              {item.external_user_name || item.title || `Khách #${item.visitor_id.substring(0, 8)}`}
+                              {item.external_user_name || item.title || `Khách #${(item.visitor_id || "unknown").slice(0, 8)}`}
                             </h4>
                             {item.external_user_id && (
                               <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-700 text-[9.5px] font-semibold shrink-0">
@@ -498,7 +502,7 @@ export function ConversationsTab({ services = [], preselectedServiceId = null })
               <div className="px-6 py-3.5 border-b border-zinc-200 bg-zinc-50/50 flex flex-wrap items-center justify-between gap-3 shrink-0">
                 <div className="flex items-center gap-3">
                   <div className="w-9 h-9 rounded-xl bg-sky-100 border border-blue-200 text-blue-700 flex items-center justify-center font-bold text-sm">
-                    {sessionDetail.visitor_id.substring(4, 6).toUpperCase()}
+                    {(sessionDetail.visitor_id && sessionDetail.visitor_id.length >= 6) ? sessionDetail.visitor_id.slice(4, 6).toUpperCase() : "KH"}
                   </div>
                   <div>
                     <div className="flex flex-wrap items-center gap-2">

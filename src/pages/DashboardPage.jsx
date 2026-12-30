@@ -51,6 +51,8 @@ export function DashboardPage({ onGoToLanding }) {
   const [isUserModalOpen, setIsUserModalOpen] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
   const [usersReloadKey, setUsersReloadKey] = useState(0);
+  const [knowledgeReloadKey, setKnowledgeReloadKey] = useState(0);
+  const mainScrollRef = useRef(null);
 
   // Selected Service for cross-tab jumping
   const [jumpServiceId, setJumpServiceId] = useState(null);
@@ -61,7 +63,7 @@ export function DashboardPage({ onGoToLanding }) {
     () => ({
       overview: true,
       services: hasAnyPermission("service:read", "service:create", "service:update", "service:delete"),
-      setup: hasAnyPermission("service:read", "service:create", "service:update", "service:delete"),
+      setup: hasPermission("service:read"),
       conversations: hasAnyPermission("conversation:read", "conversation:update", "conversation:delete"),
       widget: hasAnyPermission("widget:read", "widget:update"),
       agents: hasAnyPermission("agent:read", "agent:configure", "agent:test"),
@@ -72,6 +74,13 @@ export function DashboardPage({ onGoToLanding }) {
     }),
     [hasAnyPermission]
   );
+
+  // Reset main viewport scroll to top when switching tabs
+  useEffect(() => {
+    if (mainScrollRef.current) {
+      mainScrollRef.current.scrollTop = 0;
+    }
+  }, [activeTab]);
 
   // Fallback to overview if user no longer has permission for activeTab
   useEffect(() => {
@@ -219,7 +228,7 @@ export function DashboardPage({ onGoToLanding }) {
         />
 
         {/* Keep-Alive Mounted Tabs Container (Zero-Latency tab switching, permission-gated) */}
-        <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 custom-scrollbar">
+        <main ref={mainScrollRef} className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 custom-scrollbar">
           <div className={activeTab === "overview" ? "block" : "hidden"}>
             <OverviewTab
               services={services}
@@ -265,6 +274,7 @@ export function DashboardPage({ onGoToLanding }) {
               <ConversationsTab
                 services={services}
                 preselectedServiceId={jumpServiceId}
+                onQaSaved={() => setKnowledgeReloadKey((k) => k + 1)}
               />
             </div>
           )}
@@ -303,6 +313,7 @@ export function DashboardPage({ onGoToLanding }) {
               <KnowledgeTab
                 services={services}
                 preselectedServiceId={jumpServiceId}
+                reloadKey={knowledgeReloadKey}
                 onKnowledgeChanged={() => fetchData(true)}
               />
             </div>

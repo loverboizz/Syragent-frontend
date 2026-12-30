@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   Palette,
   Bot,
@@ -79,9 +79,13 @@ export function WidgetCustomizerTab({ services = [], preselectedServiceId, onCon
     }
   }, [preselectedServiceId]);
 
-  // Load widget config when service selection changes
+  const hydratedServiceIdRef = useRef(null);
+
+  // Load widget config ONLY when switching to a different service ID (so 30s SWR refresh never wipes unsaved edits)
   useEffect(() => {
-    if (!selectedService) return;
+    if (!selectedService?.id) return;
+    if (hydratedServiceIdRef.current === selectedService.id) return;
+    hydratedServiceIdRef.current = selectedService.id;
 
     const cfg = selectedService.widget_config || {};
     setAgentName(cfg.agent_name || selectedService.name || "Trợ Lý AI");
@@ -98,7 +102,7 @@ export function WidgetCustomizerTab({ services = [], preselectedServiceId, onCon
       cfg.starter_prompts || ["Báo giá dịch vụ", "Chính sách bảo hành", "Liên hệ tư vấn viên"]
     );
     setPreviewMessages([]);
-  }, [selectedServiceId, selectedService]);
+  }, [selectedService]);
 
   const handleAddPrompt = () => {
     if (!newPrompt.trim()) return;
@@ -115,7 +119,7 @@ export function WidgetCustomizerTab({ services = [], preselectedServiceId, onCon
   };
 
   const handleSaveConfig = async () => {
-    if (!selectedServiceId) return;
+    if (!canUpdateWidget || !selectedService?.id) return;
 
     setSaving(true);
     try {
@@ -130,7 +134,7 @@ export function WidgetCustomizerTab({ services = [], preselectedServiceId, onCon
         starter_prompts: starterPrompts,
       };
 
-      await apiRequest(`/api/v1/services/${selectedServiceId}/widget-config`, {
+      await apiRequest(`/api/v1/services/${selectedService.id}/widget-config`, {
         method: "PATCH",
         json: {
           widget_config: widgetConfigPayload,
@@ -651,7 +655,7 @@ export function WidgetCustomizerTab({ services = [], preselectedServiceId, onCon
                     {previewMessages.map((m, idx) => (
                       <div
                         key={idx}
-                        className={`p-3 rounded-2xl text-[12px] max-w-[85%] ${m.isUser
+                        className={`p-3 rounded-2xl text-[12px] w-fit max-w-[85%] ${m.isUser
                           ? "ml-auto rounded-br-sm text-white font-medium"
                           : "mr-auto rounded-bl-sm bg-white border border-zinc-200 text-zinc-900"
                           }`}
@@ -693,7 +697,7 @@ export function WidgetCustomizerTab({ services = [], preselectedServiceId, onCon
                 type="button"
                 onClick={() => setPreviewOpen(!previewOpen)}
                 className={`absolute bottom-5 ${position === "left" ? "left-6" : "right-6"
-                  } w-13 h-13 rounded-full text-white flex items-center justify-center shadow-xl hover:scale-105 active:scale-95 transition-all z-30 cursor-pointer`}
+                  } w-[52px] h-[52px] rounded-full text-white flex items-center justify-center shadow-xl hover:scale-105 active:scale-95 transition-all z-30 cursor-pointer`}
                 style={{ backgroundColor: primaryColor }}
                 title="Bấm để đóng/mở xem trước Widget"
               >

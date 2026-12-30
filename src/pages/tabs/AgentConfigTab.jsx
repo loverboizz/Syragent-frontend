@@ -163,13 +163,18 @@ export function AgentConfigTab({ services = [], preselectedServiceId, onConfigSa
     }
   }, [preselectedServiceId]);
 
-  // Load agent for selected service with Cache
+  // Load agent for selected service with Cache (syncs if services prop now includes newly created agent)
+  const activeServiceRef = useRef(selectedServiceId);
+  activeServiceRef.current = selectedServiceId;
+
   useEffect(() => {
     if (!selectedServiceId) return;
     setTestMessages([]);
+    setExpandedTraces({});
 
+    const propAgentId = selectedService?.agent?.id || "";
     const cached = agentCacheRef.current[selectedServiceId];
-    if (cached) {
+    if (cached && (!propAgentId || cached.id === propAgentId)) {
       setAgentId(cached.id || "");
       setLlmProvider(cached.llm_provider || "google");
       setModelName(cached.model_name || "models/gemini-3.6-flash");
@@ -307,6 +312,7 @@ export function AgentConfigTab({ services = [], preselectedServiceId, onConfigSa
       .slice(-6)
       .map((m) => ({ role: m.role, content: m.content }));
 
+    const sentServiceId = selectedServiceId;
     setTestMessages((prev) => [...prev, { role: "user", content: q }]);
     setTestInput("");
     setTestingChat(true);
@@ -319,6 +325,7 @@ export function AgentConfigTab({ services = [], preselectedServiceId, onConfigSa
           chat_history: recentHistory.length > 0 ? recentHistory : undefined,
         },
       });
+      if (activeServiceRef.current !== sentServiceId) return;
       setTestMessages((prev) => [
         ...prev,
         {
@@ -329,6 +336,7 @@ export function AgentConfigTab({ services = [], preselectedServiceId, onConfigSa
         },
       ]);
     } catch (err) {
+      if (activeServiceRef.current !== sentServiceId) return;
       setTestMessages((prev) => [
         ...prev,
         {
@@ -338,7 +346,7 @@ export function AgentConfigTab({ services = [], preselectedServiceId, onConfigSa
         },
       ]);
     } finally {
-      setTestingChat(false);
+      if (activeServiceRef.current === sentServiceId) setTestingChat(false);
     }
   };
 

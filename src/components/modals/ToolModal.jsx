@@ -227,7 +227,7 @@ export function ToolModal({
     };
 
     if (!isEdit || updateHeaders) {
-      payload.headers = Object.keys(headersObj).length > 0 ? headersObj : null;
+      payload.headers = headersObj;
     }
 
     setLoading(true);

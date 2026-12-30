@@ -261,7 +261,7 @@ export function verifySyragentRequest(req, rawBody = "") {
 }`;
 }
 
-export function buildStepAiPrompt(stepKey, { framework, apiBase, serviceCode, serviceUrl }) {
+export function buildStepAiPrompt(stepKey, { framework, apiBase, serviceCode, serviceUrl, level = 2 }) {
   const base = (apiBase || "https://syragent-backend.onrender.com").replace(/\/+$/, "");
   const code = serviceCode || "YOUR_SERVICE_CODE";
   const fw = FRAMEWORKS.find((f) => f.id === framework)?.label || framework;
@@ -302,6 +302,20 @@ export function buildStepAiPrompt(stepKey, { framework, apiBase, serviceCode, se
 - So sánh timing-safe với X-Syragent-Signature.
 - Dùng X-Syragent-User-Id làm chủ sở hữu dữ liệu; trả 403 nếu query/body cố đòi dữ liệu của user khác (anti-IDOR).
 - Tài liệu: ${base}/docs/tools-zero-trust.md?service_code=${encodeURIComponent(code)}`;
+  }
+
+  if (level === 1) {
+    return `Hãy tích hợp Syragent AI Chat Widget (Mức 1: Widget tư vấn & Kho Tri Thức RAG — không cần backend JWT) vào dự án này.
+Thông số cố định:
+- SERVICE_CODE: ${code}
+- WIDGET_URL: ${base}/widget.js
+- Whitelist website: ${serviceUrl || "chưa khai báo"}
+- Tài liệu tham chiếu: ${base}/docs/quickstart.md?service_code=${encodeURIComponent(code)}
+
+Nhiệm vụ:
+1. Tự dò framework frontend của dự án (HTML / React / Next.js / Vue / Laravel Blade / Django).
+2. Nhúng đúng 1 thẻ <script src="${base}/widget.js" data-service="${code}" defer></script> (hoặc next/script với strategy="afterInteractive" cho Next.js App Router) vào layout chung.
+3. Không sửa hệ thống đăng nhập hay tạo route backend nào.`;
   }
 
   return `Hãy tích hợp Syragent AI Chat Widget (Mức 2: Widget + Xác thực User doanh nghiệp) vào dự án này.
