@@ -173,12 +173,12 @@ export function ServicesTab({
           <table className="w-full text-left border-collapse text-xs">
             <thead className="bg-zinc-50 text-zinc-500 uppercase text-[11px] font-semibold tracking-wider border-b border-zinc-200/90">
               <tr>
-                <th className="px-5 py-3">Tên dịch vụ</th>
-                <th className="px-5 py-3">Mã slug</th>
-                <th className="px-5 py-3">Website whitelist</th>
-                <th className="px-5 py-3">Mô hình AI</th>
-                <th className="px-5 py-3">Trạng thái</th>
-                <th className="px-5 py-3 text-right">Thao tác</th>
+                <th className="px-5 py-3 min-w-[220px]">Tên dịch vụ</th>
+                <th className="px-5 py-3 whitespace-nowrap">Mã slug</th>
+                <th className="px-5 py-3 whitespace-nowrap">Website whitelist</th>
+                <th className="px-5 py-3 whitespace-nowrap">Mô hình AI</th>
+                <th className="px-5 py-3 whitespace-nowrap">Trạng thái</th>
+                <th className="px-5 py-3 text-right whitespace-nowrap">Thao tác</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-zinc-100 text-zinc-700">
@@ -219,13 +219,13 @@ export function ServicesTab({
 
                   return (
                     <tr key={s.id} className="hover:bg-zinc-50/70 transition-colors">
-                      <td className="px-5 py-3.5">
+                      <td className="px-5 py-3.5 min-w-[220px]">
                         <div className="font-semibold text-zinc-900">{s.name}</div>
                         <div className="text-[11px] text-zinc-500 mt-0.5 tabular-nums">
                           Tạo ngày {new Date(s.created_at).toLocaleDateString("vi-VN")}
                         </div>
                       </td>
-                      <td className="px-5 py-3.5 font-mono text-xs font-medium text-blue-700">
+                      <td className="px-5 py-3.5 font-mono text-xs font-medium text-blue-700 whitespace-nowrap">
                         {s.code}
                       </td>
                       <td
@@ -234,7 +234,7 @@ export function ServicesTab({
                       >
                         {s.service_url}
                       </td>
-                      <td className="px-5 py-3.5">
+                      <td className="px-5 py-3.5 whitespace-nowrap">
                         {s.agent ? (
                           <StatusBadge tone="neutral">
                             <span className="font-mono">{cleanModel || "gemini-3.6-flash"}</span>
@@ -243,7 +243,7 @@ export function ServicesTab({
                           <span className="text-zinc-400 text-[11px]">Chưa cấu hình</span>
                         )}
                       </td>
-                      <td className="px-5 py-3.5">
+                      <td className="px-5 py-3.5 whitespace-nowrap">
                         {s.is_active ? (
                           <StatusBadge tone="success" dot>
                             Hoạt động

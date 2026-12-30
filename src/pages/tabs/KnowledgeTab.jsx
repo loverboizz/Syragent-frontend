@@ -24,6 +24,7 @@ import {
 import { apiRequest } from "../../api/client";
 import { useToast } from "../../context/ToastContext";
 import { useAuth } from "../../context/AuthContext";
+import { ModalShell } from "../../components/ui/ModalShell";
 
 const ACCEPTED_FILE_EXTENSIONS = [
   ".pdf",
@@ -872,20 +873,15 @@ export function KnowledgeTab({ services = [], preselectedServiceId, reloadKey = 
   };
 
   return (
-    <div className="space-y-6">
-      {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div>
-          <h3 className="text-base font-bold tracking-tight text-zinc-950">
-            Kho Tri Thức & Quản Lý Vector (RAG)
-          </h3>
-          <p className="text-xs text-zinc-600 mt-0.5">
-            Nạp tài liệu đa nguồn, quản lý chi tiết từng đoạn tri thức và kiểm thử truy xuất Hybrid RAG
-          </p>
-        </div>
-        {canReadKnowledge && (
-          <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white border border-zinc-200 text-xs text-zinc-600 shadow-hairline">
+    <div className="space-y-6 max-w-7xl mx-auto">
+      {/* Service Selector Card */}
+      <div className="bg-white rounded-xl border border-zinc-200 p-5 shadow-hairline">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <label className="block text-[11px] font-semibold text-zinc-600 uppercase tracking-wider">
+            Chọn dịch vụ cần quản lý tri thức
+          </label>
+          {canReadKnowledge && (
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-zinc-50 border border-zinc-200 text-xs text-zinc-600">
               <Database className="w-3.5 h-3.5 text-zinc-500" strokeWidth={1.75} />
               <span className="font-mono tabular-nums font-medium text-zinc-900">
                 {sources.length}
@@ -897,15 +893,8 @@ export function KnowledgeTab({ services = [], preselectedServiceId, reloadKey = 
               </span>
               <span>đoạn bật</span>
             </span>
-          </div>
-        )}
-      </div>
-
-      {/* Service Selector Card */}
-      <div className="bg-white rounded-xl border border-zinc-200 p-5 shadow-hairline">
-        <label className="block text-[11px] font-semibold text-zinc-600 uppercase tracking-wider mb-2">
-          Chọn Dịch Vụ Cần Quản Lý Tri Thức
-        </label>
+          )}
+        </div>
         <div className="flex flex-col sm:flex-row sm:items-center gap-3">
           <select
             value={selectedServiceId}
@@ -1880,54 +1869,39 @@ export function KnowledgeTab({ services = [], preselectedServiceId, reloadKey = 
         </div>
       )}
 
-      {/* Delete Confirmation Modal */}
-      {deleteTarget && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/40 p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="delete-knowledge-title"
-        >
-          <div className="bg-white rounded-xl border border-zinc-200 shadow-elevated max-w-md w-full p-5 space-y-4">
-            <div className="flex items-start gap-3">
-              <div className="w-9 h-9 rounded-lg bg-rose-50 border border-rose-200 text-rose-600 flex items-center justify-center shrink-0">
-                <Trash2 className="w-4 h-4" strokeWidth={1.75} />
-              </div>
-              <div>
-                <h5
-                  id="delete-knowledge-title"
-                  className="text-sm font-bold text-zinc-950"
-                >
-                  Xác nhận xóa dữ liệu tri thức
-                </h5>
-                <p className="text-xs text-zinc-600 mt-1 leading-relaxed">
-                  Bạn có chắc chắn muốn xóa {deleteTarget.label} khỏi cơ sở dữ liệu vector?
-                  Thao tác này không thể hoàn tác.
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center justify-end gap-2 pt-2">
-              <button
-                type="button"
-                disabled={deleting}
-                onClick={() => setDeleteTarget(null)}
-                className="px-3.5 py-2 rounded-lg border border-zinc-200 bg-white hover:bg-zinc-50 text-xs font-semibold text-zinc-700 transition-colors duration-150"
-              >
-                Hủy
-              </button>
-              <button
-                type="button"
-                disabled={deleting}
-                onClick={handleConfirmDelete}
-                className="px-3.5 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition-colors duration-150 disabled:opacity-50"
-              >
-                {deleting ? "Đang xóa..." : "Xác nhận xóa"}
-              </button>
-            </div>
+      {/* Delete Confirmation Modal (Unified ModalShell with Portal + Escape + Close X) */}
+      <ModalShell
+        isOpen={Boolean(deleteTarget)}
+        onClose={() => !deleting && setDeleteTarget(null)}
+        title="Xác nhận xóa dữ liệu tri thức"
+        subtitle="Thao tác này sẽ xóa vĩnh viễn khỏi cơ sở dữ liệu vector và không thể hoàn tác."
+        icon={Trash2}
+        maxWidth="max-w-md"
+      >
+        <div className="p-5 space-y-4">
+          <p className="text-xs text-zinc-600 leading-relaxed bg-zinc-50 p-3 rounded-lg border border-zinc-200/80">
+            Bạn có chắc chắn muốn xóa <strong className="text-zinc-900">{deleteTarget?.label}</strong> khỏi kho tri thức không?
+          </p>
+          <div className="flex items-center justify-end gap-2">
+            <button
+              type="button"
+              disabled={deleting}
+              onClick={() => setDeleteTarget(null)}
+              className="px-3.5 py-2 rounded-lg border border-zinc-200 bg-white hover:bg-zinc-50 text-xs font-semibold text-zinc-700 transition-colors duration-150 cursor-pointer disabled:opacity-50"
+            >
+              Hủy
+            </button>
+            <button
+              type="button"
+              disabled={deleting}
+              onClick={handleConfirmDelete}
+              className="px-3.5 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition-colors duration-150 cursor-pointer disabled:opacity-50"
+            >
+              {deleting ? "Đang xóa..." : "Xác nhận xóa"}
+            </button>
           </div>
         </div>
-      )}
+      </ModalShell>
     </div>
   );
 }

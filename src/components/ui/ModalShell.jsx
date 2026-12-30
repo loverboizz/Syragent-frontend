@@ -1,8 +1,11 @@
 import React, { useEffect } from "react";
+import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 
 /**
  * Unified accessible Modal Shell:
+ * - Rendered via React Portal directly into document.body so parent `space-y-*`
+ *   containers never push the fixed backdrop down by 24px
  * - Closes on Escape key and backdrop click
  * - Consistent hairline border, crisp 12px radius, clean header & scrollable body
  */
@@ -26,7 +29,7 @@ export function ModalShell({
 
   if (!isOpen) return null;
 
-  return (
+  const modalContent = (
     <div
       role="dialog"
       aria-modal="true"
@@ -34,7 +37,7 @@ export function ModalShell({
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose?.();
       }}
-      className="fixed inset-0 z-[99999] bg-zinc-950/45 backdrop-blur-[2px] flex items-center justify-center p-4"
+      className="fixed inset-0 !mt-0 z-[99999] bg-zinc-950/45 backdrop-blur-[2px] flex items-center justify-center p-4"
     >
       <div
         className={`bg-white rounded-xl w-full ${maxWidth} max-h-[90vh] flex flex-col border border-zinc-200 shadow-elevated overflow-hidden`}
@@ -68,4 +71,9 @@ export function ModalShell({
       </div>
     </div>
   );
+
+  if (typeof document !== "undefined") {
+    return createPortal(modalContent, document.body);
+  }
+  return modalContent;
 }

@@ -377,35 +377,35 @@ export function ToolsTab({ services = [], preselectedServiceId }) {
   });
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 max-w-7xl mx-auto">
       {/* Compact Sandbox Sample Selector Bar */}
-      <div className="bg-white rounded-xl border border-zinc-200/90 px-4 py-3 shadow-hairline flex flex-col xl:flex-row xl:items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2.5 min-w-0">
-          <div className="w-8 h-8 rounded-xl bg-amber-50 border border-amber-200/80 text-amber-600 flex items-center justify-center shrink-0">
+      <div className="bg-white rounded-xl border border-zinc-200/90 px-4 py-3.5 shadow-hairline flex flex-col 2xl:flex-row 2xl:items-center justify-between gap-3">
+        <div className="flex items-start gap-3 min-w-0">
+          <div className="w-8 h-8 rounded-lg bg-amber-50 border border-amber-200/80 text-amber-600 flex items-center justify-center shrink-0 mt-0.5">
             <FlaskConical className="w-4 h-4" />
           </div>
           <div className="min-w-0">
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-bold text-zinc-900">
-                Thư Viện Công Cụ Mẫu (Sandbox Demo)
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs font-semibold text-zinc-900">
+                Thư viện công cụ mẫu (Sandbox Demo)
               </span>
-              <span className="px-2 py-0.5 rounded-md bg-zinc-100 text-zinc-500 text-[10px] font-semibold">
-                Chỉ dùng để chạy thử • Không gắn vào Agent
+              <span className="px-2 py-0.5 rounded-md bg-zinc-100 text-zinc-500 text-[10.5px] font-medium whitespace-nowrap">
+                Chỉ dùng để chạy thử · Không gắn vào Agent
               </span>
             </div>
-            <p className="text-[11px] text-zinc-500 truncate">
-              Chọn 1 công cụ mẫu bên phải để xem cấu trúc JSON Schema hoặc bấm chạy thử dữ liệu thật
+            <p className="text-[11px] text-zinc-500 mt-0.5">
+              Chọn công cụ mẫu để xem cấu trúc JSON Schema hoặc bấm chạy thử dữ liệu thật
             </p>
           </div>
         </div>
 
         {/* Select List + Quick Actions */}
-        <div className="flex flex-wrap sm:flex-nowrap items-center gap-2">
-          <div className="relative flex-1 sm:w-72">
+        <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 shrink-0">
+          <div className="relative flex-1 sm:w-80 lg:w-96 min-w-[220px]">
             <select
               value={selectedSampleId}
               onChange={(e) => setSelectedSampleId(e.target.value)}
-              className="w-full pl-3 pr-8 py-2 rounded-xl border border-zinc-200 bg-zinc-50/70 hover:bg-white text-xs font-semibold text-zinc-700 focus:ring-2 focus:ring-sky-500 focus:bg-white outline-none transition-all cursor-pointer"
+              className="w-full pl-3 pr-8 py-2 rounded-lg border border-zinc-200 bg-zinc-50/70 hover:bg-white text-xs font-medium text-zinc-700 focus:ring-2 focus:ring-blue-600/15 focus:border-blue-600 focus:bg-white outline-none transition-all cursor-pointer"
             >
               {SAMPLE_TOOLS_LIST.map((item) => (
                 <option key={item.id} value={item.id}>
@@ -418,20 +418,20 @@ export function ToolsTab({ services = [], preselectedServiceId }) {
           <button
             type="button"
             onClick={() => handleTestSampleTool(currentSample.template)}
-            className="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 shadow-sm transition-colors shrink-0 cursor-pointer"
+            className="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 shadow-sm transition-colors shrink-0 whitespace-nowrap cursor-pointer"
             title={currentSample.sampleHint}
           >
             <Play className="w-3.5 h-3.5" />
-            <span>Chạy Thử Mẫu</span>
+            <span>Chạy thử mẫu</span>
           </button>
 
           <button
             type="button"
             onClick={() => handleOpenSampleConfig(currentSample.template)}
-            className="px-3 py-2 rounded-xl border border-zinc-200 bg-white hover:bg-zinc-50 text-zinc-700 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors shrink-0 cursor-pointer"
+            className="px-3 py-2 rounded-lg border border-zinc-200 bg-white hover:bg-zinc-50 text-zinc-700 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors shrink-0 whitespace-nowrap cursor-pointer"
           >
             <Eye className="w-3.5 h-3.5 text-zinc-500" />
-            <span>Xem Cấu Hình</span>
+            <span>Xem cấu hình</span>
           </button>
         </div>
       </div>
@@ -439,33 +439,33 @@ export function ToolsTab({ services = [], preselectedServiceId }) {
       {/* Main Enterprise Real Tools Card */}
       <div className="bg-white rounded-xl border border-zinc-200/90 shadow-hairline overflow-hidden">
         {/* Unified Card Header & Toolbar */}
-        <div className="px-5 py-4 border-b border-zinc-100 flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-hairline shrink-0">
+        <div className="px-5 py-4 border-b border-zinc-100 flex flex-col xl:flex-row xl:items-center justify-between gap-3.5">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-9 h-9 rounded-lg bg-blue-600 text-white flex items-center justify-center shadow-hairline shrink-0">
               <Wrench className="w-4 h-4" />
             </div>
-            <div>
+            <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <h3 className="text-sm font-bold text-zinc-900">
-                  Công Cụ API Của AI Agent
+                <h3 className="text-sm font-semibold text-zinc-950 whitespace-nowrap">
+                  Công cụ API của AI Agent
                 </h3>
-                <span className="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200/80 text-[10px] font-bold">
+                <span className="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200/80 text-[10.5px] font-semibold whitespace-nowrap shrink-0">
                   {filteredTools.length} công cụ
                 </span>
               </div>
-              <p className="text-[11px] text-zinc-500">
+              <p className="text-[11px] text-zinc-500 mt-0.5">
                 Các REST API do doanh nghiệp đăng ký để AI tự động gọi khi trả lời khách hàng
               </p>
             </div>
           </div>
 
           {/* Right Toolbar: Service Selector + Search + Refresh + Create */}
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
             {/* Service Dropdown */}
             <select
               value={selectedServiceId}
               onChange={(e) => setSelectedServiceId(e.target.value)}
-              className="px-3 py-1.5 rounded-xl border border-zinc-200 bg-zinc-50/70 text-xs font-semibold text-zinc-700 focus:ring-2 focus:ring-sky-500 focus:bg-white outline-none cursor-pointer"
+              className="px-3 py-1.5 rounded-lg border border-zinc-200 bg-zinc-50/70 text-xs font-medium text-zinc-700 focus:ring-2 focus:ring-blue-600/15 focus:border-blue-600 focus:bg-white outline-none cursor-pointer max-w-[240px]"
             >
               {services.map((s) => (
                 <option key={s.id} value={s.id}>
@@ -475,21 +475,21 @@ export function ToolsTab({ services = [], preselectedServiceId }) {
             </select>
 
             {/* Search Input */}
-            <div className="relative w-48 sm:w-56">
+            <div className="relative w-44 sm:w-52">
               <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Tìm tên hàm, URL..."
-                className="w-full pl-8 pr-3 py-1.5 rounded-xl border border-zinc-200 text-xs focus:ring-2 focus:ring-sky-500 outline-none"
+                className="w-full pl-8 pr-3 py-1.5 rounded-lg border border-zinc-200 text-xs focus:ring-2 focus:ring-blue-600/15 focus:border-blue-600 outline-none"
               />
             </div>
 
             {/* Refresh */}
             <button
               onClick={fetchTools}
-              className="p-1.5 rounded-xl border border-zinc-200 text-zinc-500 hover:text-zinc-900 hover:bg-zinc-50 transition-colors cursor-pointer"
+              className="p-1.5 rounded-lg border border-zinc-200 text-zinc-500 hover:text-zinc-900 hover:bg-zinc-50 transition-colors cursor-pointer shrink-0"
               title="Làm mới danh sách"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin text-blue-600" : ""}`} />
@@ -500,10 +500,10 @@ export function ToolsTab({ services = [], preselectedServiceId }) {
               <button
                 onClick={handleOpenCreate}
                 disabled={noAgentWarning || !selectedServiceId}
-                className="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs rounded-xl shadow-hairline transition-all inline-flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
+                className="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs rounded-lg shadow-hairline transition-all inline-flex items-center gap-1.5 disabled:opacity-50 whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
-                <span>Thêm Công Cụ</span>
+                <span>Thêm công cụ</span>
               </button>
             )}
           </div>
@@ -528,14 +528,14 @@ export function ToolsTab({ services = [], preselectedServiceId }) {
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
-              <thead className="bg-zinc-50 text-zinc-500 uppercase text-[10px] font-bold tracking-wider border-b border-zinc-100">
+              <thead className="bg-zinc-50 text-zinc-500 uppercase text-[10.5px] font-semibold tracking-wider border-b border-zinc-100">
                 <tr>
-                  <th className="px-5 py-3">Tên Hàm & Mô Tả</th>
-                  <th className="px-5 py-3">Endpoint API</th>
-                  <th className="px-5 py-3">Cơ Chế</th>
-                  <th className="px-5 py-3">Tham Số</th>
-                  <th className="px-5 py-3">Trạng Thái</th>
-                  <th className="px-5 py-3 text-right">Thao Tác</th>
+                  <th className="px-5 py-3 min-w-[200px] whitespace-nowrap">Tên hàm &amp; mô tả</th>
+                  <th className="px-5 py-3 whitespace-nowrap">Endpoint API</th>
+                  <th className="px-5 py-3 whitespace-nowrap">Cơ chế</th>
+                  <th className="px-5 py-3 whitespace-nowrap">Tham số</th>
+                  <th className="px-5 py-3 whitespace-nowrap">Trạng thái</th>
+                  <th className="px-5 py-3 text-right whitespace-nowrap">Thao tác</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-zinc-100 text-zinc-700">

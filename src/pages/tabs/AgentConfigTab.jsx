@@ -352,16 +352,8 @@ export function AgentConfigTab({ services = [], preselectedServiceId, onConfigSa
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
-      {/* Top Header */}
-      <div>
-        <h3 className="text-base font-bold text-zinc-900">Cấu Hình Mô Hình & Trợ Lý AI</h3>
-        <p className="text-xs text-zinc-500 mt-0.5">
-          Lựa chọn mô hình ngôn ngữ lớn (LLM), tinh chỉnh chỉ đạo hệ thống (System Prompt) và kiểm thử phản hồi trực tiếp
-        </p>
-      </div>
-
       {/* Main 2-Column Layout: Left Controls (7 cols) + Right Specs & Playground (5 cols) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* LEFT COLUMN: Configuration Form */}
         <div className="lg:col-span-7 space-y-6">
           {/* 1. Service Selector Card */}
@@ -632,7 +624,7 @@ export function AgentConfigTab({ services = [], preselectedServiceId, onConfigSa
             </div>
 
             {/* Messages Area */}
-            <div className="p-4 h-80 overflow-y-auto space-y-3 bg-zinc-50/60 text-xs custom-scrollbar">
+            <div className="p-4 h-[248px] overflow-y-auto space-y-3 bg-zinc-50/60 text-xs custom-scrollbar">
               {testMessages.length === 0 ? (
                 <div className="h-full flex flex-col items-center justify-center text-center px-4 text-zinc-500">
                   <Bot className="w-7 h-7 text-zinc-300 mb-2" strokeWidth={1.75} />

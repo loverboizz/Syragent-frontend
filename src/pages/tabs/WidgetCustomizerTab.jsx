@@ -184,16 +184,8 @@ export function WidgetCustomizerTab({ services = [], preselectedServiceId, onCon
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
-      {/* Top Header */}
-      <div>
-        <h3 className="text-base font-bold text-zinc-900">Tùy Biến Giao Diện Chatbot Widget</h3>
-        <p className="text-xs text-zinc-500 mt-0.5">
-          Cá nhân hóa màu sắc thương hiệu, hình đại diện, tên trợ lý và câu chào hiển thị trên website khách hàng
-        </p>
-      </div>
-
       {/* Main Grid: Left Controls (7 cols) + Right Live Preview (5 cols) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* LEFT COLUMN: Controls & Settings */}
         <div className="lg:col-span-7 space-y-6">
           {/* 1. Select Service */}

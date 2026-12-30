@@ -9,6 +9,8 @@ import {
   Globe,
   AlertCircle,
   Play,
+  Info,
+  Lock,
 } from "lucide-react";
 import { apiRequest } from "../../api/client";
 import { useToast } from "../../context/ToastContext";
@@ -271,24 +273,25 @@ export function ToolModal({
       icon={Wrench}
       maxWidth="max-w-2xl"
     >
-      {/* Scrollable Form Body */}
-      <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-6 space-y-5 custom-scrollbar">
+      {/* Form Shell: Scrollable Body + Sticky Pinned Footer */}
+      <form onSubmit={handleSubmit} className="flex-1 min-h-0 flex flex-col">
+        <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-5 custom-scrollbar">
         {isSamplePreview && (
           <div className="p-3.5 rounded-xl bg-amber-50/90 border border-amber-200 text-amber-900 text-xs space-y-1">
             <div className="font-bold flex items-center gap-1.5">
               <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
-              <span>Chế độ Xem Cấu Hình Mẫu (Không thêm vào AI Agent của doanh nghiệp)</span>
+              <span>Chế độ xem cấu hình mẫu (không thêm vào AI Agent của doanh nghiệp)</span>
             </div>
             <p className="text-[11px] text-amber-800 leading-relaxed">
-              Đây là bản thiết kế mẫu giúp đội ngũ kỹ thuật của doanh nghiệp hiểu cách khai báo một công cụ chuẩn. Bạn có thể chuyển đổi giữa <strong>Chế độ Trực quan</strong> và <strong>JSON Schema</strong> bên dưới để xem cấu trúc, hoặc bấm <strong>"Chạy Thử Công Cụ Mẫu Này"</strong> ở góc dưới để kiểm nghiệm luồng hoạt động.
+              Đây là bản thiết kế mẫu giúp đội ngũ kỹ thuật của doanh nghiệp hiểu cách khai báo một công cụ chuẩn. Bạn có thể chuyển đổi giữa <strong>Chế độ trực quan</strong> và <strong>JSON Schema</strong> bên dưới để xem cấu trúc, hoặc bấm <strong>"Chạy thử công cụ mẫu"</strong> ở góc dưới để kiểm nghiệm luồng hoạt động.
             </p>
           </div>
         )}
         {/* 1. Name & Action Type */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className="sm:col-span-2">
-            <label className="block text-xs font-bold text-slate-700 mb-1.5">
-              Tên Hàm Định Danh (Function Name) <span className="text-rose-500">*</span>
+            <label className="block text-xs font-semibold text-zinc-700 mb-1.5">
+              Tên hàm định danh (Function Name) <span className="text-rose-500">*</span>
             </label>
             <input
               type="text"
@@ -297,26 +300,27 @@ export function ToolModal({
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="VD: lookup_order, check_stock, create_warranty_ticket"
-              className="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-mono focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none"
+              className="w-full px-3.5 py-2 rounded-lg border border-zinc-300 text-xs font-mono focus:ring-2 focus:ring-blue-600/15 focus:border-blue-600 outline-none"
             />
-            <p className="text-[10px] text-slate-400 mt-1">
-              Chỉ viết liền không dấu, chữ thường, số hoặc dấu gạch dưới `_`.
+            <p className="text-[11px] text-zinc-500 mt-1">
+              Chỉ viết liền không dấu, chữ thường, số hoặc dấu gạch dưới{" "}
+              <code className="px-1 py-0.5 rounded bg-zinc-100 font-mono text-zinc-700">_</code>.
             </p>
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1.5">
-              Loại Hành Động
+            <label className="block text-xs font-semibold text-zinc-700 mb-1.5">
+              Loại hành động
             </label>
             <select
               value={actionType}
               onChange={(e) => setActionType(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white focus:ring-2 focus:ring-sky-500 outline-none"
+              className="w-full px-3 py-2 rounded-lg border border-zinc-300 text-xs font-semibold bg-white focus:ring-2 focus:ring-blue-600/15 focus:border-blue-600 outline-none"
             >
-              <option value="SYNC">⚡ SYNC (Tra cứu tức thời)</option>
-              <option value="ASYNC_TICKET">🎫 ASYNC_TICKET (Tạo phiếu chờ duyệt)</option>
+              <option value="SYNC">SYNC — Tra cứu tức thời</option>
+              <option value="ASYNC_TICKET">ASYNC_TICKET — Tạo phiếu chờ duyệt</option>
             </select>
-            <p className="text-[10px] text-slate-400 mt-1">
+            <p className="text-[11px] text-zinc-500 mt-1">
               {actionType === "SYNC"
                 ? "Phản hồi dữ liệu trực tiếp theo thời gian thực."
                 : "Trả về mã phiếu hẹn xử lý (hoàn tiền, khiếu nại)."}
@@ -326,8 +330,8 @@ export function ToolModal({
 
         {/* 2. Description for LLM */}
         <div>
-          <label className="block text-xs font-bold text-slate-700 mb-1.5">
-            Mô Tả Cho AI Agent (Khi nào AI nên gọi hàm này?) <span className="text-rose-500">*</span>
+          <label className="block text-xs font-semibold text-zinc-700 mb-1.5">
+            Mô tả cho AI Agent (Khi nào AI nên gọi hàm này?) <span className="text-rose-500">*</span>
           </label>
           <textarea
             rows={2}
@@ -335,20 +339,20 @@ export function ToolModal({
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="VD: Sử dụng công cụ này để tra cứu trạng thái đơn hàng, người giao hàng và ngày dự kiến nhận khi khách hàng cung cấp mã đơn hàng."
-            className="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs leading-relaxed focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none"
+            className="w-full px-3.5 py-2 rounded-lg border border-zinc-300 text-xs leading-relaxed focus:ring-2 focus:ring-blue-600/15 focus:border-blue-600 outline-none"
           />
         </div>
 
         {/* 3. HTTP Method & Endpoint URL */}
         <div>
-          <label className="block text-xs font-bold text-slate-700 mb-1.5">
-            Cấu Hình Endpoint API Doanh Nghiệp <span className="text-rose-500">*</span>
+          <label className="block text-xs font-semibold text-zinc-700 mb-1.5">
+            Cấu hình Endpoint API doanh nghiệp <span className="text-rose-500">*</span>
           </label>
           <div className="flex gap-2">
             <select
               value={httpMethod}
               onChange={(e) => setHttpMethod(e.target.value)}
-              className="w-28 px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-slate-50 text-slate-800 focus:ring-2 focus:ring-sky-500 outline-none shrink-0"
+              className="w-28 px-3 py-2 rounded-lg border border-zinc-300 text-xs font-bold bg-zinc-50 text-zinc-800 focus:ring-2 focus:ring-blue-600/15 focus:border-blue-600 outline-none shrink-0"
             >
               <option value="GET">GET</option>
               <option value="POST">POST</option>
@@ -356,20 +360,25 @@ export function ToolModal({
               <option value="DELETE">DELETE</option>
             </select>
 
-            <div className="relative flex-1">
-              <Globe className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <div className="relative flex-1 min-w-0">
+              <Globe className="w-3.5 h-3.5 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 required
                 value={endpointUrl}
                 onChange={(e) => setEndpointUrl(e.target.value)}
                 placeholder="http://127.0.0.1:8000/api/orders/{order_id} hoặc https://api.congty.vn/v1/..."
-                className="w-full pl-8 pr-3.5 py-2 rounded-xl border border-slate-300 text-xs font-mono focus:ring-2 focus:ring-sky-500 focus:border-sky-500 outline-none"
+                className="w-full pl-8 pr-3.5 py-2 rounded-lg border border-zinc-300 text-xs font-mono focus:ring-2 focus:ring-blue-600/15 focus:border-blue-600 outline-none"
               />
             </div>
           </div>
-          <p className="text-[10px] text-slate-500 mt-1.5 flex items-center gap-1">
-            <span>💡 Hỗ trợ cả Public Domain và <strong>IP Private / Localhost</strong> (<code>127.0.0.1</code>, <code>192.168.x.x</code>). Dùng <code>{"{tên_biến}"}</code> để truyền tham số trên URL.</span>
+          <p className="text-[11px] text-zinc-500 mt-1.5 flex items-start gap-1.5 leading-relaxed">
+            <Info className="w-3.5 h-3.5 text-zinc-400 shrink-0 mt-0.5" />
+            <span>
+              Hỗ trợ Public Domain (và IP Private/Localhost ở môi trường phát triển). Dùng{" "}
+              <code className="px-1 py-0.5 rounded bg-zinc-100 font-mono text-zinc-700">{"{tên_biến}"}</code>{" "}
+              để truyền tham số trên URL.
+            </span>
           </p>
           <div className="mt-2 p-2.5 rounded-lg bg-zinc-50 border border-zinc-200/90 text-[10.5px] text-zinc-600 leading-relaxed">
             <strong className="text-zinc-800">Biến danh tính an toàn (Zero-Trust Anti-IDOR):</strong> Dùng{" "}
@@ -458,29 +467,30 @@ export function ToolModal({
                         <option value="boolean">boolean</option>
                       </select>
                     </div>
-                    <div className="sm:col-span-5">
+                    <div className="sm:col-span-4">
                       <input
                         type="text"
                         value={param.description}
                         onChange={(e) => handleParamChange(idx, "description", e.target.value)}
                         placeholder="Mô tả ý nghĩa tham số cho AI hiểu..."
-                        className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs focus:border-sky-500 outline-none"
+                        className="w-full px-2.5 py-1.5 rounded-lg border border-zinc-200 text-xs focus:border-blue-600 outline-none"
                       />
                     </div>
-                    <div className="sm:col-span-2 flex items-center justify-end gap-2">
-                      <label className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-600 cursor-pointer select-none">
+                    <div className="sm:col-span-3 flex items-center justify-end gap-2">
+                      <label className="inline-flex items-center gap-1.5 text-[11px] font-medium text-zinc-600 cursor-pointer select-none whitespace-nowrap shrink-0">
                         <input
                           type="checkbox"
                           checked={param.required}
                           onChange={(e) => handleParamChange(idx, "required", e.target.checked)}
-                          className="rounded text-sky-600 focus:ring-sky-500"
+                          className="rounded text-blue-600 focus:ring-blue-600 shrink-0"
                         />
                         <span>Bắt buộc</span>
                       </label>
                       <button
                         type="button"
                         onClick={() => handleRemoveParam(idx)}
-                        className="p-1 text-slate-400 hover:text-rose-600 rounded-md hover:bg-rose-50 transition-colors"
+                        aria-label="Xóa tham số"
+                        className="p-1 text-zinc-400 hover:text-rose-600 rounded-md hover:bg-rose-50 transition-colors shrink-0 cursor-pointer"
                         title="Xóa tham số"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -551,8 +561,9 @@ export function ToolModal({
           </div>
 
           {isEdit && editingTool.has_headers && !updateHeaders ? (
-            <div className="px-3 py-2 rounded-lg bg-emerald-50/70 border border-emerald-200 text-emerald-800 text-xs flex items-center justify-between">
-              <span>🔒 Đang giữ nguyên bộ Headers xác thực đã mã hóa an toàn trong cơ sở dữ liệu.</span>
+            <div className="px-3 py-2 rounded-lg bg-emerald-50/70 border border-emerald-200 text-emerald-800 text-xs flex items-center gap-2">
+              <Lock className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+              <span>Đang giữ nguyên bộ Headers xác thực đã mã hóa an toàn trong cơ sở dữ liệu.</span>
             </div>
           ) : headersList.length === 0 ? (
             <p className="text-[11px] text-slate-400 italic">
@@ -597,25 +608,26 @@ export function ToolModal({
                 type="checkbox"
                 checked={isActive}
                 onChange={(e) => setIsActive(e.target.checked)}
-                className="w-4 h-4 rounded text-sky-600 focus:ring-sky-500"
+                className="w-4 h-4 rounded text-blue-600 focus:ring-blue-600"
               />
-              <span className="text-xs font-semibold text-slate-700">
+              <span className="text-xs font-semibold text-zinc-700">
                 Kích hoạt công cụ này ngay lập tức cho AI Agent
               </span>
             </label>
           </div>
         )}
+        </div>
 
-        {/* Footer Buttons */}
-        <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-slate-100">
+        {/* Sticky Pinned Footer Buttons */}
+        <div className="shrink-0 flex items-center justify-end gap-2.5 px-5 sm:px-6 py-3.5 bg-zinc-50/80 border-t border-zinc-200/80">
           {isSamplePreview ? (
             <>
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-semibold transition-colors cursor-pointer"
+                className="px-4 py-2 rounded-lg border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50 text-xs font-semibold transition-colors cursor-pointer"
               >
-                Đóng Cửa Sổ Tham Khảo
+                Đóng cửa sổ tham khảo
               </button>
               {onTestSample && (
                 <button
@@ -636,7 +648,7 @@ export function ToolModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2 rounded-lg border border-zinc-200 text-zinc-700 hover:bg-zinc-50 text-xs font-medium transition-colors cursor-pointer"
+                className="px-4 py-2 rounded-lg border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50 text-xs font-medium transition-colors cursor-pointer"
               >
                 Hủy
               </button>

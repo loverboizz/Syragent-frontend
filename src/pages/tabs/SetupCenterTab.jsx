@@ -262,7 +262,7 @@ export function SetupCenterTab({
   const llmsFullUrl = `${apiBase}/llms-full.txt?service_code=${encodeURIComponent(selectedService.code)}`;
 
   return (
-    <div className="space-y-6 max-w-5xl">
+    <div className="space-y-6 max-w-7xl mx-auto">
       {/* Top Bar: Service Selector + Level Switcher */}
       <div className="bg-white rounded-xl border border-zinc-200/90 p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="flex flex-col gap-1.5 min-w-0 flex-1">

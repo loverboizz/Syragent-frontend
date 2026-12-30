@@ -76,18 +76,18 @@ export function OverviewTab({
             <div className="text-xs font-semibold text-zinc-950">
               Quy trình triển khai nhanh trợ lý AI
             </div>
-            <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-600">
-              <span className="inline-flex items-center gap-1.5">
+            <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-1.5 sm:gap-2 text-xs text-zinc-600">
+              <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
                 <span className="font-mono text-[11px] font-semibold text-blue-600">01</span>
-                Tạo dịch vụ & whitelist
+                Tạo dịch vụ &amp; whitelist
               </span>
-              <ArrowRight className="w-3.5 h-3.5 text-zinc-400" strokeWidth={1.75} />
-              <span className="inline-flex items-center gap-1.5">
+              <ArrowRight className="hidden sm:inline-block w-3.5 h-3.5 text-zinc-400 shrink-0" strokeWidth={1.75} />
+              <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
                 <span className="font-mono text-[11px] font-semibold text-blue-600">02</span>
                 Tải tài liệu (.pdf, .docx, .xlsx)
               </span>
-              <ArrowRight className="w-3.5 h-3.5 text-zinc-400" strokeWidth={1.75} />
-              <span className="inline-flex items-center gap-1.5">
+              <ArrowRight className="hidden sm:inline-block w-3.5 h-3.5 text-zinc-400 shrink-0" strokeWidth={1.75} />
+              <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
                 <span className="font-mono text-[11px] font-semibold text-blue-600">03</span>
                 Dán mã nhúng vào website
               </span>
@@ -154,11 +154,11 @@ export function OverviewTab({
           <table className="w-full text-left border-collapse text-xs">
             <thead className="bg-zinc-50 text-zinc-500 uppercase text-[11px] font-semibold tracking-wider border-b border-zinc-200/90">
               <tr>
-                <th className="px-5 py-3">Tên dịch vụ</th>
-                <th className="px-5 py-3">Mã slug</th>
-                <th className="px-5 py-3">Mô hình AI</th>
-                <th className="px-5 py-3">Trạng thái</th>
-                <th className="px-5 py-3 text-right">Mã nhúng</th>
+                <th className="px-5 py-3 min-w-[220px]">Tên dịch vụ</th>
+                <th className="px-5 py-3 whitespace-nowrap">Mã slug</th>
+                <th className="px-5 py-3 whitespace-nowrap">Mô hình AI</th>
+                <th className="px-5 py-3 whitespace-nowrap">Trạng thái</th>
+                <th className="px-5 py-3 text-right whitespace-nowrap">Mã nhúng</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-zinc-100 text-zinc-700">
@@ -193,9 +193,9 @@ export function OverviewTab({
 
                   return (
                     <tr key={s.id} className="hover:bg-zinc-50/70 transition-colors">
-                      <td className="px-5 py-3.5 font-semibold text-zinc-900">{s.name}</td>
-                      <td className="px-5 py-3.5 font-mono text-xs text-zinc-700">{s.code}</td>
-                      <td className="px-5 py-3.5">
+                      <td className="px-5 py-3.5 font-semibold text-zinc-900 min-w-[220px]">{s.name}</td>
+                      <td className="px-5 py-3.5 font-mono text-xs text-zinc-700 whitespace-nowrap">{s.code}</td>
+                      <td className="px-5 py-3.5 whitespace-nowrap">
                         {s.agent ? (
                           <StatusBadge tone="neutral">
                             <span className="font-mono">{cleanModel || "gemini-3.6-flash"}</span>
@@ -204,7 +204,7 @@ export function OverviewTab({
                           <span className="text-zinc-400">—</span>
                         )}
                       </td>
-                      <td className="px-5 py-3.5">
+                      <td className="px-5 py-3.5 whitespace-nowrap">
                         {s.is_active ? (
                           <StatusBadge tone="success" dot>
                             Hoạt động
@@ -215,14 +215,14 @@ export function OverviewTab({
                           </StatusBadge>
                         )}
                       </td>
-                      <td className="px-5 py-3.5 text-right">
+                      <td className="px-5 py-3.5 text-right whitespace-nowrap">
                         {canReadService ? (
                           <button
                             type="button"
                             onClick={() => onOpenEmbed(s)}
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white hover:bg-zinc-50 border border-zinc-200 text-zinc-700 hover:text-zinc-950 font-medium text-xs transition-colors cursor-pointer"
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white hover:bg-zinc-50 border border-zinc-200 text-zinc-700 hover:text-zinc-950 font-medium text-xs transition-colors cursor-pointer whitespace-nowrap shrink-0"
                           >
-                            <Code2 className="w-3.5 h-3.5 text-zinc-500" strokeWidth={1.75} />
+                            <Code2 className="w-3.5 h-3.5 text-zinc-500 shrink-0" strokeWidth={1.75} />
                             <span>Mã nhúng</span>
                           </button>
                         ) : (
