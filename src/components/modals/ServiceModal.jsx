@@ -33,8 +33,9 @@ export function ServiceModal({ isOpen, onClose, editingService, onSuccess }) {
     setLoading(true);
 
     try {
+      let savedService = null;
       if (isEdit) {
-        await apiRequest(`/api/v1/services/${editingService.id}`, {
+        savedService = await apiRequest(`/api/v1/services/${editingService.id}`, {
           method: "PATCH",
           json: {
             name: name.trim(),
@@ -53,6 +54,7 @@ export function ServiceModal({ isOpen, onClose, editingService, onSuccess }) {
             service_url: serviceUrl.trim(),
           },
         });
+        savedService = newService;
 
         try {
           await apiRequest("/api/v1/agents/", {
@@ -70,7 +72,7 @@ export function ServiceModal({ isOpen, onClose, editingService, onSuccess }) {
         showToast(`Đã khởi tạo dịch vụ "${name}" & Trợ lý AI thành công!`, "success");
       }
 
-      onSuccess();
+      onSuccess(savedService);
       onClose();
     } catch (err) {
       showToast(err.message || "Thao tác thất bại. Vui lòng kiểm tra lại thông tin.", "error");

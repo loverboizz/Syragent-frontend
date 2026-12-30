@@ -274,6 +274,7 @@ export function DashboardPage({
                     <ToolsTab
                       services={singleServiceList}
                       lockedServiceId={activeService.id}
+                      onOpenDocs={onOpenDocs}
                     />
                   </Suspense>
                 </div>
@@ -325,7 +326,12 @@ export function DashboardPage({
         isOpen={isCreateServiceOpen}
         onClose={() => setIsCreateServiceOpen(false)}
         editingService={null}
-        onSuccess={() => fetchServices(true)}
+        onSuccess={(created) => {
+          fetchServices(true);
+          if (created?.code) {
+            onSwitchService?.(created.code, "overview");
+          }
+        }}
       />
     </div>
   );

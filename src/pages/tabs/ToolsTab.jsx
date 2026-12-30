@@ -12,6 +12,9 @@ import {
   RefreshCw,
   Eye,
   FlaskConical,
+  BookOpen,
+  ExternalLink,
+  Info,
 } from "lucide-react";
 import { apiRequest } from "../../api/client";
 import { useToast } from "../../context/ToastContext";
@@ -189,7 +192,12 @@ const SAMPLE_TOOLS_LIST = [
   },
 ];
 
-export function ToolsTab({ services = [], preselectedServiceId, lockedServiceId = null }) {
+export function ToolsTab({
+  services = [],
+  preselectedServiceId,
+  lockedServiceId = null,
+  onOpenDocs,
+}) {
   const [selectedServiceId, setSelectedServiceId] = useState(
     lockedServiceId || preselectedServiceId || services[0]?.id || ""
   );
@@ -198,8 +206,16 @@ export function ToolsTab({ services = [], preselectedServiceId, lockedServiceId 
   const [search, setSearch] = useState("");
   const [noAgentWarning, setNoAgentWarning] = useState(false);
 
+  const activeService = services.find((s) => s.id === selectedServiceId) || services[0] || null;
+  const isPlatformSupportService =
+    (activeService?.code || "").trim().toLowerCase() === "syragent-agent";
+
+  const visibleSamples = isPlatformSupportService
+    ? SAMPLE_TOOLS_LIST
+    : SAMPLE_TOOLS_LIST.filter((s) => !s.endpoint.includes("/sandbox/syragent/"));
+
   // Selected sample tool from compact dropdown list
-  const [selectedSampleId, setSelectedSampleId] = useState(SAMPLE_TOOLS_LIST[0].id);
+  const [selectedSampleId, setSelectedSampleId] = useState("lookup_order");
 
   // Modals state
   const [isToolModalOpen, setIsToolModalOpen] = useState(false);
@@ -217,7 +233,7 @@ export function ToolsTab({ services = [], preselectedServiceId, lockedServiceId 
   const canConfigureAgent = hasPermission("agent:configure");
 
   const currentSample =
-    SAMPLE_TOOLS_LIST.find((s) => s.id === selectedSampleId) || SAMPLE_TOOLS_LIST[0];
+    visibleSamples.find((s) => s.id === selectedSampleId) || visibleSamples[0];
 
   useEffect(() => {
     if (!selectedServiceId && services.length > 0) {
@@ -379,6 +395,36 @@ export function ToolsTab({ services = [], preselectedServiceId, lockedServiceId 
 
   return (
     <div className="space-y-4 max-w-7xl mx-auto">
+      {/* Clear Enterprise Endpoint Guidance Banner */}
+      <div className="bg-blue-50/70 rounded-xl border border-blue-200/80 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex items-start gap-2.5 min-w-0">
+          <Info className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
+          <div className="text-xs text-blue-950 leading-relaxed">
+            <strong>Endpoint Công cụ là API trên máy chủ doanh nghiệp của bạn</strong> (VD:{" "}
+            <code className="px-1.5 py-0.5 rounded bg-white border border-blue-200/80 font-mono text-[11px] text-blue-800">
+              https://api.cuahang.vn/api/orders?customer_id={"{{$user_id}}"}
+            </code>
+            ), không phải máy chủ Syragent. Nếu đã nhờ AI Agent tích hợp, bấm{" "}
+            <strong>Thêm công cụ → Nhập nhanh từ JSON</strong> để tự điền.
+          </div>
+        </div>
+        {onOpenDocs && (
+          <button
+            type="button"
+            onClick={() =>
+              onOpenDocs(
+                `/docs/tools-zero-trust${activeService?.code ? `?service=${encodeURIComponent(activeService.code)}` : ""}`
+              )
+            }
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-blue-50 border border-blue-200 text-blue-700 text-xs font-semibold shrink-0 self-start sm:self-center cursor-pointer"
+          >
+            <BookOpen className="w-3.5 h-3.5" />
+            <span>Hướng dẫn kết nối API</span>
+            <ExternalLink className="w-3 h-3" />
+          </button>
+        )}
+      </div>
+
       {/* Compact Sandbox Sample Selector Bar */}
       <div className="bg-white rounded-xl border border-zinc-200/90 px-4 py-3.5 shadow-hairline flex flex-col 2xl:flex-row 2xl:items-center justify-between gap-3">
         <div className="flex items-start gap-3 min-w-0">
@@ -388,14 +434,14 @@ export function ToolsTab({ services = [], preselectedServiceId, lockedServiceId 
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-xs font-semibold text-zinc-900">
-                Thư viện công cụ mẫu (Sandbox Demo)
+                Mẫu minh họa Sandbox (Demo)
               </span>
               <span className="px-2 py-0.5 rounded-md bg-zinc-100 text-zinc-500 text-[10.5px] font-medium whitespace-nowrap">
-                Chỉ dùng để chạy thử · Không gắn vào Agent
+                Chỉ để chạy thử · Khi dùng thật thay bằng URL của bạn
               </span>
             </div>
             <p className="text-[11px] text-zinc-500 mt-0.5">
-              Chọn công cụ mẫu để xem cấu trúc JSON Schema hoặc bấm chạy thử dữ liệu thật
+              Xem thử cấu trúc một công cụ chuẩn hoặc bấm chạy thử dữ liệu giả lập
             </p>
           </div>
         </div>
@@ -404,11 +450,11 @@ export function ToolsTab({ services = [], preselectedServiceId, lockedServiceId 
         <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 shrink-0">
           <div className="relative flex-1 sm:w-80 lg:w-96 min-w-[220px]">
             <select
-              value={selectedSampleId}
+              value={currentSample?.id || ""}
               onChange={(e) => setSelectedSampleId(e.target.value)}
               className="w-full pl-3 pr-8 py-2 rounded-lg border border-zinc-200 bg-zinc-50/70 hover:bg-white text-xs font-medium text-zinc-700 focus:ring-2 focus:ring-blue-600/15 focus:border-blue-600 focus:bg-white outline-none transition-all cursor-pointer"
             >
-              {SAMPLE_TOOLS_LIST.map((item) => (
+              {visibleSamples.map((item) => (
                 <option key={item.id} value={item.id}>
                   [{item.method}] {item.label}
                 </option>
@@ -714,6 +760,7 @@ export function ToolsTab({ services = [], preselectedServiceId, lockedServiceId 
         isOpen={isToolModalOpen}
         onClose={() => setIsToolModalOpen(false)}
         serviceId={selectedServiceId}
+        serviceCode={activeService?.code || ""}
         editingTool={editingTool}
         initialTemplate={templateTool}
         onSuccess={fetchTools}

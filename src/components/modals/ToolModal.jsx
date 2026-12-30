@@ -11,6 +11,8 @@ import {
   Play,
   Info,
   Lock,
+  Sparkles,
+  AlertTriangle,
 } from "lucide-react";
 import { apiRequest } from "../../api/client";
 import { useToast } from "../../context/ToastContext";
@@ -20,6 +22,7 @@ export function ToolModal({
   isOpen,
   onClose,
   serviceId,
+  serviceCode = "",
   editingTool,
   initialTemplate,
   onSuccess,
@@ -43,6 +46,11 @@ export function ToolModal({
   ]);
   const [rawJsonSchema, setRawJsonSchema] = useState("");
   const [jsonError, setJsonError] = useState("");
+
+  // Quick Import JSON (from AI Agent output)
+  const [showJsonImport, setShowJsonImport] = useState(false);
+  const [importJsonText, setImportJsonText] = useState("");
+  const [importJsonError, setImportJsonError] = useState("");
 
   const [loading, setLoading] = useState(false);
   const { showToast } = useToast();
@@ -92,6 +100,9 @@ export function ToolModal({
   useEffect(() => {
     if (!isOpen) return;
     setJsonError("");
+    setShowJsonImport(false);
+    setImportJsonText("");
+    setImportJsonError("");
 
     const source = editingTool || initialTemplate;
     if (source) {
@@ -183,6 +194,71 @@ export function ToolModal({
     updated[index] = { ...updated[index], [field]: val };
     setHeadersList(updated);
   };
+
+  const handleApplyJsonImport = () => {
+    setImportJsonError("");
+    const cleaned = importJsonText
+      .trim()
+      .replace(/^```(?:json)?\s*/i, "")
+      .replace(/\s*```$/i, "")
+      .trim();
+
+    if (!cleaned) {
+      setImportJsonError("Vui lòng dán khối JSON cấu hình công cụ trước.");
+      return;
+    }
+
+    try {
+      const parsed = JSON.parse(cleaned);
+      const obj = Array.isArray(parsed) ? parsed[0] : parsed;
+      if (!obj || typeof obj !== "object") {
+        setImportJsonError("JSON phải là một đối tượng cấu hình công cụ ({ name, endpoint_url, ... }).");
+        return;
+      }
+
+      if (typeof obj.name === "string") setName(obj.name.trim());
+      if (typeof obj.description === "string") setDescription(obj.description.trim());
+      if (typeof obj.http_method === "string") {
+        const m = obj.http_method.trim().toUpperCase();
+        if (["GET", "POST", "PUT", "DELETE"].includes(m)) setHttpMethod(m);
+      }
+      if (typeof obj.endpoint_url === "string") setEndpointUrl(obj.endpoint_url.trim());
+      if (typeof obj.action_type === "string" && ["SYNC", "ASYNC_TICKET"].includes(obj.action_type)) {
+        setActionType(obj.action_type);
+      }
+      if (obj.parameters_schema && typeof obj.parameters_schema === "object") {
+        setRawJsonSchema(JSON.stringify(obj.parameters_schema, null, 2));
+        setParamsList(parseSchemaToVisual(obj.parameters_schema));
+      }
+      if (obj.headers && typeof obj.headers === "object") {
+        setHeadersList(
+          Object.entries(obj.headers).map(([key, value]) => ({
+            key: String(key),
+            value: String(value ?? ""),
+          }))
+        );
+        setUpdateHeaders(true);
+      }
+
+      setShowJsonImport(false);
+      setImportJsonText("");
+      showToast("Đã tự động điền toàn bộ biểu mẫu từ JSON! Hãy kiểm tra URL rồi bấm Lưu.", "success");
+    } catch {
+      setImportJsonError("JSON không đúng cú pháp. Hãy sao chép nguyên khối JSON từ AI Agent.");
+    }
+  };
+
+  const normalizedUrl = endpointUrl.trim().toLowerCase();
+  const isPlatformService = (serviceCode || "").trim().toLowerCase() === "syragent-agent";
+  const warnsSyragentHost =
+    !isSamplePreview &&
+    !isPlatformService &&
+    (normalizedUrl.includes("syragent-backend.onrender.com") ||
+      normalizedUrl.includes("/api/v1/sandbox/") ||
+      normalizedUrl.includes("/api/syragent"));
+  const warnsLocalhost =
+    !isSamplePreview &&
+    (normalizedUrl.includes("://localhost") || normalizedUrl.includes("://127.0.0.1"));
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -287,6 +363,51 @@ export function ToolModal({
             </p>
           </div>
         )}
+
+        {/* Quick JSON Import from AI Agent (Create mode only) */}
+        {!isSamplePreview && !isEdit && (
+          <div className="rounded-xl border border-blue-200/80 bg-blue-50/50 overflow-hidden">
+            <div className="px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-xs text-blue-950 font-semibold">
+                <Sparkles className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                <span>Đã có khối JSON cấu hình từ AI Agent?</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowJsonImport((v) => !v);
+                  setImportJsonError("");
+                }}
+                className="px-3 py-1 rounded-lg bg-white hover:bg-blue-50 border border-blue-200 text-blue-700 text-[11px] font-semibold cursor-pointer"
+              >
+                {showJsonImport ? "Đóng lại" : "Nhập nhanh từ JSON"}
+              </button>
+            </div>
+            {showJsonImport && (
+              <div className="px-4 pb-4 pt-1 space-y-2 border-t border-blue-100">
+                <textarea
+                  rows={5}
+                  value={importJsonText}
+                  onChange={(e) => setImportJsonText(e.target.value)}
+                  placeholder={`Dán khối JSON từ AI Agent, ví dụ:\n{\n  "name": "list_my_orders",\n  "description": "Tra cứu đơn hàng của khách đang đăng nhập",\n  "http_method": "GET",\n  "endpoint_url": "https://api.cuahang.vn/api/orders?customer_id={{$user_id}}",\n  "action_type": "SYNC",\n  "parameters_schema": { "type": "object", "properties": {}, "required": [] }\n}`}
+                  className="w-full p-2.5 rounded-lg border border-blue-200 bg-white font-mono text-[11px] outline-none focus:border-blue-600"
+                />
+                {importJsonError && (
+                  <p className="text-[11px] text-rose-600 font-medium">{importJsonError}</p>
+                )}
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    onClick={handleApplyJsonImport}
+                    className="px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold cursor-pointer"
+                  >
+                    Điền tự động vào biểu mẫu
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
         {/* 1. Name & Action Type */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className="sm:col-span-2">
@@ -367,17 +488,40 @@ export function ToolModal({
                 required
                 value={endpointUrl}
                 onChange={(e) => setEndpointUrl(e.target.value)}
-                placeholder="http://127.0.0.1:8000/api/orders/{order_id} hoặc https://api.congty.vn/v1/..."
+                placeholder="https://api.doanhnghiep.vn/api/orders?customer_id={{$user_id}}"
                 className="w-full pl-8 pr-3.5 py-2 rounded-lg border border-zinc-300 text-xs font-mono focus:ring-2 focus:ring-blue-600/15 focus:border-blue-600 outline-none"
               />
             </div>
           </div>
+
+          {warnsSyragentHost && (
+            <div className="mt-2 p-2.5 rounded-lg bg-amber-50 border border-amber-300 text-[11px] text-amber-900 flex items-start gap-2 leading-relaxed">
+              <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+              <span>
+                <strong>Cảnh báo Endpoint:</strong> Ô này phải là URL API nghiệp vụ trên{" "}
+                <strong>máy chủ doanh nghiệp của bạn</strong> (VD:{" "}
+                <code className="font-mono">https://api.cuahang.vn/api/orders?customer_id={"{{$user_id}}"}</code>
+                ), không phải máy chủ Syragent hay đường dẫn sandbox.
+              </span>
+            </div>
+          )}
+
+          {warnsLocalhost && (
+            <div className="mt-2 p-2.5 rounded-lg bg-amber-50/80 border border-amber-200 text-[11px] text-amber-900 flex items-start gap-2 leading-relaxed">
+              <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+              <span>
+                Máy chủ Syragent trên production (Render) không gọi được vào{" "}
+                <code className="font-mono">localhost</code> / <code className="font-mono">127.0.0.1</code>. Khi chạy thật, hãy dùng URL HTTPS công khai (hoặc tunnel như ngrok/cloudflared).
+              </span>
+            </div>
+          )}
+
           <p className="text-[11px] text-zinc-500 mt-1.5 flex items-start gap-1.5 leading-relaxed">
             <Info className="w-3.5 h-3.5 text-zinc-400 shrink-0 mt-0.5" />
             <span>
-              Hỗ trợ Public Domain (và IP Private/Localhost ở môi trường phát triển). Dùng{" "}
+              Nhập URL HTTPS công khai của API doanh nghiệp bạn. Dùng{" "}
               <code className="px-1 py-0.5 rounded bg-zinc-100 font-mono text-zinc-700">{"{tên_biến}"}</code>{" "}
-              để truyền tham số trên URL.
+              để truyền tham số do khách hỏi trên URL.
             </span>
           </p>
           <div className="mt-2 p-2.5 rounded-lg bg-zinc-50 border border-zinc-200/90 text-[10.5px] text-zinc-600 leading-relaxed">

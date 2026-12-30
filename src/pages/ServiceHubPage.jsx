@@ -458,7 +458,12 @@ export function ServiceHubPage({
         isOpen={isCreateServiceOpen}
         onClose={() => setIsCreateServiceOpen(false)}
         editingService={null}
-        onSuccess={() => fetchHubData(true)}
+        onSuccess={(created) => {
+          fetchHubData(true);
+          if (created?.code) {
+            onOpenService?.(created.code, "overview");
+          }
+        }}
       />
 
       <UserModal

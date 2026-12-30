@@ -136,7 +136,7 @@ function RootContent() {
   if (lowerPath === "/docs" || lowerPath.startsWith("/docs/")) {
     const docSlug = lowerPath.startsWith("/docs/")
       ? lowerPath.slice("/docs/".length)
-      : "quickstart";
+      : "overview";
     return (
       <Suspense fallback={<RouteLoadingFallback label="Đang mở tài liệu tích hợp..." />}>
         <DocsPage

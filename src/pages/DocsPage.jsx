@@ -5,6 +5,7 @@ import {
   ArrowRight,
   BookOpen,
   Check,
+  Compass,
   Copy,
   Download,
   ExternalLink,
@@ -32,6 +33,7 @@ import {
 } from "../utils/docsHelpers";
 
 const DOC_ICONS = {
+  overview: Compass,
   quickstart: BookOpen,
   "identity-verification": KeyRound,
   "tools-zero-trust": Wrench,
@@ -47,7 +49,7 @@ function readInitialSearchParams() {
 }
 
 export function DocsPage({
-  slug = "quickstart",
+  slug = "overview",
   isAuthenticated = false,
   onSelectSlug,
   onGoToLanding,
@@ -55,7 +57,7 @@ export function DocsPage({
   onLogin,
 }) {
   const { showToast } = useToast();
-  const activeSlug = VALID_DOC_SLUGS.has(slug) ? slug : "quickstart";
+  const activeSlug = VALID_DOC_SLUGS.has(slug) ? slug : "overview";
 
   const initial = useMemo(readInitialSearchParams, []);
   const [serviceCodeInput, setServiceCodeInput] = useState(initial.service);

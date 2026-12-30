@@ -7,6 +7,11 @@
 
 export const DEFAULT_DOC_PAGES = [
   {
+    slug: "overview",
+    title: "Tổng quan: Syragent là gì & Cách dùng",
+    summary: "Kiến trúc 2 máy chủ, lộ trình 5 bước và quy tắc tích hợp chuẩn",
+  },
+  {
     slug: "quickstart",
     title: "Bắt đầu nhanh (Mức 1)",
     summary: "Nhúng Chat Widget trả lời từ Kho tri thức RAG, không cần code backend",
@@ -18,8 +23,8 @@ export const DEFAULT_DOC_PAGES = [
   },
   {
     slug: "tools-zero-trust",
-    title: "Công cụ Zero-Trust & HMAC",
-    summary: "Biến {{$user_id}}, header X-Syragent-* và xác minh chữ ký chống IDOR",
+    title: "Công cụ gọi API doanh nghiệp",
+    summary: "Endpoint API doanh nghiệp, biến {{$user_id}}, xác minh HMAC & mẫu JSON",
   },
   {
     slug: "troubleshooting",
@@ -78,12 +83,12 @@ export function buildAgentPrompt({ apiBase, serviceCode, level = 2 }) {
   const levelNote =
     lvl === 1
       ? "Mức 1 (chỉ nhúng Chat Widget + RAG, không cần sửa backend)"
-      : "Mức 2 (nhúng Chat Widget + tạo route ký JWT HS256 ở backend + gắn identify/onTokenExpired/logout ở frontend + xác minh HMAC trên API cá nhân)";
+      : "Mức 2 (nhúng Chat Widget + tạo route auth ký JWT HS256 ở backend + gắn identify/onTokenExpired/logout ở frontend + gắn xác minh HMAC lên các API nghiệp vụ sẵn có của dự án và xuất JSON khai báo Tool trỏ vào URL công khai của chính dự án này)";
 
   return [
     `Hãy đọc tài liệu tích hợp Syragent tại: ${llmsFullUrl}`,
     `Sau đó tích hợp Syragent vào dự án hiện tại ${codeNote} theo ${levelNote}.`,
-    `Quy tắc bảo mật: lấy SYRAGENT_IDENTITY_SECRET từ biến môi trường backend (KHÔNG hardcode vào code frontend hay git). Kiểm tra lại luồng sau khi cài xong.`,
+    `Quy tắc bắt buộc: đọc SYRAGENT_IDENTITY_SECRET từ biến môi trường backend (KHÔNG hardcode vào frontend/git); Endpoint của Tool phải trỏ vào API nghiệp vụ thật của dự án hiện tại (KHÔNG trỏ về máy chủ Syragent). Kiểm tra lại luồng sau khi cài xong.`,
   ].join("\n");
 }
 
