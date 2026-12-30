@@ -84,47 +84,53 @@ export function AuthProvider({ children }) {
     return () => window.removeEventListener("auth:unauthorized", handleUnauthorized);
   }, [fetchProfile, showToast]);
 
-  const login = async (email, password) => {
-    const res = await apiRequest("/api/v1/auth/login", {
-      method: "POST",
-      json: { email, password },
-    });
+  const login = useCallback(
+    async (email, password) => {
+      const res = await apiRequest("/api/v1/auth/login", {
+        method: "POST",
+        json: { email, password },
+      });
 
-    if (res?.access_token) {
-      unauthorizedNotifiedRef.current = false;
-      setAuthSession(res.access_token, res.user || null);
-      if (res.user) setUser(res.user);
-      const profile = (await fetchProfile()) || res.user;
-      const displayName = profile?.full_name || profile?.email || email;
-      showToast(`Chào mừng ${displayName} trở lại!`, "success");
-      return true;
-    }
-    return false;
-  };
+      if (res?.access_token) {
+        unauthorizedNotifiedRef.current = false;
+        setAuthSession(res.access_token, res.user || null);
+        if (res.user) setUser(res.user);
+        const profile = (await fetchProfile()) || res.user;
+        const displayName = profile?.full_name || profile?.email || email;
+        showToast(`Chào mừng ${displayName} trở lại!`, "success");
+        return true;
+      }
+      return false;
+    },
+    [fetchProfile, showToast]
+  );
 
-  const register = async ({ full_name, email, password, company_name }) => {
-    const res = await apiRequest("/api/v1/auth/register", {
-      method: "POST",
-      json: { full_name, email, password, company_name },
-    });
+  const register = useCallback(
+    async ({ full_name, email, password, company_name }) => {
+      const res = await apiRequest("/api/v1/auth/register", {
+        method: "POST",
+        json: { full_name, email, password, company_name },
+      });
 
-    if (res?.access_token) {
-      unauthorizedNotifiedRef.current = false;
-      setAuthSession(res.access_token, res.user || null);
-      if (res.user) setUser(res.user);
-      await fetchProfile();
-      showToast(`Đăng ký thành công! Chào mừng công ty ${company_name}.`, "success");
-      return true;
-    }
-    return false;
-  };
+      if (res?.access_token) {
+        unauthorizedNotifiedRef.current = false;
+        setAuthSession(res.access_token, res.user || null);
+        if (res.user) setUser(res.user);
+        await fetchProfile();
+        showToast(`Đăng ký thành công! Chào mừng công ty ${company_name}.`, "success");
+        return true;
+      }
+      return false;
+    },
+    [fetchProfile, showToast]
+  );
 
-  const logout = () => {
+  const logout = useCallback(() => {
     clearAuthSession();
     setUser(null);
     setCompany(null);
     showToast("Đã đăng xuất khỏi hệ thống.", "info");
-  };
+  }, [showToast]);
 
   const isSuperAdmin = user?.role === "SUPER_ADMIN";
   const permissions = useMemo(() => user?.permissions || [], [user]);
@@ -168,28 +174,41 @@ export function AuthProvider({ children }) {
     [user]
   );
 
-  return (
-    <AuthContext.Provider
-      value={{
-        user,
-        company,
-        loading,
-        login,
-        register,
-        logout,
-        refreshUser: fetchProfile,
-        isAuthenticated: !!user,
-        isSuperAdmin,
-        permissions,
-        hasPermission,
-        hasAnyPermission,
-        hasAllPermissions,
-        canAccessService,
-      }}
-    >
-      {children}
-    </AuthContext.Provider>
+  const contextValue = useMemo(
+    () => ({
+      user,
+      company,
+      loading,
+      login,
+      register,
+      logout,
+      refreshUser: fetchProfile,
+      isAuthenticated: !!user,
+      isSuperAdmin,
+      permissions,
+      hasPermission,
+      hasAnyPermission,
+      hasAllPermissions,
+      canAccessService,
+    }),
+    [
+      user,
+      company,
+      loading,
+      login,
+      register,
+      logout,
+      fetchProfile,
+      isSuperAdmin,
+      permissions,
+      hasPermission,
+      hasAnyPermission,
+      hasAllPermissions,
+      canAccessService,
+    ]
   );
+
+  return <AuthContext.Provider value={contextValue}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth() {

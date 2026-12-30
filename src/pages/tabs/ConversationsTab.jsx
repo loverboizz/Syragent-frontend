@@ -4,19 +4,16 @@ import {
   Search,
   Filter,
   CheckCircle2,
-  Clock,
   AlertCircle,
   Trash2,
   RefreshCw,
   Bot,
   User,
-  ExternalLink,
   BookOpen,
   ChevronRight,
   ChevronDown,
   Wrench,
   ShieldAlert,
-  Check,
   ThumbsUp,
   ThumbsDown,
   BookmarkPlus,
@@ -238,7 +235,7 @@ export function ConversationsTab({ services = [], preselectedServiceId = null, o
     if (!selectedSessionId || updatingStatus) return;
     setUpdatingStatus(true);
     try {
-      const updated = await apiRequest(`/api/v1/conversations/${selectedSessionId}`, {
+      await apiRequest(`/api/v1/conversations/${selectedSessionId}`, {
         method: "PATCH",
         json: { status: newStatus },
       });
@@ -331,7 +328,7 @@ export function ConversationsTab({ services = [], preselectedServiceId = null, o
   return (
     <div className="h-[calc(100vh-8.5rem)] flex flex-col space-y-4">
       {/* 1. Control & Filter Bar */}
-      <div className="bg-white p-4 rounded-xl border border-zinc-200/90 shadow-xs flex flex-wrap items-center justify-between gap-3 shrink-0">
+      <div className="bg-white p-4 rounded-xl border border-zinc-200/90 shadow-hairline flex flex-wrap items-center justify-between gap-3 shrink-0">
         <div className="flex flex-wrap items-center gap-3 flex-1">
           {/* Search Box */}
           <div className="relative min-w-[220px] max-w-sm flex-1">
@@ -374,7 +371,7 @@ export function ConversationsTab({ services = [], preselectedServiceId = null, o
                 key={st.id}
                 onClick={() => setSelectedStatus(st.id)}
                 className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all ${selectedStatus === st.id
-                    ? "bg-white text-zinc-950 shadow-xs"
+                    ? "bg-white text-zinc-950 shadow-hairline"
                     : "text-zinc-500 hover:text-zinc-900"
                   }`}
               >
@@ -399,7 +396,7 @@ export function ConversationsTab({ services = [], preselectedServiceId = null, o
       {/* 2. Main Master-Detail View */}
       <div className="flex-1 min-h-0 grid grid-cols-12 gap-4">
         {/* Left Column: Conversation List */}
-        <div className="col-span-12 lg:col-span-4 bg-white rounded-xl border border-zinc-200/90 shadow-xs flex flex-col overflow-hidden">
+        <div className="col-span-12 lg:col-span-4 bg-white rounded-xl border border-zinc-200/90 shadow-hairline flex flex-col overflow-hidden">
           <div className="px-4 py-3 border-b border-zinc-100 flex items-center justify-between bg-zinc-50/50">
             <span className="text-xs font-bold uppercase tracking-wider text-zinc-500">
               Hội Thoại ({conversations.length})
@@ -428,7 +425,7 @@ export function ConversationsTab({ services = [], preselectedServiceId = null, o
                     key={item.id}
                     onClick={() => setSelectedSessionId(item.id)}
                     className={`p-3.5 cursor-pointer transition-all ${isSelected
-                        ? "bg-blue-50/70 border-l-4 border-l-sky-600 shadow-xs"
+                        ? "bg-blue-50/70 border-l-4 border-l-sky-600 shadow-hairline"
                         : "hover:bg-zinc-50 border-l-4 border-l-transparent"
                       }`}
                   >
@@ -482,7 +479,7 @@ export function ConversationsTab({ services = [], preselectedServiceId = null, o
         </div>
 
         {/* Right Column: Detailed Transcript */}
-        <div className="col-span-12 lg:col-span-8 bg-white rounded-xl border border-zinc-200/90 shadow-xs flex flex-col overflow-hidden">
+        <div className="col-span-12 lg:col-span-8 bg-white rounded-xl border border-zinc-200/90 shadow-hairline flex flex-col overflow-hidden">
           {!selectedSessionId ? (
             <div className="flex-1 flex flex-col items-center justify-center p-8 text-center text-zinc-400">
               <MessagesSquare className="w-12 h-12 text-slate-300 stroke-[1.5] mb-3" />
@@ -534,7 +531,7 @@ export function ConversationsTab({ services = [], preselectedServiceId = null, o
 
                 {/* Status Switcher & Delete Action */}
                 <div className="flex items-center gap-2">
-                  <div className="flex items-center bg-white border border-zinc-200 rounded-xl p-0.5 shadow-2xs">
+                  <div className="flex items-center bg-white border border-zinc-200 rounded-xl p-0.5 shadow-hairline">
                     <button
                       onClick={() => canUpdateConversation && handleUpdateStatus("active")}
                       disabled={updatingStatus || !canUpdateConversation}
@@ -598,7 +595,7 @@ export function ConversationsTab({ services = [], preselectedServiceId = null, o
                       >
                         {/* Avatar */}
                         <div
-                          className={`w-7 h-7 rounded-lg shrink-0 flex items-center justify-center text-xs shadow-2xs ${isUser
+                          className={`w-7 h-7 rounded-lg shrink-0 flex items-center justify-center text-xs shadow-hairline ${isUser
                               ? "bg-blue-600 text-white"
                               : "bg-slate-800 text-sky-400 border border-slate-700"
                             }`}
@@ -609,7 +606,7 @@ export function ConversationsTab({ services = [], preselectedServiceId = null, o
                         {/* Bubble */}
                         <div className="space-y-1.5">
                           <div
-                            className={`p-3.5 rounded-2xl text-xs leading-relaxed shadow-xs ${isUser
+                            className={`p-3.5 rounded-2xl text-xs leading-relaxed shadow-hairline ${isUser
                                 ? "bg-blue-600 text-white rounded-tr-none"
                                 : "bg-white text-zinc-900 border border-zinc-200 rounded-tl-none"
                               }`}
@@ -836,7 +833,7 @@ export function ConversationsTab({ services = [], preselectedServiceId = null, o
 
       {/* Delete Confirmation Modal */}
       {showDeleteConfirm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 backdrop-blur-xs p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 backdrop-blur-[2px] p-4">
           <div className="bg-white rounded-xl border border-zinc-200/90 p-6 max-w-sm w-full shadow-xl space-y-4">
             <div className="flex items-center gap-3 text-rose-600">
               <div className="w-10 h-10 rounded-xl bg-rose-50 flex items-center justify-center shrink-0">
@@ -861,7 +858,7 @@ export function ConversationsTab({ services = [], preselectedServiceId = null, o
               <button
                 onClick={handleDeleteConversation}
                 disabled={isDeleting}
-                className="px-4 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shadow-xs disabled:opacity-50"
+                className="px-4 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shadow-sm disabled:opacity-50"
               >
                 {isDeleting ? "Đang xóa..." : "Xác nhận xóa"}
               </button>

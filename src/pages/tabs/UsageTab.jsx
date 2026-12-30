@@ -1,8 +1,7 @@
-import React, { useState, useEffect, useCallback, useMemo } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import {
   Activity,
   AlertTriangle,
-  BarChart3,
   CheckCircle2,
   Clock,
   Cpu,
@@ -23,6 +22,7 @@ import { apiRequest, API_BASE_URL, getToken } from "../../api/client";
 import { useAuth } from "../../context/AuthContext";
 import { useToast } from "../../context/ToastContext";
 import { ModalShell } from "../../components/ui/ModalShell";
+import { UsageTimeseriesChart } from "../../components/usage/UsageTimeseriesChart";
 
 const PLAN_PRESETS = {
   STARTER: { label: "Starter", tokens: 1_000_000, requests: 5_000 },
@@ -62,13 +62,6 @@ function formatUsd(val) {
   return `$${num.toFixed(4)}`;
 }
 
-function formatShortDate(isoDate) {
-  if (!isoDate) return "";
-  const parts = isoDate.split("-");
-  if (parts.length !== 3) return isoDate;
-  return `${parts[2]}/${parts[1]}`;
-}
-
 function formatDateTime(isoStr) {
   if (!isoStr) return "—";
   try {
@@ -97,7 +90,6 @@ export function UsageTab({ services = [] }) {
   const [days, setDays] = useState(30);
   const [selectedServiceId, setSelectedServiceId] = useState("");
   const [chartMetric, setChartMetric] = useState("tokens"); // "tokens" | "requests" | "cost"
-  const [hoveredIdx, setHoveredIdx] = useState(null);
 
   // Logs filters & pagination
   const [logOperation, setLogOperation] = useState("");
@@ -242,20 +234,38 @@ export function UsageTab({ services = [] }) {
     e.preventDefault();
     setSavingQuota(true);
     try {
-      const service_quotas = Object.entries(quotaForm.service_limits).map(([service_id, val]) => {
+      const service_quotas = [];
+      for (const [service_id, val] of Object.entries(quotaForm.service_limits)) {
         const trimmed = String(val || "").trim();
-        return {
-          service_id,
-          monthly_token_limit: trimmed ? parseInt(trimmed, 10) : null,
-        };
-      });
+        if (!trimmed) {
+          service_quotas.push({ service_id, monthly_token_limit: null });
+        } else {
+          const parsed = Number.parseInt(trimmed, 10);
+          if (!Number.isFinite(parsed) || parsed < 0) {
+            throw new Error("Hạn mức token riêng của dịch vụ phải là số nguyên không âm.");
+          }
+          service_quotas.push({ service_id, monthly_token_limit: parsed });
+        }
+      }
 
       const payload = { service_quotas };
       if (canEditCompanyQuota) {
+        const tokenLimit = Number.parseInt(String(quotaForm.monthly_token_limit), 10);
+        const reqLimit = Number.parseInt(String(quotaForm.monthly_request_limit), 10);
+        const warnPct = Number.parseInt(String(quotaForm.warning_threshold_pct), 10);
+        if (!Number.isFinite(tokenLimit) || tokenLimit < 0) {
+          throw new Error("Hạn mức token tháng phải là số nguyên không âm.");
+        }
+        if (!Number.isFinite(reqLimit) || reqLimit < 0) {
+          throw new Error("Hạn mức lượt gọi tháng phải là số nguyên không âm.");
+        }
+        if (!Number.isFinite(warnPct) || warnPct < 1 || warnPct > 100) {
+          throw new Error("Ngưỡng cảnh báo phải nằm trong khoảng 1% đến 100%.");
+        }
         payload.plan_name = quotaForm.plan_name;
-        payload.monthly_token_limit = parseInt(String(quotaForm.monthly_token_limit), 10);
-        payload.monthly_request_limit = parseInt(String(quotaForm.monthly_request_limit), 10);
-        payload.warning_threshold_pct = parseInt(String(quotaForm.warning_threshold_pct), 10);
+        payload.monthly_token_limit = tokenLimit;
+        payload.monthly_request_limit = reqLimit;
+        payload.warning_threshold_pct = warnPct;
         payload.enforcement_mode = quotaForm.enforcement_mode;
       }
 
@@ -303,24 +313,6 @@ export function UsageTab({ services = [] }) {
       setExporting(false);
     }
   };
-
-  // Chart derived metrics
-  const chartData = useMemo(() => {
-    return (timeseries || []).map((pt) => {
-      const value =
-        chartMetric === "requests"
-          ? pt.requests
-          : chartMetric === "cost"
-          ? pt.estimated_cost_usd
-          : pt.total_tokens;
-      return { ...pt, value };
-    });
-  }, [timeseries, chartMetric]);
-
-  const maxChartVal = useMemo(() => {
-    const m = Math.max(...chartData.map((d) => d.value), 0);
-    return m > 0 ? m : 1;
-  }, [chartData]);
 
   const totalLogPages = Math.max(1, Math.ceil((logsPage.total || 0) / LOG_PAGE_SIZE));
 
@@ -616,130 +608,18 @@ export function UsageTab({ services = [] }) {
         </div>
       </div>
 
-      {/* 4. Daily Time-Series Bar Chart */}
-      <div className="bg-white rounded-2xl border border-slate-200/90 p-6 shadow-xs">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
-          <div>
-            <h3 className="text-sm font-bold text-slate-800 flex items-center gap-2">
-              <BarChart3 className="w-4 h-4 text-sky-600" />
-              <span>Biểu đồ tiêu thụ theo ngày ({days} ngày qua)</span>
-            </h3>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Di chuột vào từng cột để xem chi tiết Prompt/Completion tokens, số lượt gọi và chi phí.
-            </p>
-          </div>
-
-          <div className="inline-flex bg-slate-100 p-1 rounded-xl self-start">
-            {[
-              { id: "tokens", label: "Tokens" },
-              { id: "requests", label: "Lượt gọi" },
-              { id: "cost", label: "Chi phí ($)" },
-            ].map((m) => (
-              <button
-                key={m.id}
-                onClick={() => setChartMetric(m.id)}
-                className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                  chartMetric === m.id
-                    ? "bg-white text-sky-700 shadow-xs"
-                    : "text-slate-600 hover:text-slate-900"
-                }`}
-              >
-                {m.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Hover Summary Strip */}
-        <div className="h-7 mb-2 flex items-center justify-between text-xs bg-slate-50 rounded-lg px-3 border border-slate-100">
-          {hoveredIdx !== null && chartData[hoveredIdx] ? (
-            <div className="flex flex-wrap items-center gap-4 text-slate-700">
-              <span className="font-bold text-slate-900">
-                Ngày {formatShortDate(chartData[hoveredIdx].date)}
-              </span>
-              <span>
-                Tokens: <strong>{formatNumber(chartData[hoveredIdx].total_tokens)}</strong>{" "}
-                <span className="text-slate-400">
-                  (In {formatCompact(chartData[hoveredIdx].prompt_tokens)} / Out {formatCompact(chartData[hoveredIdx].completion_tokens)})
-                </span>
-              </span>
-              <span>
-                Lượt gọi: <strong>{formatNumber(chartData[hoveredIdx].requests)}</strong>
-              </span>
-              <span>
-                Chi phí: <strong className="text-emerald-700">{formatUsd(chartData[hoveredIdx].estimated_cost_usd)}</strong>
-              </span>
-            </div>
-          ) : (
-            <span className="text-slate-400">
-              Đỉnh cao nhất:{" "}
-              <strong className="text-slate-600">
-                {chartMetric === "cost"
-                  ? formatUsd(Math.max(...chartData.map((d) => d.value), 0))
-                  : formatNumber(Math.max(...chartData.map((d) => d.value), 0))}
-              </strong>
-            </span>
-          )}
-        </div>
-
-        {/* Pure Tailwind/CSS Bar Chart */}
-        <div className="relative h-56 pt-4 pb-6 border-b border-slate-200">
-          {/* Grid lines */}
-          <div className="absolute inset-x-0 top-4 bottom-6 flex flex-col justify-between pointer-events-none">
-            {[0, 1, 2, 3].map((i) => (
-              <div key={i} className="w-full border-t border-dashed border-slate-200/80" />
-            ))}
-          </div>
-
-          <div className="relative h-full flex items-end gap-1 sm:gap-1.5 z-10">
-            {chartData.map((pt, idx) => {
-              const heightPct = pt.value > 0 ? Math.max(4, (pt.value / maxChartVal) * 100) : 0;
-              const isHovered = hoveredIdx === idx;
-              const showLabel =
-                days <= 7 ||
-                idx === 0 ||
-                idx === chartData.length - 1 ||
-                idx % Math.ceil(chartData.length / 8) === 0;
-
-              return (
-                <div
-                  key={pt.date}
-                  onMouseEnter={() => setHoveredIdx(idx)}
-                  onMouseLeave={() => setHoveredIdx(null)}
-                  className="flex-1 h-full flex flex-col justify-end items-center group cursor-pointer relative"
-                >
-                  <div className="w-full h-full flex items-end justify-center">
-                    <div
-                      className={`w-full max-w-[26px] rounded-t-md transition-all duration-200 ${
-                        pt.value === 0
-                          ? "bg-slate-200/60 h-[2px]"
-                          : isHovered
-                          ? "bg-sky-600 shadow-sm"
-                          : chartMetric === "cost"
-                          ? "bg-emerald-500/85 group-hover:bg-emerald-600"
-                          : chartMetric === "requests"
-                          ? "bg-indigo-500/85 group-hover:bg-indigo-600"
-                          : "bg-sky-500/85 group-hover:bg-sky-600"
-                      }`}
-                      style={pt.value > 0 ? { height: `${heightPct}%` } : undefined}
-                    />
-                  </div>
-                  {showLabel && (
-                    <span className="absolute -bottom-5 text-[10px] text-slate-400 font-mono whitespace-nowrap">
-                      {formatShortDate(pt.date)}
-                    </span>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      </div>
+      {/* 4. Daily Time-Series Bar Chart (Isolated Memoized Component) */}
+      <UsageTimeseriesChart
+        timeseries={timeseries}
+        days={days}
+        chartMetric={chartMetric}
+        onChangeMetric={setChartMetric}
+      />
 
       {/* 5. Breakdown Grid: By Model & By Service */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Breakdown by Model */}
-        <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs">
+        <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-hairline">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-sm font-bold text-slate-800 flex items-center gap-2">
               <Cpu className="w-4 h-4 text-indigo-600" />
@@ -793,7 +673,7 @@ export function UsageTab({ services = [] }) {
         </div>
 
         {/* Breakdown by Service */}
-        <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs">
+        <div className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-hairline">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-sm font-bold text-slate-800 flex items-center gap-2">
               <Layers className="w-4 h-4 text-sky-600" />
@@ -863,7 +743,7 @@ export function UsageTab({ services = [] }) {
       </div>
 
       {/* 6. Usage Audit Logs Table */}
-      <div className="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
+      <div className="bg-white rounded-2xl border border-slate-200/90 shadow-hairline overflow-hidden">
         <div className="p-5 border-b border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h3 className="text-sm font-bold text-slate-800">Nhật ký sử dụng AI chi tiết (Audit Log)</h3>

@@ -6,8 +6,6 @@ import {
   ShieldCheck,
   Code2,
   Sliders,
-  Zap,
-  Clock,
   Globe,
   AlertCircle,
   Play,
@@ -113,7 +111,7 @@ export function ToolModal({
         setUpdateHeaders(true);
       } else {
         setHeadersList([]);
-        setUpdateHeaders(!Boolean(editingTool && editingTool.has_headers));
+        setUpdateHeaders(!(editingTool && editingTool.has_headers));
       }
     } else {
       setName("");
@@ -147,7 +145,7 @@ export function ToolModal({
         setParamsList(parseSchemaToVisual(parsed));
         setJsonError("");
         setSchemaMode("visual");
-      } catch (e) {
+      } catch {
         setJsonError("JSON không hợp lệ. Vui lòng sửa lỗi cú pháp trước khi chuyển sang chế độ trực quan.");
       }
     }
@@ -202,7 +200,7 @@ export function ToolModal({
     } else {
       try {
         finalSchema = rawJsonSchema.trim() ? JSON.parse(rawJsonSchema) : { type: "object", properties: {} };
-      } catch (err) {
+      } catch {
         setJsonError("JSON Schema không đúng cú pháp JSON.");
         return;
       }
@@ -437,7 +435,7 @@ export function ToolModal({
                 paramsList.map((param, idx) => (
                   <div
                     key={idx}
-                    className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-white p-2.5 rounded-xl border border-slate-200/90 shadow-2xs"
+                    className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center bg-white p-2.5 rounded-xl border border-slate-200/90 shadow-hairline"
                   >
                     <div className="sm:col-span-3">
                       <input
@@ -495,7 +493,7 @@ export function ToolModal({
               <button
                 type="button"
                 onClick={handleAddParam}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-sky-50 text-sky-700 border border-slate-200/90 text-xs font-semibold transition-colors shadow-2xs"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-sky-50 text-sky-700 border border-slate-200/90 text-xs font-semibold transition-colors shadow-hairline"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>Thêm Tham Số</span>

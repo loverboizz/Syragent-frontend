@@ -20,6 +20,18 @@ export default defineConfig({
         target: 'http://localhost:8000',
         changeOrigin: true,
       },
+      '/llms.txt': {
+        target: 'http://localhost:8000',
+        changeOrigin: true,
+      },
+      '/llms-full.txt': {
+        target: 'http://localhost:8000',
+        changeOrigin: true,
+      },
+      '/docs': {
+        target: 'http://localhost:8000',
+        changeOrigin: true,
+      },
     },
   },
 })

@@ -1,22 +1,56 @@
-import React, { useState, useEffect, useRef, useMemo, useCallback } from "react";
+import React, { useState, useEffect, useRef, useMemo, useCallback, lazy, Suspense } from "react";
 import { Sidebar } from "../components/layout/Sidebar";
 import { Header } from "../components/layout/Header";
-import { OverviewTab } from "./tabs/OverviewTab";
-import { ServicesTab } from "./tabs/ServicesTab";
-import { SetupCenterTab } from "./tabs/SetupCenterTab";
-import { ConversationsTab } from "./tabs/ConversationsTab";
-import { WidgetCustomizerTab } from "./tabs/WidgetCustomizerTab";
-import { AgentConfigTab } from "./tabs/AgentConfigTab";
-import { ToolsTab } from "./tabs/ToolsTab";
-import { KnowledgeTab } from "./tabs/KnowledgeTab";
-import { UsageTab } from "./tabs/UsageTab";
-import { UsersTab } from "./tabs/UsersTab";
-
 import { ServiceModal } from "../components/modals/ServiceModal";
 import { EmbedModal } from "../components/modals/EmbedModal";
 import { UserModal } from "../components/modals/UserModal";
 import { apiRequest } from "../api/client";
 import { useAuth, SERVICE_ACCESS_PERMISSIONS } from "../context/AuthContext";
+
+const OverviewTab = lazy(() =>
+  import("./tabs/OverviewTab").then((m) => ({ default: m.OverviewTab }))
+);
+const ServicesTab = lazy(() =>
+  import("./tabs/ServicesTab").then((m) => ({ default: m.ServicesTab }))
+);
+const SetupCenterTab = lazy(() =>
+  import("./tabs/SetupCenterTab").then((m) => ({ default: m.SetupCenterTab }))
+);
+const ConversationsTab = lazy(() =>
+  import("./tabs/ConversationsTab").then((m) => ({ default: m.ConversationsTab }))
+);
+const WidgetCustomizerTab = lazy(() =>
+  import("./tabs/WidgetCustomizerTab").then((m) => ({ default: m.WidgetCustomizerTab }))
+);
+const AgentConfigTab = lazy(() =>
+  import("./tabs/AgentConfigTab").then((m) => ({ default: m.AgentConfigTab }))
+);
+const ToolsTab = lazy(() =>
+  import("./tabs/ToolsTab").then((m) => ({ default: m.ToolsTab }))
+);
+const KnowledgeTab = lazy(() =>
+  import("./tabs/KnowledgeTab").then((m) => ({ default: m.KnowledgeTab }))
+);
+const UsageTab = lazy(() =>
+  import("./tabs/UsageTab").then((m) => ({ default: m.UsageTab }))
+);
+const UsersTab = lazy(() =>
+  import("./tabs/UsersTab").then((m) => ({ default: m.UsersTab }))
+);
+
+function TabLoadingFallback() {
+  return (
+    <div className="max-w-7xl mx-auto space-y-4 animate-pulse">
+      <div className="h-24 rounded-xl bg-white border border-zinc-200/80" />
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="h-32 rounded-xl bg-white border border-zinc-200/80" />
+        <div className="h-32 rounded-xl bg-white border border-zinc-200/80" />
+        <div className="h-32 rounded-xl bg-white border border-zinc-200/80" />
+      </div>
+      <div className="h-64 rounded-xl bg-white border border-zinc-200/80" />
+    </div>
+  );
+}
 
 export function DashboardPage({ onGoToLanding }) {
   const { hasPermission, hasAnyPermission, refreshUser } = useAuth();
@@ -72,7 +106,7 @@ export function DashboardPage({ onGoToLanding }) {
       usage: hasAnyPermission("usage:read", "usage:manage"),
       users: hasAnyPermission("user:read", "user:create", "user:update", "user:delete"),
     }),
-    [hasAnyPermission]
+    [hasPermission, hasAnyPermission]
   );
 
   // Reset main viewport scroll to top when switching tabs
@@ -90,36 +124,39 @@ export function DashboardPage({ onGoToLanding }) {
   }, [activeTab, allowedTabs]);
 
   // Fetch Services and Stats concurrently (and sync latest user permissions on manual refresh)
-  const fetchData = async (silent = false, syncProfile = false) => {
-    if (silent) {
-      setIsRefreshing(true);
-    } else {
-      setLoadingData(true);
-    }
-
-    try {
-      if (syncProfile) {
-        await refreshUser();
+  const fetchData = useCallback(
+    async (silent = false, syncProfile = false) => {
+      if (silent) {
+        setIsRefreshing(true);
+      } else {
+        setLoadingData(true);
       }
-      const [srvData, statsData] = await Promise.all([
-        canListServices ? apiRequest("/api/v1/services/").catch(() => []) : Promise.resolve([]),
-        apiRequest("/api/v1/services/stats").catch(() => null),
-      ]);
-      setServices(srvData || []);
-      if (statsData) setStats(statsData);
-      lastFetchTimeRef.current = Date.now();
-    } catch (err) {
-      console.error("Failed to load dashboard data:", err);
-    } finally {
-      setLoadingData(false);
-      setIsRefreshing(false);
-    }
-  };
+
+      try {
+        if (syncProfile) {
+          await refreshUser();
+        }
+        const [srvData, statsData] = await Promise.all([
+          canListServices ? apiRequest("/api/v1/services/").catch(() => []) : Promise.resolve([]),
+          apiRequest("/api/v1/services/stats").catch(() => null),
+        ]);
+        setServices(srvData || []);
+        if (statsData) setStats(statsData);
+        lastFetchTimeRef.current = Date.now();
+      } catch (err) {
+        console.error("Failed to load dashboard data:", err);
+      } finally {
+        setLoadingData(false);
+        setIsRefreshing(false);
+      }
+    },
+    [canListServices, refreshUser]
+  );
 
   // Initial fetch on mount or when service access permission changes
   useEffect(() => {
     fetchData(false);
-  }, [canListServices]);
+  }, [fetchData]);
 
   // Auto-sync on Window Focus (SWR pattern) with 30s throttle
   useEffect(() => {
@@ -130,7 +167,7 @@ export function DashboardPage({ onGoToLanding }) {
     };
     window.addEventListener("focus", handleFocus);
     return () => window.removeEventListener("focus", handleFocus);
-  }, [canListServices]);
+  }, [fetchData]);
 
   const handleOpenCreateService = () => {
     if (!hasPermission("service:create")) return;
@@ -227,114 +264,116 @@ export function DashboardPage({ onGoToLanding }) {
           onOpenMobileMenu={() => setMobileSidebarOpen(true)}
         />
 
-        {/* Keep-Alive Mounted Tabs Container (Zero-Latency tab switching, permission-gated) */}
+        {/* Keep-Alive Mounted Tabs Container (Lazy-Loaded + Zero-Latency tab switching, permission-gated) */}
         <main ref={mainScrollRef} className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 custom-scrollbar">
-          <div className={activeTab === "overview" ? "block" : "hidden"}>
-            <OverviewTab
-              services={services}
-              stats={stats}
-              loading={loadingData}
-              onOpenCreateService={handleOpenCreateService}
-              onOpenEmbed={handleOpenEmbedModal}
-              onSwitchTab={selectTab}
-            />
-          </div>
-
-          {allowedTabs.services && visitedTabs.has("services") && (
-            <div className={activeTab === "services" ? "block" : "hidden"}>
-              <ServicesTab
+          <Suspense fallback={<TabLoadingFallback />}>
+            <div className={activeTab === "overview" ? "block" : "hidden"}>
+              <OverviewTab
                 services={services}
+                stats={stats}
                 loading={loadingData}
-                onReloadServices={() => fetchData(true)}
-                onOpenCreate={handleOpenCreateService}
-                onOpenEdit={handleOpenEditService}
-                onOpenEmbed={handleOpenEmbedModal}
-                onGoToAgent={handleGoToAgent}
-                onGoToTools={handleGoToTools}
-                onGoToKnowledge={handleGoToKnowledge}
-                onGoToWidget={handleGoToWidget}
-                onGoToConversations={handleGoToConversations}
-              />
-            </div>
-          )}
-
-          {allowedTabs.setup && visitedTabs.has("setup") && (
-            <div className={activeTab === "setup" ? "block" : "hidden"}>
-              <SetupCenterTab
-                services={services}
-                preselectedServiceId={jumpServiceId}
+                onOpenCreateService={handleOpenCreateService}
                 onOpenEmbed={handleOpenEmbedModal}
                 onSwitchTab={selectTab}
               />
             </div>
-          )}
 
-          {allowedTabs.conversations && visitedTabs.has("conversations") && (
-            <div className={activeTab === "conversations" ? "block" : "hidden"}>
-              <ConversationsTab
-                services={services}
-                preselectedServiceId={jumpServiceId}
-                onQaSaved={() => setKnowledgeReloadKey((k) => k + 1)}
-              />
-            </div>
-          )}
+            {allowedTabs.services && visitedTabs.has("services") && (
+              <div className={activeTab === "services" ? "block" : "hidden"}>
+                <ServicesTab
+                  services={services}
+                  loading={loadingData}
+                  onReloadServices={() => fetchData(true)}
+                  onOpenCreate={handleOpenCreateService}
+                  onOpenEdit={handleOpenEditService}
+                  onOpenEmbed={handleOpenEmbedModal}
+                  onGoToAgent={handleGoToAgent}
+                  onGoToTools={handleGoToTools}
+                  onGoToKnowledge={handleGoToKnowledge}
+                  onGoToWidget={handleGoToWidget}
+                  onGoToConversations={handleGoToConversations}
+                />
+              </div>
+            )}
 
-          {allowedTabs.widget && visitedTabs.has("widget") && (
-            <div className={activeTab === "widget" ? "block" : "hidden"}>
-              <WidgetCustomizerTab
-                services={services}
-                preselectedServiceId={jumpServiceId}
-                onConfigSaved={() => fetchData(true)}
-              />
-            </div>
-          )}
+            {allowedTabs.setup && visitedTabs.has("setup") && (
+              <div className={activeTab === "setup" ? "block" : "hidden"}>
+                <SetupCenterTab
+                  services={services}
+                  preselectedServiceId={jumpServiceId}
+                  onOpenEmbed={handleOpenEmbedModal}
+                  onSwitchTab={selectTab}
+                />
+              </div>
+            )}
 
-          {allowedTabs.agents && visitedTabs.has("agents") && (
-            <div className={activeTab === "agents" ? "block" : "hidden"}>
-              <AgentConfigTab
-                services={services}
-                preselectedServiceId={jumpServiceId}
-                onConfigSaved={() => fetchData(true)}
-              />
-            </div>
-          )}
+            {allowedTabs.conversations && visitedTabs.has("conversations") && (
+              <div className={activeTab === "conversations" ? "block" : "hidden"}>
+                <ConversationsTab
+                  services={services}
+                  preselectedServiceId={jumpServiceId}
+                  onQaSaved={() => setKnowledgeReloadKey((k) => k + 1)}
+                />
+              </div>
+            )}
 
-          {allowedTabs.tools && visitedTabs.has("tools") && (
-            <div className={activeTab === "tools" ? "block" : "hidden"}>
-              <ToolsTab
-                services={services}
-                preselectedServiceId={jumpServiceId}
-              />
-            </div>
-          )}
+            {allowedTabs.widget && visitedTabs.has("widget") && (
+              <div className={activeTab === "widget" ? "block" : "hidden"}>
+                <WidgetCustomizerTab
+                  services={services}
+                  preselectedServiceId={jumpServiceId}
+                  onConfigSaved={() => fetchData(true)}
+                />
+              </div>
+            )}
 
-          {allowedTabs.knowledge && visitedTabs.has("knowledge") && (
-            <div className={activeTab === "knowledge" ? "block" : "hidden"}>
-              <KnowledgeTab
-                services={services}
-                preselectedServiceId={jumpServiceId}
-                reloadKey={knowledgeReloadKey}
-                onKnowledgeChanged={() => fetchData(true)}
-              />
-            </div>
-          )}
+            {allowedTabs.agents && visitedTabs.has("agents") && (
+              <div className={activeTab === "agents" ? "block" : "hidden"}>
+                <AgentConfigTab
+                  services={services}
+                  preselectedServiceId={jumpServiceId}
+                  onConfigSaved={() => fetchData(true)}
+                />
+              </div>
+            )}
 
-          {allowedTabs.usage && visitedTabs.has("usage") && (
-            <div className={activeTab === "usage" ? "block" : "hidden"}>
-              <UsageTab services={services} />
-            </div>
-          )}
+            {allowedTabs.tools && visitedTabs.has("tools") && (
+              <div className={activeTab === "tools" ? "block" : "hidden"}>
+                <ToolsTab
+                  services={services}
+                  preselectedServiceId={jumpServiceId}
+                />
+              </div>
+            )}
 
-          {allowedTabs.users && visitedTabs.has("users") && (
-            <div className={activeTab === "users" ? "block" : "hidden"}>
-              <UsersTab
-                reloadKey={usersReloadKey}
-                services={services}
-                onOpenCreateUser={handleOpenCreateUser}
-                onOpenEditUser={handleOpenEditUser}
-              />
-            </div>
-          )}
+            {allowedTabs.knowledge && visitedTabs.has("knowledge") && (
+              <div className={activeTab === "knowledge" ? "block" : "hidden"}>
+                <KnowledgeTab
+                  services={services}
+                  preselectedServiceId={jumpServiceId}
+                  reloadKey={knowledgeReloadKey}
+                  onKnowledgeChanged={() => fetchData(true)}
+                />
+              </div>
+            )}
+
+            {allowedTabs.usage && visitedTabs.has("usage") && (
+              <div className={activeTab === "usage" ? "block" : "hidden"}>
+                <UsageTab services={services} />
+              </div>
+            )}
+
+            {allowedTabs.users && visitedTabs.has("users") && (
+              <div className={activeTab === "users" ? "block" : "hidden"}>
+                <UsersTab
+                  reloadKey={usersReloadKey}
+                  services={services}
+                  onOpenCreateUser={handleOpenCreateUser}
+                  onOpenEditUser={handleOpenEditUser}
+                />
+              </div>
+            )}
+          </Suspense>
         </main>
       </div>
 

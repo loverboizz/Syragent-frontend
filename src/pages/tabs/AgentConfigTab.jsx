@@ -1,9 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import {
   Bot,
-  SlidersHorizontal,
   Save,
-  CheckCircle2,
   Sliders,
   Shield,
   Cpu,
@@ -11,7 +9,6 @@ import {
   RotateCcw,
   FileText,
   Zap,
-  Layers,
   MessageSquare,
   ChevronDown,
   ChevronRight,
@@ -165,16 +162,19 @@ export function AgentConfigTab({ services = [], preselectedServiceId, onConfigSa
 
   // Load agent for selected service with Cache (syncs if services prop now includes newly created agent)
   const activeServiceRef = useRef(selectedServiceId);
-  activeServiceRef.current = selectedServiceId;
+  const selectedPropAgentId = selectedService?.agent?.id || "";
+
+  useEffect(() => {
+    activeServiceRef.current = selectedServiceId;
+  }, [selectedServiceId]);
 
   useEffect(() => {
     if (!selectedServiceId) return;
     setTestMessages([]);
     setExpandedTraces({});
 
-    const propAgentId = selectedService?.agent?.id || "";
     const cached = agentCacheRef.current[selectedServiceId];
-    if (cached && (!propAgentId || cached.id === propAgentId)) {
+    if (cached && (!selectedPropAgentId || cached.id === selectedPropAgentId)) {
       setAgentId(cached.id || "");
       setLlmProvider(cached.llm_provider || "google");
       setModelName(cached.model_name || "models/gemini-3.6-flash");
@@ -230,7 +230,7 @@ export function AgentConfigTab({ services = [], preselectedServiceId, onConfigSa
 
     loadAgentConfig();
     return () => ctrl.abort();
-  }, [selectedServiceId]);
+  }, [selectedServiceId, selectedPropAgentId, showToast]);
 
   const handleModelDropdownChange = (e) => {
     const chosenModelName = e.target.value;

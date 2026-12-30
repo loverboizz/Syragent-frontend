@@ -2,18 +2,15 @@ import React, { useState, useEffect, useRef } from "react";
 import {
   Palette,
   Bot,
-MessageSquare,
+  MessageSquare,
   Smile,
   Image as ImageIcon,
   Save,
   Copy,
   Check,
-  CheckCircle2,
   Plus,
   X,
   Send,
-  Eye,
-  SlidersHorizontal,
   Code2,
 } from "lucide-react";
 import { apiRequest } from "../../api/client";
@@ -253,7 +250,7 @@ export function WidgetCustomizerTab({ services = [], preselectedServiceId, onCon
                     if (!PRESET_EMOJIS.includes(avatarValue)) setAvatarValue("🤖");
                   }}
                   className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${avatarType === "emoji"
-                    ? "bg-blue-600 text-white shadow-xs"
+                    ? "bg-blue-600 text-white shadow-sm"
                     : "bg-zinc-100 text-zinc-600 hover:bg-slate-200"
                     }`}
                 >
@@ -267,7 +264,7 @@ export function WidgetCustomizerTab({ services = [], preselectedServiceId, onCon
                     if (PRESET_EMOJIS.includes(avatarValue)) setAvatarValue("");
                   }}
                   className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${avatarType === "image"
-                    ? "bg-blue-600 text-white shadow-xs"
+                    ? "bg-blue-600 text-white shadow-sm"
                     : "bg-zinc-100 text-zinc-600 hover:bg-slate-200"
                     }`}
                 >
@@ -358,7 +355,7 @@ export function WidgetCustomizerTab({ services = [], preselectedServiceId, onCon
                       }`}
                   >
                     <span
-                      className="w-7 h-7 rounded-full shadow-xs flex items-center justify-center text-white text-[10px]"
+                      className="w-7 h-7 rounded-full shadow-sm flex items-center justify-center text-white text-[10px]"
                       style={{ backgroundColor: col.hex }}
                     >
                       {primaryColor.toLowerCase() === col.hex.toLowerCase() && <Check className="w-3.5 h-3.5" />}
@@ -467,7 +464,7 @@ export function WidgetCustomizerTab({ services = [], preselectedServiceId, onCon
                 {starterPrompts.map((prompt, idx) => (
                   <span
                     key={idx}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-zinc-100 text-zinc-700 border border-zinc-200 shadow-2xs"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-zinc-100 text-zinc-700 border border-zinc-200 shadow-hairline"
                   >
                     <span>{prompt}</span>
                     <button
@@ -587,11 +584,11 @@ export function WidgetCustomizerTab({ services = [], preselectedServiceId, onCon
               {previewOpen && (
                 <div
                   className={`absolute bottom-20 ${position === "left" ? "left-6" : "right-6"
-                    } w-[340px] max-w-[calc(100%-3rem)] h-[490px] bg-white rounded-2xl shadow-2xl border border-zinc-200/90 flex flex-col overflow-hidden z-20 transition-all duration-300 animate-in fade-in zoom-in-95`}
+                    } w-[340px] max-w-[calc(100%-3rem)] h-[490px] bg-white rounded-2xl shadow-2xl border border-zinc-200/90 flex flex-col overflow-hidden z-20 transition-all duration-300`}
                 >
                   {/* Widget Header */}
                   <div
-                    className="p-3.5 text-white flex items-center justify-between shadow-xs transition-colors"
+                    className="p-3.5 text-white flex items-center justify-between shadow-sm transition-colors"
                     style={{ backgroundColor: primaryColor }}
                   >
                     <div className="flex items-center gap-2.5">
@@ -621,7 +618,7 @@ export function WidgetCustomizerTab({ services = [], preselectedServiceId, onCon
                   {/* Widget Body */}
                   <div className="flex-1 p-3.5 overflow-y-auto space-y-3 bg-zinc-50/70 text-xs">
                     {/* Bot Greeting Bubble */}
-                    <div className="bg-white p-3 rounded-2xl rounded-bl-sm border border-zinc-200/80 shadow-2xs text-zinc-900 space-y-2.5">
+                    <div className="bg-white p-3 rounded-2xl rounded-bl-sm border border-zinc-200/80 shadow-hairline text-zinc-900 space-y-2.5">
                       <p className="leading-relaxed text-[12px]">{greeting}</p>
 
                       {/* Starter Prompts inside Chat */}
@@ -632,9 +629,6 @@ export function WidgetCustomizerTab({ services = [], preselectedServiceId, onCon
                               key={idx}
                               onClick={() => handlePreviewSend(p)}
                               className="px-2.5 py-1 rounded-lg text-[10px] font-semibold bg-zinc-100 hover:text-white transition-all text-zinc-700 border border-zinc-200 text-left hover:border-transparent cursor-pointer"
-                              style={{
-                                ":hover": { backgroundColor: primaryColor },
-                              }}
                               onMouseEnter={(e) => {
                                 e.target.style.backgroundColor = primaryColor;
                                 e.target.style.color = "#ffffff";

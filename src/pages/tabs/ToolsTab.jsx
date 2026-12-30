@@ -10,10 +10,8 @@ import {
   Zap,
   Ticket,
   RefreshCw,
-  SlidersHorizontal,
   Eye,
   FlaskConical,
-  ChevronRight,
 } from "lucide-react";
 import { apiRequest } from "../../api/client";
 import { useToast } from "../../context/ToastContext";
@@ -381,7 +379,7 @@ export function ToolsTab({ services = [], preselectedServiceId }) {
   return (
     <div className="space-y-4">
       {/* Compact Sandbox Sample Selector Bar */}
-      <div className="bg-white rounded-xl border border-zinc-200/90 px-4 py-3 shadow-2xs flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+      <div className="bg-white rounded-xl border border-zinc-200/90 px-4 py-3 shadow-hairline flex flex-col xl:flex-row xl:items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2.5 min-w-0">
           <div className="w-8 h-8 rounded-xl bg-amber-50 border border-amber-200/80 text-amber-600 flex items-center justify-center shrink-0">
             <FlaskConical className="w-4 h-4" />
@@ -420,7 +418,7 @@ export function ToolsTab({ services = [], preselectedServiceId }) {
           <button
             type="button"
             onClick={() => handleTestSampleTool(currentSample.template)}
-            className="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 shadow-2xs transition-colors shrink-0 cursor-pointer"
+            className="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 shadow-sm transition-colors shrink-0 cursor-pointer"
             title={currentSample.sampleHint}
           >
             <Play className="w-3.5 h-3.5" />

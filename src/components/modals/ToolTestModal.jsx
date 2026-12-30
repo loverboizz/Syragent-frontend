@@ -325,7 +325,7 @@ export function ToolTestModal({ isOpen, onClose, serviceId, tool }) {
 
         {/* Live Output Viewer */}
         {testResult && (
-          <div className="space-y-3 pt-2 border-t border-slate-100 animate-in fade-in duration-200">
+          <div className="space-y-3 pt-2 border-t border-slate-100">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 {testResult.success ? (

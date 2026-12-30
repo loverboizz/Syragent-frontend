@@ -27,13 +27,15 @@ export function OverviewTab({
   const { hasPermission, hasAnyPermission } = useAuth();
   const canCreateService = hasPermission("service:create");
   const canReadService = hasPermission("service:read");
-  const canOpenKnowledge = hasAnyPermission("knowledge:read", "knowledge:write");
+  const canOpenKnowledge = hasAnyPermission("knowledge:read", "knowledge:write", "knowledge:delete");
   const canOpenUsage = hasAnyPermission("usage:read", "usage:manage");
 
   const totalServices = stats?.total_services ?? services.length;
   const activeServicesCount =
     stats?.active_services ?? services.filter((s) => s.is_active).length;
   const totalChunks = stats?.total_chunks ?? 0;
+  const configuredAgents =
+    stats?.configured_agents ?? services.filter((s) => Boolean(s.agent)).length;
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
@@ -42,7 +44,7 @@ export function OverviewTab({
         <StatCard
           label="Tổng số dịch vụ"
           value={loading ? "—" : totalServices}
-          subtext={`${activeServicesCount} dịch vụ đang hoạt động`}
+          subtext={loading ? "Đang đồng bộ..." : `${activeServicesCount} dịch vụ đang hoạt động`}
           icon={Layers}
           trendTone="positive"
         />
@@ -53,9 +55,9 @@ export function OverviewTab({
           icon={Database}
         />
         <StatCard
-          label="Hạ tầng mô hình"
-          value="6 LLMs"
-          subtext="Gemini · GPT-4o · Claude · DeepSeek"
+          label="Trợ lý AI đã cấu hình"
+          value={loading ? "—" : configuredAgents}
+          subtext="6 Managed LLMs · Gemini · GPT-4o · Claude"
           icon={Cpu}
         />
         <StatCard

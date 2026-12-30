@@ -529,7 +529,11 @@ export function LandingPage({
               Nhúng vào website với đúng một thẻ script
             </h2>
             <p className="text-xs sm:text-sm text-zinc-600 leading-relaxed">
-              Mỗi dịch vụ có mã định danh riêng (`data-service`) và danh sách tên miền được phép truy cập để ngăn chặn lạm dụng tài nguyên AI.
+              Mỗi dịch vụ có mã định danh riêng (
+              <code className="px-1.5 py-0.5 rounded bg-zinc-100 font-mono text-[11px] text-zinc-800">
+                data-service
+              </code>
+              ) và danh sách tên miền được phép truy cập để ngăn chặn lạm dụng tài nguyên AI.
             </p>
             <div className="pt-2 flex flex-wrap gap-3">
               <button

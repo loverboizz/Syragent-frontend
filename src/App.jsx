@@ -1,10 +1,24 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, lazy, Suspense } from "react";
 import { AuthProvider, useAuth } from "./context/AuthContext";
 import { ToastProvider } from "./context/ToastContext";
 import { LandingPage } from "./pages/LandingPage";
-import { LoginPage } from "./pages/LoginPage";
-import { DashboardPage } from "./pages/DashboardPage";
 import { BrandMark } from "./components/ui/BrandMark";
+
+const LoginPage = lazy(() =>
+  import("./pages/LoginPage").then((m) => ({ default: m.LoginPage }))
+);
+const DashboardPage = lazy(() =>
+  import("./pages/DashboardPage").then((m) => ({ default: m.DashboardPage }))
+);
+
+function RouteLoadingFallback({ label = "Đang tải giao diện..." }) {
+  return (
+    <div className="h-screen w-screen flex flex-col items-center justify-center bg-zinc-50 text-zinc-900 select-none">
+      <BrandMark className="w-10 h-10 mb-3" />
+      <p className="text-xs font-medium text-zinc-500">{label}</p>
+    </div>
+  );
+}
 
 function getNormalizedRoute() {
   if (typeof window === "undefined") return "/";
@@ -64,42 +78,43 @@ function RootContent() {
   }, [isAuthenticated, loading, currentRoute, navigate]);
 
   if (loading) {
-    return (
-      <div className="h-screen w-screen flex flex-col items-center justify-center bg-zinc-50 text-zinc-900 select-none">
-        <BrandMark className="w-10 h-10 mb-3" />
-        <p className="text-xs font-medium text-zinc-500">
-          Đang khởi tạo phiên làm việc...
-        </p>
-      </div>
-    );
+    return <RouteLoadingFallback label="Đang khởi tạo phiên làm việc..." />;
   }
 
   // 1. If currently on /dashboard
   if (isAuthenticated && currentRoute === "/dashboard") {
-    return <DashboardPage onGoToLanding={() => navigate("/")} />;
+    return (
+      <Suspense fallback={<RouteLoadingFallback label="Đang mở bảng quản trị..." />}>
+        <DashboardPage onGoToLanding={() => navigate("/")} />
+      </Suspense>
+    );
   }
 
   // 2. If unauthenticated on /login
   if (currentRoute === "/login") {
     return (
-      <LoginPage
-        key="login"
-        initialRegister={false}
-        onSwitchMode={(reg) => navigate(reg ? "/register" : "/login")}
-        onBack={() => navigate("/")}
-      />
+      <Suspense fallback={<RouteLoadingFallback label="Đang mở trang đăng nhập..." />}>
+        <LoginPage
+          key="login"
+          initialRegister={false}
+          onSwitchMode={(reg) => navigate(reg ? "/register" : "/login")}
+          onBack={() => navigate("/")}
+        />
+      </Suspense>
     );
   }
 
   // 3. If unauthenticated on /register
   if (currentRoute === "/register") {
     return (
-      <LoginPage
-        key="register"
-        initialRegister={true}
-        onSwitchMode={(reg) => navigate(reg ? "/register" : "/login")}
-        onBack={() => navigate("/")}
-      />
+      <Suspense fallback={<RouteLoadingFallback label="Đang mở trang đăng ký..." />}>
+        <LoginPage
+          key="register"
+          initialRegister={true}
+          onSwitchMode={(reg) => navigate(reg ? "/register" : "/login")}
+          onBack={() => navigate("/")}
+        />
+      </Suspense>
     );
   }
 
