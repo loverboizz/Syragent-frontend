@@ -265,27 +265,25 @@ export function SetupCenterTab({
     <div className="space-y-6 max-w-5xl">
       {/* Top Bar: Service Selector + Level Switcher */}
       <div className="bg-white rounded-xl border border-zinc-200/90 p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div className="flex flex-col sm:flex-row sm:items-end gap-4 min-w-0">
-          <div className="min-w-0 shrink-0">
-            <label className="block text-[11px] font-semibold text-zinc-500 uppercase tracking-wider mb-1">
-              Dịch vụ đang cấu hình
-            </label>
-            <select
-              value={selectedService.id}
-              onChange={(e) => {
-                setSelectedServiceId(e.target.value);
-                setVerifyResult(null);
-              }}
-              className="px-3 py-2 rounded-lg border border-zinc-200 bg-zinc-50 text-xs font-semibold text-zinc-900 outline-none focus:ring-2 focus:ring-blue-500 min-w-[240px]"
-            >
-              {services.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.name} ({s.code})
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="text-[11px] text-zinc-500 sm:pb-2 truncate">
+        <div className="flex flex-col gap-1.5 min-w-0 flex-1">
+          <label className="block text-[11px] font-semibold text-zinc-500 uppercase tracking-wider">
+            Dịch vụ đang cấu hình
+          </label>
+          <select
+            value={selectedService.id}
+            onChange={(e) => {
+              setSelectedServiceId(e.target.value);
+              setVerifyResult(null);
+            }}
+            className="px-3 py-2 rounded-lg border border-zinc-200 bg-zinc-50 text-xs font-semibold text-zinc-900 outline-none focus:ring-2 focus:ring-blue-500 w-full sm:max-w-[300px]"
+          >
+            {services.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.name} ({s.code})
+              </option>
+            ))}
+          </select>
+          <div className="text-[11px] text-zinc-500 truncate">
             Whitelist:{" "}
             <span className="font-mono text-zinc-800 font-medium">
               {selectedService.service_url}
@@ -293,7 +291,7 @@ export function SetupCenterTab({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
           <div className="flex items-center gap-1 bg-zinc-100 p-1 rounded-lg border border-zinc-200/70">
             <button
               type="button"

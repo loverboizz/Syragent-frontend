@@ -264,10 +264,10 @@ export function DashboardPage({ onGoToLanding }) {
           onOpenMobileMenu={() => setMobileSidebarOpen(true)}
         />
 
-        {/* Keep-Alive Mounted Tabs Container (Lazy-Loaded + Zero-Latency tab switching, permission-gated) */}
+        {/* Keep-Alive Mounted Tabs Container (Per-Tab Suspense prevents sibling remounts on lazy load) */}
         <main ref={mainScrollRef} className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 custom-scrollbar">
-          <Suspense fallback={<TabLoadingFallback />}>
-            <div className={activeTab === "overview" ? "block" : "hidden"}>
+          <div className={activeTab === "overview" ? "block" : "hidden"}>
+            <Suspense fallback={<TabLoadingFallback />}>
               <OverviewTab
                 services={services}
                 stats={stats}
@@ -276,10 +276,12 @@ export function DashboardPage({ onGoToLanding }) {
                 onOpenEmbed={handleOpenEmbedModal}
                 onSwitchTab={selectTab}
               />
-            </div>
+            </Suspense>
+          </div>
 
-            {allowedTabs.services && visitedTabs.has("services") && (
-              <div className={activeTab === "services" ? "block" : "hidden"}>
+          {allowedTabs.services && visitedTabs.has("services") && (
+            <div className={activeTab === "services" ? "block" : "hidden"}>
+              <Suspense fallback={<TabLoadingFallback />}>
                 <ServicesTab
                   services={services}
                   loading={loadingData}
@@ -293,87 +295,103 @@ export function DashboardPage({ onGoToLanding }) {
                   onGoToWidget={handleGoToWidget}
                   onGoToConversations={handleGoToConversations}
                 />
-              </div>
-            )}
+              </Suspense>
+            </div>
+          )}
 
-            {allowedTabs.setup && visitedTabs.has("setup") && (
-              <div className={activeTab === "setup" ? "block" : "hidden"}>
+          {allowedTabs.setup && visitedTabs.has("setup") && (
+            <div className={activeTab === "setup" ? "block" : "hidden"}>
+              <Suspense fallback={<TabLoadingFallback />}>
                 <SetupCenterTab
                   services={services}
                   preselectedServiceId={jumpServiceId}
                   onOpenEmbed={handleOpenEmbedModal}
                   onSwitchTab={selectTab}
                 />
-              </div>
-            )}
+              </Suspense>
+            </div>
+          )}
 
-            {allowedTabs.conversations && visitedTabs.has("conversations") && (
-              <div className={activeTab === "conversations" ? "block" : "hidden"}>
+          {allowedTabs.conversations && visitedTabs.has("conversations") && (
+            <div className={activeTab === "conversations" ? "block" : "hidden"}>
+              <Suspense fallback={<TabLoadingFallback />}>
                 <ConversationsTab
                   services={services}
                   preselectedServiceId={jumpServiceId}
                   onQaSaved={() => setKnowledgeReloadKey((k) => k + 1)}
                 />
-              </div>
-            )}
+              </Suspense>
+            </div>
+          )}
 
-            {allowedTabs.widget && visitedTabs.has("widget") && (
-              <div className={activeTab === "widget" ? "block" : "hidden"}>
+          {allowedTabs.widget && visitedTabs.has("widget") && (
+            <div className={activeTab === "widget" ? "block" : "hidden"}>
+              <Suspense fallback={<TabLoadingFallback />}>
                 <WidgetCustomizerTab
                   services={services}
                   preselectedServiceId={jumpServiceId}
                   onConfigSaved={() => fetchData(true)}
                 />
-              </div>
-            )}
+              </Suspense>
+            </div>
+          )}
 
-            {allowedTabs.agents && visitedTabs.has("agents") && (
-              <div className={activeTab === "agents" ? "block" : "hidden"}>
+          {allowedTabs.agents && visitedTabs.has("agents") && (
+            <div className={activeTab === "agents" ? "block" : "hidden"}>
+              <Suspense fallback={<TabLoadingFallback />}>
                 <AgentConfigTab
                   services={services}
                   preselectedServiceId={jumpServiceId}
                   onConfigSaved={() => fetchData(true)}
                 />
-              </div>
-            )}
+              </Suspense>
+            </div>
+          )}
 
-            {allowedTabs.tools && visitedTabs.has("tools") && (
-              <div className={activeTab === "tools" ? "block" : "hidden"}>
+          {allowedTabs.tools && visitedTabs.has("tools") && (
+            <div className={activeTab === "tools" ? "block" : "hidden"}>
+              <Suspense fallback={<TabLoadingFallback />}>
                 <ToolsTab
                   services={services}
                   preselectedServiceId={jumpServiceId}
                 />
-              </div>
-            )}
+              </Suspense>
+            </div>
+          )}
 
-            {allowedTabs.knowledge && visitedTabs.has("knowledge") && (
-              <div className={activeTab === "knowledge" ? "block" : "hidden"}>
+          {allowedTabs.knowledge && visitedTabs.has("knowledge") && (
+            <div className={activeTab === "knowledge" ? "block" : "hidden"}>
+              <Suspense fallback={<TabLoadingFallback />}>
                 <KnowledgeTab
                   services={services}
                   preselectedServiceId={jumpServiceId}
                   reloadKey={knowledgeReloadKey}
                   onKnowledgeChanged={() => fetchData(true)}
                 />
-              </div>
-            )}
+              </Suspense>
+            </div>
+          )}
 
-            {allowedTabs.usage && visitedTabs.has("usage") && (
-              <div className={activeTab === "usage" ? "block" : "hidden"}>
+          {allowedTabs.usage && visitedTabs.has("usage") && (
+            <div className={activeTab === "usage" ? "block" : "hidden"}>
+              <Suspense fallback={<TabLoadingFallback />}>
                 <UsageTab services={services} />
-              </div>
-            )}
+              </Suspense>
+            </div>
+          )}
 
-            {allowedTabs.users && visitedTabs.has("users") && (
-              <div className={activeTab === "users" ? "block" : "hidden"}>
+          {allowedTabs.users && visitedTabs.has("users") && (
+            <div className={activeTab === "users" ? "block" : "hidden"}>
+              <Suspense fallback={<TabLoadingFallback />}>
                 <UsersTab
                   reloadKey={usersReloadKey}
                   services={services}
                   onOpenCreateUser={handleOpenCreateUser}
                   onOpenEditUser={handleOpenEditUser}
                 />
-              </div>
-            )}
-          </Suspense>
+              </Suspense>
+            </div>
+          )}
         </main>
       </div>
 
