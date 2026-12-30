@@ -45,11 +45,6 @@ export function ServiceSettingsTab({
   const [savingStrict, setSavingStrict] = useState(false);
   const [copiedKey, setCopiedKey] = useState("");
 
-  // Inline JWT verifier
-  const [verifyInput, setVerifyInput] = useState("");
-  const [verifyResult, setVerifyResult] = useState(null);
-  const [verifying, setVerifying] = useState(false);
-
   // 3. Delete Modal
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -61,8 +56,6 @@ export function ServiceSettingsTab({
     setIsActive(service?.is_active ?? true);
     setIdentityCfg(null);
     setShowSecret(false);
-    setVerifyInput("");
-    setVerifyResult(null);
   }, [service?.id, service?.name, service?.service_url, service?.is_active]);
 
   const fetchIdentityConfig = useCallback(
@@ -171,26 +164,6 @@ export function ServiceSettingsTab({
       showToast(err.message || "Không thể cập nhật chế độ xác thực.", "error");
     } finally {
       setSavingStrict(false);
-    }
-  };
-
-  const handleVerifyToken = async () => {
-    if (!verifyInput.trim()) {
-      showToast("Vui lòng dán identity_token (eyJ...) cần kiểm tra.", "error");
-      return;
-    }
-    setVerifying(true);
-    setVerifyResult(null);
-    try {
-      const data = await apiRequest(
-        `/api/v1/services/${service.id}/identity-config/verify-token`,
-        { method: "POST", json: { token: verifyInput.trim() } }
-      );
-      setVerifyResult(data);
-    } catch (err) {
-      showToast(err.message || "Không thể kiểm tra token.", "error");
-    } finally {
-      setVerifying(false);
     }
   };
 
@@ -353,7 +326,7 @@ export function ServiceSettingsTab({
                 Xác thực người dùng doanh nghiệp (Mức 2)
               </h2>
               <p className="text-xs text-zinc-500 mt-0.5">
-                Khóa bí mật ký JWT HS256, chế độ Strict Mode và công cụ kiểm tra token
+                Khóa bí mật ký JWT HS256 và chế độ bắt buộc xác thực (Strict Mode)
               </p>
             </div>
           </div>
@@ -468,60 +441,6 @@ export function ServiceSettingsTab({
                     }`}
                   />
                 </button>
-              </div>
-
-              {/* Inline Token Verifier */}
-              <div className="p-4 rounded-lg border border-zinc-200 bg-zinc-50/60 space-y-2.5">
-                <div className="text-xs font-semibold text-zinc-900">
-                  Kiểm tra JWT token tích hợp
-                </div>
-                <textarea
-                  rows={3}
-                  value={verifyInput}
-                  onChange={(e) => setVerifyInput(e.target.value)}
-                  placeholder="Dán chuỗi identity_token (eyJhbGciOi...) do Backend doanh nghiệp ký để kiểm tra chữ ký & hạn dùng"
-                  className="w-full p-2.5 rounded-lg border border-zinc-200 bg-white font-mono text-[11px] outline-none resize-none focus:border-blue-600"
-                />
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-[10.5px] text-zinc-500">
-                    Token chỉ giải mã tức thời để chẩn đoán, không lưu DB hay ghi log.
-                  </span>
-                  <button
-                    type="button"
-                    onClick={handleVerifyToken}
-                    disabled={verifying}
-                    className="px-3.5 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold disabled:opacity-50 cursor-pointer"
-                  >
-                    {verifying ? "Đang kiểm tra..." : "Kiểm tra token"}
-                  </button>
-                </div>
-
-                {verifyResult && (
-                  <div
-                    className={`p-3 rounded-lg border text-[11.5px] space-y-1 ${
-                      verifyResult.valid
-                        ? "bg-emerald-50 border-emerald-200 text-emerald-800"
-                        : "bg-rose-50 border-rose-200 text-rose-800"
-                    }`}
-                  >
-                    <div className="font-semibold">{verifyResult.message}</div>
-                    {verifyResult.claims && (
-                      <div className="font-mono text-[11px]">
-                        sub={verifyResult.claims.sub} · name={verifyResult.claims.name || "-"} ·
-                        email={verifyResult.claims.email || "-"} · role=
-                        {verifyResult.claims.role || "-"}
-                      </div>
-                    )}
-                    {verifyResult.expires_in_seconds !== null &&
-                      verifyResult.expires_in_seconds !== undefined && (
-                        <div>
-                          {verifyResult.expires_in_seconds >= 0
-                            ? `Còn hiệu lực ${verifyResult.expires_in_seconds} giây`
-                            : `Đã hết hạn ${Math.abs(verifyResult.expires_in_seconds)} giây trước`}
-                        </div>
-                      )}
-                  </div>
-                )}
               </div>
             </>
           )}
