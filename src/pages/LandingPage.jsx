@@ -17,7 +17,6 @@ import {
   X,
 } from "lucide-react";
 import { BrandMark } from "../components/ui/BrandMark";
-import { API_BASE_URL } from "../api/client";
 
 const DEMO_SCRIPT = `<script src="https://syragent-backend.onrender.com/widget.js" data-service="support-desk" defer></script>`;
 
@@ -208,33 +207,6 @@ export function LandingPage({
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [copied, setCopied] = useState(false);
-
-  // Mount the public support Chat Widget ONLY on LandingPage (never overlapping /login or /dashboard Toasts)
-  useEffect(() => {
-    document.documentElement.setAttribute("data-show-landing-widget", "1");
-    const existingContainer = document.querySelector(".ai-widget-container");
-    if (existingContainer) {
-      existingContainer.style.display = "";
-    } else if (!document.querySelector('script[data-syragent-landing-widget="1"]')) {
-      const base = API_BASE_URL || (typeof window !== "undefined" ? window.location.origin : "");
-      if (base) {
-        const script = document.createElement("script");
-        script.src = `${base}/widget.js`;
-        script.setAttribute("data-service", "syragent-agent");
-        script.setAttribute("data-api", base);
-        script.setAttribute("data-syragent-landing-widget", "1");
-        script.defer = true;
-        document.body.appendChild(script);
-      }
-    }
-    return () => {
-      document.documentElement.removeAttribute("data-show-landing-widget");
-      const container = document.querySelector(".ai-widget-container");
-      if (container) {
-        container.style.display = "none";
-      }
-    };
-  }, []);
 
   const scrollTo = (id) => {
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });

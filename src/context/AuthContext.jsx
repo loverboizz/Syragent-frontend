@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { apiRequest, setAuthSession, clearAuthSession, getToken, getUser } from "../api/client";
 import { useToast } from "./ToastContext";
+import { logoutSyragentWidget, syncSyragentWidgetIdentity } from "../utils/syragentWidget";
 
 const AuthContext = createContext(null);
 
@@ -72,6 +73,7 @@ export function AuthProvider({ children }) {
     fetchProfile();
 
     const handleUnauthorized = () => {
+      logoutSyragentWidget();
       setUser(null);
       setCompany(null);
       if (!unauthorizedNotifiedRef.current) {
@@ -83,6 +85,13 @@ export function AuthProvider({ children }) {
     window.addEventListener("auth:unauthorized", handleUnauthorized);
     return () => window.removeEventListener("auth:unauthorized", handleUnauthorized);
   }, [fetchProfile, showToast]);
+
+  // Sync Syragent Chat Widget Level 2 identity whenever the authenticated user changes
+  const authenticatedUserId = user?.id || null;
+  useEffect(() => {
+    if (!authenticatedUserId) return undefined;
+    return syncSyragentWidgetIdentity();
+  }, [authenticatedUserId]);
 
   const login = useCallback(
     async (email, password) => {
@@ -126,6 +135,7 @@ export function AuthProvider({ children }) {
   );
 
   const logout = useCallback(() => {
+    logoutSyragentWidget();
     clearAuthSession();
     setUser(null);
     setCompany(null);

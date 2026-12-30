@@ -44,11 +44,11 @@ export function ToastProvider({ children }) {
     <ToastContext.Provider value={contextValue}>
       {children}
 
-      {/* Floating Toasts Viewport */}
+      {/* Floating Toasts Viewport (top-right so it never overlaps the bottom-right Chat Widget) */}
       <div
         aria-live="polite"
         aria-atomic="false"
-        className="fixed bottom-5 right-5 z-[999999] flex flex-col gap-2 max-w-sm w-[calc(100vw-2.5rem)] pointer-events-none"
+        className="fixed top-5 right-5 z-[999999] flex flex-col gap-2 max-w-sm w-[calc(100vw-2.5rem)] pointer-events-none"
       >
         {toasts.map((toast) => {
           const isSuccess = toast.type === "success";

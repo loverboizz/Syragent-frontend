@@ -70,11 +70,6 @@
   background: #a1a1aa;
 }
 
-/* Guarantee LandingPage floating support widget is never visible on /login, /register, or /dashboard (even across async script-load races) */
-html:not([data-show-landing-widget="1"]) .ai-widget-container {
-  display: none !important;
-}
-
 /* Respect user motion preferences */
 @media (prefers-reduced-motion: reduce) {
   *,
