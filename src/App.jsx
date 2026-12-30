@@ -82,7 +82,10 @@ function RootContent() {
   }
 
   // 1. If currently on /dashboard
-  if (isAuthenticated && currentRoute === "/dashboard") {
+  if (currentRoute === "/dashboard") {
+    if (!isAuthenticated) {
+      return <RouteLoadingFallback label="Đang chuyển sang trang đăng nhập..." />;
+    }
     return (
       <Suspense fallback={<RouteLoadingFallback label="Đang mở bảng quản trị..." />}>
         <DashboardPage onGoToLanding={() => navigate("/")} />

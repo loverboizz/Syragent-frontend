@@ -210,6 +210,7 @@ export function LandingPage({
 
   // Mount the public support Chat Widget ONLY on LandingPage (never overlapping /login or /dashboard Toasts)
   useEffect(() => {
+    document.documentElement.setAttribute("data-show-landing-widget", "1");
     const existingContainer = document.querySelector(".ai-widget-container");
     if (existingContainer) {
       existingContainer.style.display = "";
@@ -226,6 +227,7 @@ export function LandingPage({
       }
     }
     return () => {
+      document.documentElement.removeAttribute("data-show-landing-widget");
       const container = document.querySelector(".ai-widget-container");
       if (container) {
         container.style.display = "none";
