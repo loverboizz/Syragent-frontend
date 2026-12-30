@@ -3,6 +3,7 @@ import {
   BarChart3,
   BookOpen,
   Bot,
+  ExternalLink,
   FileCode2,
   Layers,
   LayoutDashboard,
@@ -20,6 +21,8 @@ export function Sidebar({
   activeTab,
   onSelectTab,
   onGoToLanding,
+  onOpenDocs,
+  defaultServiceCode = "",
   mobileOpen = false,
   onCloseMobile,
 }) {
@@ -49,12 +52,6 @@ export function Sidebar({
           label: "Quản lý Dịch vụ",
           icon: Layers,
           visible: hasAnyPermission("service:read", "service:create", "service:update", "service:delete"),
-        },
-        {
-          id: "setup",
-          label: "Cài đặt & Tích hợp",
-          icon: FileCode2,
-          visible: hasAnyPermission("service:read"),
         },
         {
           id: "conversations",
@@ -202,8 +199,30 @@ export function Sidebar({
         })}
       </nav>
 
-      {/* Account Footer */}
-      <div className="p-3 border-t border-zinc-200/80 shrink-0">
+      {/* Public Integration Docs Shortcut + Account Footer */}
+      <div className="p-3 border-t border-zinc-200/80 shrink-0 space-y-2">
+        <button
+          type="button"
+          onClick={() => {
+            onCloseMobile?.();
+            const qs = defaultServiceCode
+              ? `?service=${encodeURIComponent(defaultServiceCode)}`
+              : "";
+            if (onOpenDocs) {
+              onOpenDocs(`/docs${qs}`);
+            } else {
+              window.open(`/docs${qs}`, "_blank", "noopener,noreferrer");
+            }
+          }}
+          className="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-xs font-medium text-zinc-700 hover:text-blue-700 hover:bg-blue-50/70 border border-zinc-200/80 bg-white transition-colors cursor-pointer"
+        >
+          <span className="inline-flex items-center gap-2 min-w-0">
+            <FileCode2 className="w-4 h-4 text-blue-600 shrink-0" strokeWidth={1.75} />
+            <span className="truncate">Tài liệu tích hợp</span>
+          </span>
+          <ExternalLink className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
+        </button>
+
         <div className="flex items-center justify-between gap-2 p-2 rounded-lg bg-zinc-50 border border-zinc-200/80">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="w-7 h-7 rounded-md bg-zinc-900 text-white flex items-center justify-center text-xs font-semibold shrink-0">

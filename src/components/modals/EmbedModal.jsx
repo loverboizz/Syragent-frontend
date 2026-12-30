@@ -1,23 +1,39 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useMemo } from "react";
 import {
-  ArrowRight,
   Check,
+  CheckCircle2,
+  Circle,
   Code2,
   Copy,
+  Download,
+  ExternalLink,
   Eye,
   EyeOff,
+  FileCode2,
   KeyRound,
   RefreshCw,
   ShieldCheck,
+  Sparkles,
 } from "lucide-react";
 import { useToast } from "../../context/ToastContext";
 import { useAuth } from "../../context/AuthContext";
 import { API_BASE_URL, apiRequest } from "../../api/client";
 import { ModalShell } from "../ui/ModalShell";
+import { buildAgentPrompt, buildDocsUrls } from "../../utils/docsHelpers";
 
-export function EmbedModal({ isOpen, onClose, service, onOpenSetup }) {
+const STEP_SHORT_LABELS = {
+  knowledge: "Kho tri thức",
+  widget: "Cài Widget",
+  first_chat: "Chat đầu tiên",
+  identity: "Xác thực User",
+  identity_tool: "Tool cá nhân hóa",
+};
+
+export function EmbedModal({ isOpen, onClose, service, onOpenDocs }) {
   const [activeTab, setActiveTab] = useState("basic");
+  const [agentLevel, setAgentLevel] = useState(2);
   const [copiedKey, setCopiedKey] = useState("");
+  const [setupStatus, setSetupStatus] = useState(null);
   const [identityCfg, setIdentityCfg] = useState(null);
   const [loadingIdentity, setLoadingIdentity] = useState(false);
   const [showSecret, setShowSecret] = useState(false);
@@ -35,11 +51,25 @@ export function EmbedModal({ isOpen, onClose, service, onOpenSetup }) {
   // Reset sensitive identity state whenever modal closes or target service changes
   useEffect(() => {
     setActiveTab("basic");
+    setAgentLevel(2);
+    setSetupStatus(null);
     setIdentityCfg(null);
     setShowSecret(false);
     setVerifyInput("");
     setVerifyResult(null);
     setCopiedKey("");
+  }, [isOpen, service?.id]);
+
+  // Fetch lightweight auto-detected setup checklist when modal opens
+  useEffect(() => {
+    if (!isOpen || !service?.id) return undefined;
+    const ctrl = new AbortController();
+    apiRequest(`/api/v1/services/${service.id}/setup-status`, { signal: ctrl.signal })
+      .then((data) => {
+        if (!ctrl.signal.aborted) setSetupStatus(data);
+      })
+      .catch(() => {});
+    return () => ctrl.abort();
   }, [isOpen, service?.id]);
 
   const fetchIdentityConfig = useCallback(async (signal) => {
@@ -65,11 +95,32 @@ export function EmbedModal({ isOpen, onClose, service, onOpenSetup }) {
     return undefined;
   }, [isOpen, activeTab, canUpdateService, service?.id, fetchIdentityConfig]);
 
-  if (!service) return null;
-
   const backendUrl =
     API_BASE_URL || (typeof window !== "undefined" ? window.location.origin : "");
+  const docUrls = useMemo(
+    () =>
+      buildDocsUrls({
+        apiBase: backendUrl,
+        serviceCode: service?.code,
+        level: agentLevel,
+      }),
+    [backendUrl, service?.code, agentLevel]
+  );
+  const agentPrompt = useMemo(
+    () =>
+      buildAgentPrompt({
+        apiBase: backendUrl,
+        serviceCode: service?.code,
+        level: agentLevel,
+      }),
+    [backendUrl, service?.code, agentLevel]
+  );
+
+  if (!service) return null;
+
   const scriptTag = `<!-- Syragent Embeddable Chat Widget -->\n<script src="${backendUrl}/widget.js" data-service="${service.code}" defer></script>`;
+  const docsPath = `/docs?service=${encodeURIComponent(service.code)}${agentLevel === 1 ? "&level=1" : ""}`;
+  const identityDocsPath = `/docs/identity-verification?service=${encodeURIComponent(service.code)}`;
 
   const handleCopyText = (text, key, toastMsg) => {
     navigator.clipboard.writeText(text);
@@ -315,6 +366,128 @@ def verify_syragent(headers, raw_body: bytes) -> bool:
               )}
             </button>
 
+            {/* 1-Step AI Agent Handoff + Public Docs Card */}
+            <div className="p-3.5 rounded-xl border border-blue-200/90 bg-blue-50/40 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <Sparkles className="w-4 h-4 text-blue-600 shrink-0" />
+                  <span className="text-xs font-bold text-zinc-950">
+                    Đưa cho AI Agent tự cài (1 bước)
+                  </span>
+                </div>
+                <div className="inline-flex bg-white p-0.5 rounded-md border border-zinc-200">
+                  <button
+                    type="button"
+                    onClick={() => setAgentLevel(1)}
+                    className={`px-2 py-0.5 rounded text-[11px] font-semibold cursor-pointer ${
+                      agentLevel === 1 ? "bg-blue-600 text-white" : "text-zinc-600 hover:text-zinc-900"
+                    }`}
+                  >
+                    Mức 1 · Widget
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setAgentLevel(2)}
+                    className={`px-2 py-0.5 rounded text-[11px] font-semibold cursor-pointer ${
+                      agentLevel === 2 ? "bg-blue-600 text-white" : "text-zinc-600 hover:text-zinc-900"
+                    }`}
+                  >
+                    Mức 2 · User &amp; API
+                  </button>
+                </div>
+              </div>
+
+              <p className="text-[11px] text-zinc-600 leading-relaxed">
+                Copy lệnh hoặc link tài liệu dưới đây dán thẳng vào <strong>Antigravity, Claude Code, Cursor</strong> để AI tự đọc và tích hợp đúng mã dịch vụ <code className="font-mono text-zinc-900">{service.code}</code>.
+              </p>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() =>
+                    handleCopyText(
+                      agentPrompt,
+                      "agent-prompt",
+                      "Đã sao chép lệnh + link cho AI Agent."
+                    )
+                  }
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11.5px] font-semibold cursor-pointer"
+                >
+                  {copiedKey === "agent-prompt" ? (
+                    <Check className="w-3.5 h-3.5" />
+                  ) : (
+                    <Copy className="w-3.5 h-3.5" />
+                  )}
+                  <span>{copiedKey === "agent-prompt" ? "Đã sao chép" : "Copy lệnh cho Agent"}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    handleCopyText(
+                      docUrls.llmsFullUrl,
+                      "llms-link",
+                      "Đã sao chép link llms-full.txt."
+                    )
+                  }
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-zinc-200 bg-white hover:bg-zinc-50 text-zinc-800 text-[11.5px] font-semibold cursor-pointer"
+                >
+                  {copiedKey === "llms-link" ? (
+                    <Check className="w-3.5 h-3.5 text-emerald-600" />
+                  ) : (
+                    <FileCode2 className="w-3.5 h-3.5 text-zinc-500" />
+                  )}
+                  <span>{copiedKey === "llms-link" ? "Đã chép link" : "Copy link"}</span>
+                </button>
+
+                <a
+                  href={docUrls.readmeDownloadUrl}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-zinc-200 bg-white hover:bg-zinc-50 text-zinc-800 text-[11.5px] font-semibold"
+                >
+                  <Download className="w-3.5 h-3.5 text-zinc-500" />
+                  <span>README.md</span>
+                </a>
+
+                <button
+                  type="button"
+                  onClick={() => onOpenDocs?.(docsPath)}
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-blue-200 bg-white hover:bg-blue-50 text-blue-700 text-[11.5px] font-semibold cursor-pointer"
+                >
+                  <span>Mở trang Tài liệu</span>
+                  <ExternalLink className="w-3 h-3" />
+                </button>
+              </div>
+            </div>
+
+            {/* Compact Auto-Detected Setup Progress Strip */}
+            {setupStatus?.steps?.length > 0 && (
+              <div className="p-3 rounded-lg bg-zinc-50 border border-zinc-200/90 space-y-2">
+                <div className="text-[11px] font-semibold text-zinc-700">
+                  Trạng thái cài đặt tự phát hiện
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {setupStatus.steps.map((step) => (
+                    <span
+                      key={step.key}
+                      title={step.detail}
+                      className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-[10.5px] font-medium border ${
+                        step.done
+                          ? "bg-emerald-50 border-emerald-200 text-emerald-700"
+                          : "bg-white border-zinc-200 text-zinc-500"
+                      }`}
+                    >
+                      {step.done ? (
+                        <CheckCircle2 className="w-3 h-3 text-emerald-600 shrink-0" />
+                      ) : (
+                        <Circle className="w-3 h-3 text-zinc-300 shrink-0" />
+                      )}
+                      <span>{STEP_SHORT_LABELS[step.key] || step.key}</span>
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+
             <div className="p-3 rounded-lg bg-zinc-50 border border-zinc-200/90 text-[11px] text-zinc-600 flex items-start gap-2.5">
               <ShieldCheck className="w-4 h-4 text-zinc-500 shrink-0 mt-0.5" strokeWidth={1.75} />
               <div>
@@ -442,20 +615,20 @@ def verify_syragent(headers, raw_body: bytes) -> bool:
                   </button>
                 </div>
 
-                {/* Go-live & AI Kit banner (full guide lives in Setup Center) */}
-                {onOpenSetup && (
-                  <div className="p-3.5 rounded-lg border border-blue-200/80 bg-blue-50/50 flex items-center justify-between gap-3">
-                    <div className="text-[11px] text-zinc-700 leading-relaxed">
-                      <strong className="text-zinc-900">Cài đặt theo Framework &amp; Bộ AI Kit</strong>{" "}
-                      (Antigravity, Claude Code, Cursor, trạng thái tự phát hiện và xử lý lỗi).
+                {/* Public Identity Docs Banner */}
+                {onOpenDocs && (
+                  <div className="p-3.5 rounded-lg border border-blue-200/80 bg-blue-50/50 flex flex-wrap items-center justify-between gap-3">
+                    <div className="text-[11px] text-zinc-700 leading-relaxed flex-1 min-w-[200px]">
+                      <strong className="text-zinc-900">Tài liệu chi tiết (Express, Next.js, FastAPI, Django, Laravel)</strong>{" "}
+                      và link đưa thẳng cho AI Agent tự cài.
                     </div>
                     <button
                       type="button"
-                      onClick={() => onOpenSetup(service)}
+                      onClick={() => onOpenDocs(identityDocsPath)}
                       className="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-md bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-semibold cursor-pointer"
                     >
-                      <span>Mở Trung tâm Cài đặt</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
+                      <span>Mở trang Tài liệu</span>
+                      <ExternalLink className="w-3 h-3" />
                     </button>
                   </div>
                 )}

@@ -13,9 +13,6 @@ const OverviewTab = lazy(() =>
 const ServicesTab = lazy(() =>
   import("./tabs/ServicesTab").then((m) => ({ default: m.ServicesTab }))
 );
-const SetupCenterTab = lazy(() =>
-  import("./tabs/SetupCenterTab").then((m) => ({ default: m.SetupCenterTab }))
-);
 const ConversationsTab = lazy(() =>
   import("./tabs/ConversationsTab").then((m) => ({ default: m.ConversationsTab }))
 );
@@ -52,7 +49,7 @@ function TabLoadingFallback() {
   );
 }
 
-export function DashboardPage({ onGoToLanding }) {
+export function DashboardPage({ onGoToLanding, onOpenDocs }) {
   const { hasPermission, hasAnyPermission, refreshUser } = useAuth();
   const [activeTab, setActiveTab] = useState("overview");
   const [visitedTabs, setVisitedTabs] = useState(() => new Set(["overview"]));
@@ -97,7 +94,6 @@ export function DashboardPage({ onGoToLanding }) {
     () => ({
       overview: true,
       services: hasAnyPermission("service:read", "service:create", "service:update", "service:delete"),
-      setup: hasPermission("service:read"),
       conversations: hasAnyPermission("conversation:read", "conversation:update", "conversation:delete"),
       widget: hasAnyPermission("widget:read", "widget:update"),
       agents: hasAnyPermission("agent:read", "agent:configure", "agent:test"),
@@ -229,12 +225,6 @@ export function DashboardPage({ onGoToLanding }) {
     selectTab("conversations");
   };
 
-  const handleGoToSetup = (serviceId) => {
-    if (!allowedTabs.setup) return;
-    setJumpServiceId(serviceId);
-    selectTab("setup");
-  };
-
   const handleServiceSuccess = () => {
     fetchData(true);
   };
@@ -251,6 +241,8 @@ export function DashboardPage({ onGoToLanding }) {
         activeTab={activeTab}
         onSelectTab={selectTab}
         onGoToLanding={onGoToLanding}
+        onOpenDocs={onOpenDocs}
+        defaultServiceCode={services[0]?.code || ""}
         mobileOpen={mobileSidebarOpen}
         onCloseMobile={() => setMobileSidebarOpen(false)}
       />
@@ -294,19 +286,6 @@ export function DashboardPage({ onGoToLanding }) {
                   onGoToKnowledge={handleGoToKnowledge}
                   onGoToWidget={handleGoToWidget}
                   onGoToConversations={handleGoToConversations}
-                />
-              </Suspense>
-            </div>
-          )}
-
-          {allowedTabs.setup && visitedTabs.has("setup") && (
-            <div className={activeTab === "setup" ? "block" : "hidden"}>
-              <Suspense fallback={<TabLoadingFallback />}>
-                <SetupCenterTab
-                  services={services}
-                  preselectedServiceId={jumpServiceId}
-                  onOpenEmbed={handleOpenEmbedModal}
-                  onSwitchTab={selectTab}
                 />
               </Suspense>
             </div>
@@ -407,9 +386,9 @@ export function DashboardPage({ onGoToLanding }) {
         isOpen={isEmbedModalOpen}
         onClose={() => setIsEmbedModalOpen(false)}
         service={embedService}
-        onOpenSetup={(svc) => {
+        onOpenDocs={(path) => {
           setIsEmbedModalOpen(false);
-          handleGoToSetup(svc?.id);
+          onOpenDocs?.(path);
         }}
       />
 

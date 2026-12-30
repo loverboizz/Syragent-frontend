@@ -10,10 +10,6 @@ const TAB_METADATA = {
     title: "Quản lý Dịch vụ",
     subtitle: "Danh sách dịch vụ, tên miền whitelist và mã nhúng độc lập",
   },
-  setup: {
-    title: "Cài đặt & Tích hợp",
-    subtitle: "Trạng thái tự phát hiện, Quickstart theo framework và Bộ AI Kit cho Antigravity / Claude",
-  },
   conversations: {
     title: "Cuộc trò chuyện",
     subtitle: "Lịch sử hội thoại khách hàng, nguồn trích dẫn và dấu vết xử lý",

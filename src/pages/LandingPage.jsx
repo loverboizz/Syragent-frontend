@@ -204,6 +204,7 @@ export function LandingPage({
   onRegister,
   isAuthenticated = false,
   onGoToDashboard,
+  onOpenDocs,
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -281,6 +282,13 @@ export function LandingPage({
             >
               Tích hợp
             </button>
+            <button
+              type="button"
+              onClick={() => onOpenDocs?.("/docs")}
+              className="hover:text-blue-600 transition-colors cursor-pointer font-semibold text-zinc-800"
+            >
+              Tài liệu
+            </button>
           </nav>
 
           <div className="hidden md:flex items-center gap-2.5">
@@ -347,6 +355,16 @@ export function LandingPage({
               className="block w-full text-left px-3 py-2 rounded-lg text-xs font-medium text-zinc-700 hover:bg-zinc-100"
             >
               Tích hợp
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMenuOpen(false);
+                onOpenDocs?.("/docs");
+              }}
+              className="block w-full text-left px-3 py-2 rounded-lg text-xs font-semibold text-blue-700 hover:bg-blue-50"
+            >
+              Tài liệu tích hợp
             </button>
             <div className="pt-2 border-t border-zinc-100 flex flex-col gap-2">
               {isAuthenticated ? (
@@ -545,6 +563,13 @@ export function LandingPage({
               >
                 <span>{isAuthenticated ? "Vào bảng quản trị" : "Bắt đầu khởi tạo dịch vụ"}</span>
                 <ArrowRight className="w-3.5 h-3.5" strokeWidth={2} />
+              </button>
+              <button
+                type="button"
+                onClick={() => onOpenDocs?.("/docs")}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-zinc-200 bg-white hover:bg-zinc-50 text-zinc-800 text-xs font-semibold transition-colors cursor-pointer"
+              >
+                <span>Xem tài liệu &amp; link AI Agent</span>
               </button>
             </div>
           </div>

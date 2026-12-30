@@ -28,7 +28,11 @@ export default defineConfig({
         target: 'http://localhost:8000',
         changeOrigin: true,
       },
-      '/docs': {
+      '/README.md': {
+        target: 'http://localhost:8000',
+        changeOrigin: true,
+      },
+      '^/docs/.*\\.md$': {
         target: 'http://localhost:8000',
         changeOrigin: true,
       },

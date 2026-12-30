@@ -10,6 +10,9 @@ const LoginPage = lazy(() =>
 const DashboardPage = lazy(() =>
   import("./pages/DashboardPage").then((m) => ({ default: m.DashboardPage }))
 );
+const DocsPage = lazy(() =>
+  import("./pages/DocsPage").then((m) => ({ default: m.DocsPage }))
+);
 
 function RouteLoadingFallback({ label = "Đang tải giao diện..." }) {
   return (
@@ -22,9 +25,10 @@ function RouteLoadingFallback({ label = "Đang tải giao diện..." }) {
 
 function getNormalizedRoute() {
   if (typeof window === "undefined") return "/";
-  const path = window.location.pathname.toLowerCase();
+  const path = window.location.pathname.toLowerCase().replace(/\/+$/, "") || "/";
   const hash = window.location.hash.toLowerCase();
 
+  if (path === "/docs" || path.startsWith("/docs/")) return path;
   if (path === "/dashboard" || hash === "#dashboard") return "/dashboard";
   if (path === "/login" || hash === "#login") return "/login";
   if (path === "/register" || hash === "#register") return "/register";
@@ -35,7 +39,7 @@ function RootContent() {
   const { isAuthenticated, loading } = useAuth();
   const [currentRoute, setCurrentRoute] = useState(getNormalizedRoute);
 
-  // Navigate helper with clean pushState
+  // Navigate helper with clean pushState (supports query strings like /docs?service=shop-pee)
   const navigate = useCallback((toRoute, replace = false) => {
     if (typeof window !== "undefined") {
       if (replace) {
@@ -44,7 +48,8 @@ function RootContent() {
         window.history.pushState(null, "", toRoute);
       }
     }
-    setCurrentRoute(toRoute);
+    const cleanPath = String(toRoute || "/").split("?")[0].toLowerCase().replace(/\/+$/, "") || "/";
+    setCurrentRoute(cleanPath);
   }, []);
 
   // Listen for browser back / forward buttons
@@ -81,6 +86,25 @@ function RootContent() {
     return <RouteLoadingFallback label="Đang khởi tạo phiên làm việc..." />;
   }
 
+  // 0. Public Documentation Portal (/docs and /docs/:slug — accessible without login)
+  if (currentRoute === "/docs" || currentRoute.startsWith("/docs/")) {
+    const docSlug = currentRoute.startsWith("/docs/")
+      ? currentRoute.slice("/docs/".length)
+      : "quickstart";
+    return (
+      <Suspense fallback={<RouteLoadingFallback label="Đang mở tài liệu tích hợp..." />}>
+        <DocsPage
+          slug={docSlug}
+          isAuthenticated={isAuthenticated}
+          onSelectSlug={(nextSlug, qs = "") => navigate(`/docs/${nextSlug}${qs}`)}
+          onGoToLanding={() => navigate("/")}
+          onGoToDashboard={() => navigate("/dashboard")}
+          onLogin={() => navigate("/login")}
+        />
+      </Suspense>
+    );
+  }
+
   // 1. If currently on /dashboard
   if (currentRoute === "/dashboard") {
     if (!isAuthenticated) {
@@ -88,7 +112,10 @@ function RootContent() {
     }
     return (
       <Suspense fallback={<RouteLoadingFallback label="Đang mở bảng quản trị..." />}>
-        <DashboardPage onGoToLanding={() => navigate("/")} />
+        <DashboardPage
+          onGoToLanding={() => navigate("/")}
+          onOpenDocs={(path = "/docs") => navigate(path)}
+        />
       </Suspense>
     );
   }
@@ -126,6 +153,7 @@ function RootContent() {
     <LandingPage
       isAuthenticated={isAuthenticated}
       onGoToDashboard={() => navigate("/dashboard")}
+      onOpenDocs={(path = "/docs") => navigate(path)}
       onLogin={() => {
         if (isAuthenticated) {
           navigate("/dashboard");
