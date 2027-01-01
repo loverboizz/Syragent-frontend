@@ -26,8 +26,9 @@ import { UsageTimeseriesChart } from "../../components/usage/UsageTimeseriesChar
 
 const PLAN_PRESETS = {
   STARTER: { label: "Starter", tokens: 1_000_000, requests: 5_000 },
-  PRO: { label: "Pro", tokens: 10_000_000, requests: 50_000 },
-  ENTERPRISE: { label: "Enterprise", tokens: 100_000_000, requests: 500_000 },
+  GROWTH: { label: "Growth", tokens: 10_000_000, requests: 50_000 },
+  PRO: { label: "Pro", tokens: 35_000_000, requests: 200_000 },
+  ENTERPRISE: { label: "Enterprise", tokens: 120_000_000, requests: 1_000_000 },
 };
 
 const OPERATION_LABELS = {
@@ -77,7 +78,12 @@ function formatDateTime(isoStr) {
   }
 }
 
-export function UsageTab({ services = [], lockedServiceId = null, scope = "company" }) {
+export function UsageTab({
+  services = [],
+  lockedServiceId = null,
+  scope = "company",
+  onOpenBilling,
+}) {
   const { user, isSuperAdmin, hasPermission } = useAuth();
   const { showToast } = useToast();
 
@@ -414,16 +420,28 @@ export function UsageTab({ services = [], lockedServiceId = null, scope = "compa
             </div>
           </div>
 
-          {canManage && (
-            <button
-              onClick={handleOpenQuotaModal}
-              disabled={!quotaConfig}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold shadow-sm transition-all cursor-pointer shrink-0 disabled:opacity-50"
-            >
-              <Settings2 className="w-3.5 h-3.5" />
-              <span>Cấu hình Hạn mức</span>
-            </button>
-          )}
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            {onOpenBilling && (
+              <button
+                type="button"
+                onClick={onOpenBilling}
+                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm transition-all cursor-pointer shrink-0"
+              >
+                <Zap className="w-3.5 h-3.5" />
+                <span>Nâng cấp gói</span>
+              </button>
+            )}
+            {canManage && (
+              <button
+                onClick={handleOpenQuotaModal}
+                disabled={!quotaConfig}
+                className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold shadow-sm transition-all cursor-pointer shrink-0 disabled:opacity-50"
+              >
+                <Settings2 className="w-3.5 h-3.5" />
+                <span>Cấu hình Hạn mức</span>
+              </button>
+            )}
+          </div>
         </div>
 
         {/* Progress Bars */}

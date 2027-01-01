@@ -181,13 +181,18 @@ function RootContent() {
       );
     }
 
-    // 1b. Company-Level Service Hub (/services & /services?tab=usage|users)
+    // 1b. Company-Level Service Hub (/services & /services?tab=usage|users|billing)
     const hubParams = new URLSearchParams(loc.search);
     const hubTab = hubParams.get("tab") || "services";
+    const returnOrderCode = hubParams.get("orderCode") || null;
+    const returnStatus = hubParams.get("status") || null;
     return (
       <Suspense fallback={<RouteLoadingFallback label="Đang tải danh sách dịch vụ..." />}>
         <ServiceHubPage
           initialTab={hubTab}
+          returnOrderCode={returnOrderCode}
+          returnStatus={returnStatus}
+          onClearBillingReturn={() => navigate("/services?tab=billing", true)}
           onSelectHubTab={(tabId) =>
             navigate(tabId === "services" ? "/services" : `/services?tab=${tabId}`)
           }

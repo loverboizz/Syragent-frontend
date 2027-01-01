@@ -3,6 +3,7 @@ import {
   ArrowRight,
   BarChart3,
   Bot,
+  CreditCard,
   Database,
   ExternalLink,
   FileCode2,
@@ -28,6 +29,9 @@ const UsageTab = lazy(() =>
 const UsersTab = lazy(() =>
   import("./tabs/UsersTab").then((m) => ({ default: m.UsersTab }))
 );
+const BillingTab = lazy(() =>
+  import("./tabs/BillingTab").then((m) => ({ default: m.BillingTab }))
+);
 
 function HubTabFallback() {
   return (
@@ -44,6 +48,9 @@ function HubTabFallback() {
 
 export function ServiceHubPage({
   initialTab = "services",
+  returnOrderCode = null,
+  returnStatus = null,
+  onClearBillingReturn,
   onSelectHubTab,
   onOpenService,
   onGoToLanding,
@@ -55,12 +62,14 @@ export function ServiceHubPage({
   const canCreateService = hasPermission("service:create");
   const canViewCompanyUsage = hasAnyPermission("usage:read", "usage:manage");
   const canViewUsers = hasAnyPermission("user:read", "user:create", "user:update", "user:delete");
+  const canViewBilling = hasAnyPermission("billing:read", "billing:manage");
 
   const validHubTab = useMemo(() => {
     if (initialTab === "usage" && canViewCompanyUsage) return "usage";
     if (initialTab === "users" && canViewUsers) return "users";
+    if (initialTab === "billing" && canViewBilling) return "billing";
     return "services";
-  }, [initialTab, canViewCompanyUsage, canViewUsers]);
+  }, [initialTab, canViewCompanyUsage, canViewUsers, canViewBilling]);
 
   const [services, setServices] = useState([]);
   const [stats, setStats] = useState(null);
@@ -126,6 +135,7 @@ export function ServiceHubPage({
   const hubTabs = [
     { id: "services", label: "Dịch vụ", icon: Layers, visible: true, count: services.length },
     { id: "usage", label: "Thống kê & Hạn mức Công ty", icon: BarChart3, visible: canViewCompanyUsage },
+    { id: "billing", label: "Gói cước & Thanh toán", icon: CreditCard, visible: canViewBilling },
     { id: "users", label: "Phân quyền Nhân sự", icon: Users, visible: canViewUsers },
   ].filter((t) => t.visible);
 
@@ -431,7 +441,20 @@ export function ServiceHubPage({
 
         {validHubTab === "usage" && canViewCompanyUsage && (
           <Suspense fallback={<HubTabFallback />}>
-            <UsageTab services={services} />
+            <UsageTab
+              services={services}
+              onOpenBilling={canViewBilling ? () => onSelectHubTab?.("billing") : undefined}
+            />
+          </Suspense>
+        )}
+
+        {validHubTab === "billing" && canViewBilling && (
+          <Suspense fallback={<HubTabFallback />}>
+            <BillingTab
+              returnOrderCode={returnOrderCode}
+              returnStatus={returnStatus}
+              onClearReturnParams={onClearBillingReturn}
+            />
           </Suspense>
         )}
 

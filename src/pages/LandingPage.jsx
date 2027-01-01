@@ -17,6 +17,70 @@ import {
   X,
 } from "lucide-react";
 import { BrandMark } from "../components/ui/BrandMark";
+import { API_BASE_URL } from "../api/client";
+
+const FALLBACK_LANDING_PLANS = [
+  {
+    code: "STARTER",
+    name: "Starter",
+    tagline: "Khởi đầu miễn phí cho website nhỏ & thử nghiệm RAG",
+    price_monthly_vnd: 0,
+    price_yearly_vnd: 0,
+    yearly_discount_pct: 0,
+    features: [
+      "1.000.000 token AI / tháng",
+      "5.000 lượt gọi AI / tháng",
+      "Đầy đủ 6 mô hình AI & Chat Widget 1 dòng",
+    ],
+    is_popular: false,
+  },
+  {
+    code: "GROWTH",
+    name: "Growth",
+    tagline: "Dành cho cửa hàng & doanh nghiệp tăng trưởng lưu lượng",
+    price_monthly_vnd: 299000,
+    price_yearly_vnd: 2870000,
+    yearly_discount_pct: 20,
+    features: [
+      "10.000.000 token AI / tháng",
+      "50.000 lượt gọi AI / tháng",
+      "Tự động mở hạn mức toàn công ty qua VietQR PayOS",
+    ],
+    is_popular: true,
+  },
+  {
+    code: "PRO",
+    name: "Pro",
+    tagline: "Tối ưu cho thương mại điện tử & hệ thống đa chi nhánh",
+    price_monthly_vnd: 799000,
+    price_yearly_vnd: 7670000,
+    yearly_discount_pct: 20,
+    features: [
+      "35.000.000 token AI / tháng",
+      "200.000 lượt gọi AI / tháng",
+      "Chạy mượt GPT-4o, Claude 3.5 Sonnet, Gemini Pro",
+    ],
+    is_popular: false,
+  },
+  {
+    code: "ENTERPRISE",
+    name: "Enterprise",
+    tagline: "Quy mô lớn cho tập đoàn, chuỗi bán lẻ & ERP/CRM",
+    price_monthly_vnd: 1999000,
+    price_yearly_vnd: 19190000,
+    yearly_discount_pct: 20,
+    features: [
+      "120.000.000 token AI / tháng",
+      "1.000.000 lượt gọi AI / tháng",
+      "Zero-Trust HMAC Tools & đối soát hóa đơn ưu tiên",
+    ],
+    is_popular: false,
+  },
+];
+
+function formatVnd(n) {
+  return `${new Intl.NumberFormat("vi-VN").format(Math.round(Number(n || 0)))} ₫`;
+}
 
 const DEMO_SCRIPT = `<script src="https://syragent-backend.onrender.com/widget.js" data-service="support-desk" defer></script>`;
 
@@ -207,6 +271,20 @@ export function LandingPage({
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [billingCycle, setBillingCycle] = useState("MONTHLY");
+  const [plans, setPlans] = useState(FALLBACK_LANDING_PLANS);
+
+  useEffect(() => {
+    const ctrl = new AbortController();
+    const base = (API_BASE_URL || "").replace(/\/+$/, "");
+    fetch(`${base}/api/v1/billing/plans`, { signal: ctrl.signal })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (Array.isArray(data) && data.length > 0) setPlans(data);
+      })
+      .catch(() => {});
+    return () => ctrl.abort();
+  }, []);
 
   const scrollTo = (id) => {
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
@@ -253,6 +331,13 @@ export function LandingPage({
               className="hover:text-zinc-950 transition-colors cursor-pointer"
             >
               Tích hợp
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollTo("pricing")}
+              className="hover:text-zinc-950 transition-colors cursor-pointer"
+            >
+              Bảng giá
             </button>
             <button
               type="button"
@@ -327,6 +412,13 @@ export function LandingPage({
               className="block w-full text-left px-3 py-2 rounded-lg text-xs font-medium text-zinc-700 hover:bg-zinc-100"
             >
               Tích hợp
+            </button>
+            <button
+              type="button"
+              onClick={() => scrollTo("pricing")}
+              className="block w-full text-left px-3 py-2 rounded-lg text-xs font-medium text-zinc-700 hover:bg-zinc-100"
+            >
+              Bảng giá
             </button>
             <button
               type="button"
@@ -572,6 +664,117 @@ export function LandingPage({
                 <code>{`<!-- Đặt trước thẻ đóng </body> -->\n${DEMO_SCRIPT}`}</code>
               </pre>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Pricing Tiers Section */}
+      <section id="pricing" className="border-t border-zinc-200 bg-zinc-50/70">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-20">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+            <div className="max-w-xl">
+              <p className="text-xs font-mono font-semibold uppercase tracking-wider text-blue-600">
+                Bảng giá minh bạch
+              </p>
+              <h2 className="text-2xl sm:text-3xl font-bold tracking-[-0.025em] text-zinc-950 mt-2">
+                Mở rộng hạn mức AI theo từng giai đoạn phát triển
+              </h2>
+              <p className="text-sm text-zinc-600 mt-2 leading-relaxed">
+                Thanh toán tự động bằng chuyển khoản VietQR qua PayOS. Bắt đầu miễn phí và nâng cấp tức thì bất cứ lúc nào.
+              </p>
+            </div>
+
+            <div className="inline-flex items-center p-1 rounded-xl bg-zinc-200/70 border border-zinc-200 self-start">
+              <button
+                type="button"
+                onClick={() => setBillingCycle("MONTHLY")}
+                className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                  billingCycle === "MONTHLY"
+                    ? "bg-white text-zinc-950 shadow-hairline"
+                    : "text-zinc-600 hover:text-zinc-900"
+                }`}
+              >
+                Theo tháng
+              </button>
+              <button
+                type="button"
+                onClick={() => setBillingCycle("YEARLY")}
+                className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                  billingCycle === "YEARLY"
+                    ? "bg-white text-zinc-950 shadow-hairline"
+                    : "text-zinc-600 hover:text-zinc-900"
+                }`}
+              >
+                <span>Theo năm</span>
+                <span className="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 text-[10px] font-bold">
+                  -20%
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+            {plans.map((plan) => {
+              const isYearly = billingCycle === "YEARLY";
+              const price = isYearly ? plan.price_yearly_vnd : plan.price_monthly_vnd;
+              return (
+                <div
+                  key={plan.code}
+                  className={`rounded-xl border bg-white p-6 flex flex-col justify-between ${
+                    plan.is_popular
+                      ? "border-blue-600 ring-1 ring-blue-600/20 shadow-elevated"
+                      : "border-zinc-200 shadow-hairline"
+                  }`}
+                >
+                  <div className="space-y-4">
+                    <div className="flex items-start justify-between gap-2">
+                      <h3 className="text-sm font-bold text-zinc-950">{plan.name}</h3>
+                      {plan.is_popular && (
+                        <span className="px-2 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-semibold">
+                          Phổ biến
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-xs text-zinc-500 leading-relaxed min-h-[36px]">
+                      {plan.tagline}
+                    </p>
+                    <div className="pb-4 border-b border-zinc-100">
+                      <div className="flex items-baseline gap-1">
+                        <span className="text-2xl font-extrabold font-mono text-zinc-950 tabular-nums">
+                          {price === 0 ? "0 ₫" : formatVnd(price)}
+                        </span>
+                        <span className="text-xs text-zinc-500">/{isYearly ? "năm" : "tháng"}</span>
+                      </div>
+                      {isYearly && price > 0 && (
+                        <p className="text-[11px] text-emerald-700 font-medium mt-1">
+                          ≈ {formatVnd(Math.round(price / 12))}/tháng · Tiết kiệm {plan.yearly_discount_pct}%
+                        </p>
+                      )}
+                    </div>
+                    <ul className="space-y-2">
+                      {(plan.features || []).slice(0, 4).map((f) => (
+                        <li key={f} className="flex items-start gap-2 text-xs text-zinc-700">
+                          <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" strokeWidth={2.5} />
+                          <span>{f}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={isAuthenticated ? onGoToDashboard : onRegister}
+                    className={`mt-6 w-full py-2.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                      plan.is_popular
+                        ? "bg-blue-600 hover:bg-blue-700 text-white"
+                        : "bg-zinc-950 hover:bg-zinc-800 text-white"
+                    }`}
+                  >
+                    {price === 0 ? "Bắt đầu miễn phí" : "Chọn gói " + plan.name}
+                  </button>
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>
