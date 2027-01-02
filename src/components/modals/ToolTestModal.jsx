@@ -7,12 +7,15 @@ import {
   Terminal,
   AlertTriangle,
   Globe,
+  UserCheck,
 } from "lucide-react";
 import { apiRequest } from "../../api/client";
+import { useAuth } from "../../context/AuthContext";
 import { useToast } from "../../context/ToastContext";
 import { ModalShell } from "../ui/ModalShell";
 
 export function ToolTestModal({ isOpen, onClose, serviceId, tool }) {
+  const { user } = useAuth();
   const [paramValues, setParamValues] = useState({});
   const [testing, setTesting] = useState(false);
   const [testResult, setTestResult] = useState(null);
@@ -102,6 +105,19 @@ export function ToolTestModal({ isOpen, onClose, serviceId, tool }) {
   };
 
   const isSandboxSample = Boolean(tool.isSandboxSample || !tool.id);
+  const usesIdentityVar = !isSandboxSample && /\{\{\$user_/.test(tool.endpoint_url || "");
+
+  const handleFillCurrentUser = () => {
+    if (!user?.id) {
+      showToast("Không tìm thấy thông tin tài khoản hiện tại.", "error");
+      return;
+    }
+    setTestUser({
+      user_id: String(user.id),
+      email: user.email || "",
+      role: user.role || "",
+    });
+  };
 
   const handleRunTest = async (e) => {
     e.preventDefault();
@@ -190,25 +206,27 @@ export function ToolTestModal({ isOpen, onClose, serviceId, tool }) {
       {/* Body */}
       <form onSubmit={handleRunTest} className="flex-1 overflow-y-auto p-6 space-y-5 custom-scrollbar">
         {/* Endpoint Summary */}
-        <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center gap-2.5 text-xs">
-          <span className="px-2 py-0.5 rounded-md bg-sky-100 text-sky-700 font-bold font-mono text-[11px]">
+        <div className="p-3 rounded-xl bg-zinc-50 border border-zinc-200/80 flex items-start gap-2.5 text-xs">
+          <span className="px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200/80 font-bold font-mono text-[11px] shrink-0">
             {tool.http_method}
           </span>
-          <Globe className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-          <code className="text-slate-700 font-mono text-[11px] truncate" title={tool.endpoint_url}>
+          <Globe className="w-3.5 h-3.5 text-zinc-400 shrink-0 mt-0.5" />
+          <code className="text-zinc-800 font-mono text-[11px] break-all leading-relaxed">
             {tool.endpoint_url}
           </code>
         </div>
 
         {/* Sample Parameters Inputs */}
         <div className="space-y-3">
-          <h5 className="text-xs font-bold text-slate-700 uppercase tracking-wider">
-            Nhập Tham Số Mẫu Đầu Vào
+          <h5 className="text-xs font-semibold text-zinc-700 uppercase tracking-wider">
+            Tham số đầu vào
           </h5>
 
           {paramKeys.length === 0 ? (
-            <div className="p-3.5 rounded-xl bg-slate-50 border border-dashed border-slate-200 text-xs text-slate-400 text-center">
-              Công cụ này không yêu cầu tham số đầu vào. Bạn có thể bấm chạy thử ngay.
+            <div className="p-3.5 rounded-xl bg-zinc-50 border border-dashed border-zinc-200 text-xs text-zinc-500 text-center">
+              {usesIdentityVar
+                ? "Công cụ này không cần tham số từ câu hỏi — hãy điền User giả lập bên dưới để chạy thử."
+                : "Công cụ này không yêu cầu tham số đầu vào. Bạn có thể bấm chạy thử ngay."}
             </div>
           ) : (
             <div className="space-y-3">
@@ -217,9 +235,9 @@ export function ToolTestModal({ isOpen, onClose, serviceId, tool }) {
                 const isReq = requiredSet.has(key);
                 return (
                   <div key={key}>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">
-                      <span className="font-mono text-sky-700">{key}</span>{" "}
-                      <span className="text-[10px] text-slate-400 font-normal">
+                    <label className="block text-xs font-semibold text-zinc-700 mb-1">
+                      <span className="font-mono text-blue-700">{key}</span>{" "}
+                      <span className="text-[10px] text-zinc-400 font-normal">
                         ({meta.type || "string"})
                       </span>
                       {isReq && <span className="text-rose-500 ml-1">*</span>}
@@ -230,7 +248,7 @@ export function ToolTestModal({ isOpen, onClose, serviceId, tool }) {
                         onChange={(e) =>
                           handleParamChange(key, e.target.value === "true", "boolean")
                         }
-                        className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white outline-none focus:ring-2 focus:ring-sky-500"
+                        className="w-full px-3 py-2 rounded-lg border border-zinc-300 text-xs bg-white outline-none focus:ring-2 focus:ring-blue-600/15 focus:border-blue-600"
                       >
                         <option value="true">true</option>
                         <option value="false">false</option>
@@ -248,17 +266,17 @@ export function ToolTestModal({ isOpen, onClose, serviceId, tool }) {
                           handleParamChange(key, e.target.value, meta.type)
                         }
                         placeholder={meta.description || `Nhập giá trị cho ${key}...`}
-                        className="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-mono focus:ring-2 focus:ring-sky-500 outline-none"
+                        className="w-full px-3.5 py-2 rounded-lg border border-zinc-300 text-xs font-mono focus:ring-2 focus:ring-blue-600/15 focus:border-blue-600 outline-none"
                       />
                     )}
                     {meta.description && (
-                      <p className="text-[10px] text-slate-400 mt-0.5">
+                      <p className="text-[10.5px] text-zinc-500 mt-0.5">
                         {meta.description}
                       </p>
                     )}
                     {getSampleChipsForKey(key).length > 0 && (
                       <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
-                        <span className="text-[10px] font-semibold text-slate-400">
+                        <span className="text-[10px] font-semibold text-zinc-400">
                           Dữ liệu mẫu:
                         </span>
                         {getSampleChipsForKey(key).map((sample) => (
@@ -267,8 +285,8 @@ export function ToolTestModal({ isOpen, onClose, serviceId, tool }) {
                             type="button"
                             onClick={() => handleParamChange(key, sample, meta.type)}
                             className={`px-2 py-0.5 rounded-md text-[10px] font-mono border transition-all cursor-pointer ${paramValues[key] === sample
-                                ? "bg-sky-100 text-sky-700 border-sky-300 font-bold"
-                                : "bg-slate-50 text-slate-600 border-slate-200 hover:bg-sky-50 hover:text-sky-600 hover:border-sky-200"
+                                ? "bg-blue-50 text-blue-700 border-blue-300 font-bold"
+                                : "bg-zinc-50 text-zinc-600 border-zinc-200 hover:bg-blue-50 hover:text-blue-700 hover:border-blue-200"
                               }`}
                           >
                             {sample}
@@ -284,29 +302,42 @@ export function ToolTestModal({ isOpen, onClose, serviceId, tool }) {
         </div>
 
         {/* Simulated end-user for {{$user_*}} tools */}
-        {!isSandboxSample && /\{\{\$user_/.test(tool.endpoint_url || "") && (
-          <div className="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200 space-y-2">
-            <div className="text-xs font-bold text-amber-900">
-              User giả lập (tool này dùng {"{{$user_id}}"})
+        {usesIdentityVar && (
+          <div className="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200 space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="text-xs font-bold text-amber-900">
+                User giả lập (tool này dùng {"{{$user_id}}"})
+              </div>
+              {user?.id && (
+                <button
+                  type="button"
+                  onClick={handleFillCurrentUser}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white hover:bg-amber-100/70 border border-amber-300 text-amber-900 text-[11px] font-semibold cursor-pointer"
+                >
+                  <UserCheck className="w-3.5 h-3.5 text-amber-700" />
+                  <span>Dùng tài khoản hiện tại</span>
+                </button>
+              )}
             </div>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
               {[
-                ["user_id", "user_id *"],
-                ["email", "email"],
-                ["role", "role"],
-              ].map(([k, ph]) => (
+                ["user_id", "user_id *", true],
+                ["email", "email", false],
+                ["role", "role", false],
+              ].map(([k, ph, req]) => (
                 <input
                   key={k}
+                  required={req}
                   value={testUser[k]}
                   onChange={(e) => setTestUser((p) => ({ ...p, [k]: e.target.value }))}
                   placeholder={ph}
                   aria-label={ph}
-                  className="px-2.5 py-1.5 rounded-lg border border-amber-200 bg-white text-xs font-mono outline-none"
+                  className="px-2.5 py-1.5 rounded-lg border border-amber-200 bg-white text-xs font-mono outline-none focus:border-amber-500"
                 />
               ))}
             </div>
-            <p className="text-[10px] text-amber-800">
-              Chỉ dùng để thử. Gọi API thật của doanh nghiệp với user này, không tạo phiên chat và không lưu dữ liệu.
+            <p className="text-[10.5px] text-amber-800 leading-relaxed">
+              Chỉ dùng để thử. Gọi API thật kèm chữ ký HMAC với user này, không tạo phiên chat và không lưu lịch sử.
             </p>
           </div>
         )}
@@ -316,10 +347,10 @@ export function ToolTestModal({ isOpen, onClose, serviceId, tool }) {
           <button
             type="submit"
             disabled={testing}
-            className="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-md shadow-emerald-600/20 flex items-center justify-center gap-2 transition-all disabled:opacity-50 cursor-pointer"
+            className="w-full py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-hairline flex items-center justify-center gap-2 transition-all disabled:opacity-50 cursor-pointer"
           >
             <Play className="w-3.5 h-3.5" />
-            <span>{testing ? "Đang gửi request tới API..." : "Gửi Yêu Cầu Thử Nghiệm"}</span>
+            <span>{testing ? "Đang gửi request tới API..." : "Gửi yêu cầu thử nghiệm"}</span>
           </button>
         </div>
 

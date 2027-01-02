@@ -9,7 +9,6 @@ import {
   ShieldCheck,
   Zap,
   Ticket,
-  RefreshCw,
   Eye,
   FlaskConical,
   BookOpen,
@@ -26,84 +25,6 @@ const BACKEND_BASE =
   import.meta.env.VITE_API_BASE_URL || "https://syragent-backend.onrender.com";
 
 const SAMPLE_TOOLS_LIST = [
-  {
-    id: "lookup_syragent_account",
-    label: "lookup_syragent_account() — [Syragent] Định danh tài khoản & dịch vụ",
-    method: "GET",
-    endpoint: "/api/v1/sandbox/syragent/account-lookup",
-    sampleHint: "Tra cứu DB thật theo Email, Tên công ty hoặc Mã dịch vụ",
-    template: {
-      name: "lookup_syragent_account",
-      description:
-        "Tra cứu thông tin tài khoản doanh nghiệp trên nền tảng Syragent và danh sách các mã dịch vụ (service_code) thuộc sở hữu của người dùng theo Email hoặc Tên công ty.",
-      http_method: "GET",
-      endpoint_url: `${BACKEND_BASE}/api/v1/sandbox/syragent/account-lookup`,
-      action_type: "SYNC",
-      is_active: true,
-      parameters_schema: {
-        type: "object",
-        properties: {
-          keyword: {
-            type: "string",
-            description: "Email tài khoản, tên công ty hoặc mã dịch vụ cần tìm (VD: syragent)",
-          },
-        },
-        required: ["keyword"],
-      },
-    },
-  },
-  {
-    id: "check_syragent_service",
-    label: "check_syragent_service() — [Syragent] Chẩn đoán cấu hình AI & RAG",
-    method: "GET",
-    endpoint: "/api/v1/sandbox/syragent/diagnose/{service_code}",
-    sampleHint: "Chẩn đoán DB thật: trạng thái dịch vụ, mô hình AI, số đoạn RAG, công cụ ReAct",
-    template: {
-      name: "check_syragent_service",
-      description:
-        "Chẩn đoán kỹ thuật cho một dịch vụ trên Syragent theo service_code: kiểm tra trạng thái hoạt động, tên miền whitelist, mô hình AI, số lượng tài liệu RAG đã nạp và số lượng công cụ ReAct.",
-      http_method: "GET",
-      endpoint_url: `${BACKEND_BASE}/api/v1/sandbox/syragent/diagnose/{service_code}`,
-      action_type: "SYNC",
-      is_active: true,
-      parameters_schema: {
-        type: "object",
-        properties: {
-          service_code: {
-            type: "string",
-            description: "Mã định danh dịch vụ cần kiểm tra (VD: syragent-agent)",
-          },
-        },
-        required: ["service_code"],
-      },
-    },
-  },
-  {
-    id: "get_widget_embed_code",
-    label: "get_widget_embed_code() — [Syragent] Lấy mã nhúng Widget <script>",
-    method: "GET",
-    endpoint: "/api/v1/sandbox/syragent/embed-code/{service_code}",
-    sampleHint: "Sinh thẻ <script data-service='...'> chuẩn theo mã dịch vụ",
-    template: {
-      name: "get_widget_embed_code",
-      description:
-        "Lấy đoạn mã nhúng HTML <script> của Widget Chat và hướng dẫn cấu hình CORS Domain Whitelist cho dịch vụ theo service_code.",
-      http_method: "GET",
-      endpoint_url: `${BACKEND_BASE}/api/v1/sandbox/syragent/embed-code/{service_code}`,
-      action_type: "SYNC",
-      is_active: true,
-      parameters_schema: {
-        type: "object",
-        properties: {
-          service_code: {
-            type: "string",
-            description: "Mã định danh dịch vụ cần lấy mã nhúng (VD: syragent-agent)",
-          },
-        },
-        required: ["service_code"],
-      },
-    },
-  },
   {
     id: "lookup_order",
     label: "lookup_order() — Tra cứu đơn hàng",
@@ -207,15 +128,10 @@ export function ToolsTab({
   const [noAgentWarning, setNoAgentWarning] = useState(false);
 
   const activeService = services.find((s) => s.id === selectedServiceId) || services[0] || null;
-  const isPlatformSupportService =
-    (activeService?.code || "").trim().toLowerCase() === "syragent-agent";
-
-  const visibleSamples = isPlatformSupportService
-    ? SAMPLE_TOOLS_LIST
-    : SAMPLE_TOOLS_LIST.filter((s) => !s.endpoint.includes("/sandbox/syragent/"));
+  const visibleSamples = SAMPLE_TOOLS_LIST;
 
   // Selected sample tool from compact dropdown list
-  const [selectedSampleId, setSelectedSampleId] = useState("lookup_order");
+  const [selectedSampleId, setSelectedSampleId] = useState(SAMPLE_TOOLS_LIST[0].id);
 
   // Modals state
   const [isToolModalOpen, setIsToolModalOpen] = useState(false);
@@ -393,6 +309,22 @@ export function ToolsTab({
     );
   });
 
+  const splitEndpointDisplay = (rawUrl) => {
+    try {
+      const parsed = new URL(rawUrl);
+      const rawPath = `${parsed.pathname}${parsed.search}`;
+      let decoded = rawPath;
+      try {
+        decoded = decodeURIComponent(rawPath);
+      } catch {
+        decoded = rawPath;
+      }
+      return { host: parsed.host, pathAndQuery: decoded || "/" };
+    } catch {
+      return { host: "", pathAndQuery: rawUrl || "" };
+    }
+  };
+
   return (
     <div className="space-y-4 max-w-7xl mx-auto">
       {/* Clear Enterprise Endpoint Guidance Banner */}
@@ -425,65 +357,7 @@ export function ToolsTab({
         )}
       </div>
 
-      {/* Compact Sandbox Sample Selector Bar */}
-      <div className="bg-white rounded-xl border border-zinc-200/90 px-4 py-3.5 shadow-hairline flex flex-col 2xl:flex-row 2xl:items-center justify-between gap-3">
-        <div className="flex items-start gap-3 min-w-0">
-          <div className="w-8 h-8 rounded-lg bg-amber-50 border border-amber-200/80 text-amber-600 flex items-center justify-center shrink-0 mt-0.5">
-            <FlaskConical className="w-4 h-4" />
-          </div>
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-semibold text-zinc-900">
-                Mẫu minh họa Sandbox (Demo)
-              </span>
-              <span className="px-2 py-0.5 rounded-md bg-zinc-100 text-zinc-500 text-[10.5px] font-medium whitespace-nowrap">
-                Chỉ để chạy thử · Khi dùng thật thay bằng URL của bạn
-              </span>
-            </div>
-            <p className="text-[11px] text-zinc-500 mt-0.5">
-              Xem thử cấu trúc một công cụ chuẩn hoặc bấm chạy thử dữ liệu giả lập
-            </p>
-          </div>
-        </div>
-
-        {/* Select List + Quick Actions */}
-        <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 shrink-0">
-          <div className="relative flex-1 sm:w-80 lg:w-96 min-w-[220px]">
-            <select
-              value={currentSample?.id || ""}
-              onChange={(e) => setSelectedSampleId(e.target.value)}
-              className="w-full pl-3 pr-8 py-2 rounded-lg border border-zinc-200 bg-zinc-50/70 hover:bg-white text-xs font-medium text-zinc-700 focus:ring-2 focus:ring-blue-600/15 focus:border-blue-600 focus:bg-white outline-none transition-all cursor-pointer"
-            >
-              {visibleSamples.map((item) => (
-                <option key={item.id} value={item.id}>
-                  [{item.method}] {item.label}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => handleTestSampleTool(currentSample.template)}
-            className="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 shadow-sm transition-colors shrink-0 whitespace-nowrap cursor-pointer"
-            title={currentSample.sampleHint}
-          >
-            <Play className="w-3.5 h-3.5" />
-            <span>Chạy thử mẫu</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => handleOpenSampleConfig(currentSample.template)}
-            className="px-3 py-2 rounded-lg border border-zinc-200 bg-white hover:bg-zinc-50 text-zinc-700 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors shrink-0 whitespace-nowrap cursor-pointer"
-          >
-            <Eye className="w-3.5 h-3.5 text-zinc-500" />
-            <span>Xem cấu hình</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Main Enterprise Real Tools Card */}
+      {/* Main Enterprise Real Tools Card (Primary Focus) */}
       <div className="bg-white rounded-xl border border-zinc-200/90 shadow-hairline overflow-hidden">
         {/* Unified Card Header & Toolbar */}
         <div className="px-5 py-4 border-b border-zinc-100 flex flex-col xl:flex-row xl:items-center justify-between gap-3.5">
@@ -506,7 +380,7 @@ export function ToolsTab({
             </div>
           </div>
 
-          {/* Right Toolbar: Service Selector (if unlocked) + Search + Refresh + Create */}
+          {/* Right Toolbar: Service Selector (if unlocked) + Search + Primary Create CTA */}
           <div className="flex flex-wrap items-center gap-2 shrink-0">
             {!lockedServiceId && (
               <select
@@ -523,7 +397,7 @@ export function ToolsTab({
             )}
 
             {/* Search Input */}
-            <div className="relative w-44 sm:w-52">
+            <div className="relative w-44 sm:w-56">
               <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
@@ -534,16 +408,7 @@ export function ToolsTab({
               />
             </div>
 
-            {/* Refresh */}
-            <button
-              onClick={fetchTools}
-              className="p-1.5 rounded-lg border border-zinc-200 text-zinc-500 hover:text-zinc-900 hover:bg-zinc-50 transition-colors cursor-pointer shrink-0"
-              title="Làm mới danh sách"
-            >
-              <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin text-blue-600" : ""}`} />
-            </button>
-
-            {/* Create Tool Button */}
+            {/* Primary Create Tool Button */}
             {canManageTools && (
               <button
                 onClick={handleOpenCreate}
@@ -569,7 +434,7 @@ export function ToolsTab({
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-hairline transition-all cursor-pointer"
               >
                 <Wrench className="w-3.5 h-3.5" />
-                <span>Kích Hoạt Trợ Lý AI Ngay</span>
+                <span>Kích hoạt Trợ lý AI ngay</span>
               </button>
             )}
           </div>
@@ -579,7 +444,7 @@ export function ToolsTab({
               <thead className="bg-zinc-50 text-zinc-500 uppercase text-[10.5px] font-semibold tracking-wider border-b border-zinc-100">
                 <tr>
                   <th className="px-5 py-3 min-w-[200px] whitespace-nowrap">Tên hàm &amp; mô tả</th>
-                  <th className="px-5 py-3 whitespace-nowrap">Endpoint API</th>
+                  <th className="px-5 py-3 min-w-[240px] whitespace-nowrap">Endpoint API</th>
                   <th className="px-5 py-3 whitespace-nowrap">Cơ chế</th>
                   <th className="px-5 py-3 whitespace-nowrap">Tham số</th>
                   <th className="px-5 py-3 whitespace-nowrap">Trạng thái</th>
@@ -604,7 +469,7 @@ export function ToolsTab({
                           Chưa có công cụ API nào được gắn cho AI Agent
                         </p>
                         <p className="text-[11px] text-zinc-500 leading-relaxed">
-                          Bấm <strong>"+ Thêm Công Cụ"</strong> ở góc phải trên để kết nối REST API của doanh nghiệp, hoặc chọn công cụ mẫu ở thanh trên để chạy thử.
+                          Bấm <strong>"+ Thêm công cụ"</strong> ở góc phải trên để kết nối REST API của doanh nghiệp (hoặc dán nhanh JSON từ AI Agent).
                         </p>
                       </div>
                     </td>
@@ -614,12 +479,16 @@ export function ToolsTab({
                     const paramNames = Object.keys(
                       tool.parameters_schema?.properties || {}
                     );
+                    const visibleParams = paramNames.slice(0, 3);
+                    const hiddenCount = Math.max(0, paramNames.length - visibleParams.length);
+                    const { host, pathAndQuery } = splitEndpointDisplay(tool.endpoint_url);
+                    const usesZeroTrust = /\{\{\$user_/.test(tool.endpoint_url || "");
                     return (
                       <tr
                         key={tool.id}
                         className="hover:bg-zinc-50/70 transition-colors"
                       >
-                        <td className="px-5 py-3.5 max-w-xs">
+                        <td className="px-5 py-3.5 max-w-[260px]">
                           <div className="font-mono font-bold text-blue-700 text-xs">
                             {tool.name}()
                           </div>
@@ -631,15 +500,29 @@ export function ToolsTab({
                           </p>
                         </td>
 
-                        <td className="px-5 py-3.5 max-w-xs">
-                          <div className="flex items-center gap-2">
-                            {getMethodBadge(tool.http_method)}
-                            <code
-                              className="font-mono text-[11px] text-zinc-600 truncate"
-                              title={tool.endpoint_url}
-                            >
-                              {tool.endpoint_url}
-                            </code>
+                        <td className="px-5 py-3.5 max-w-[300px]">
+                          <div className="flex items-start gap-2 min-w-0">
+                            <div className="mt-0.5 shrink-0">{getMethodBadge(tool.http_method)}</div>
+                            <div className="min-w-0 flex-1">
+                              <code
+                                className="block font-mono text-[11px] font-medium text-zinc-800 truncate"
+                                title={tool.endpoint_url}
+                              >
+                                {pathAndQuery}
+                              </code>
+                              <div className="flex flex-wrap items-center gap-1.5 mt-0.5">
+                                {host && (
+                                  <span className="text-[10px] font-mono text-zinc-400 truncate max-w-[160px]">
+                                    {host}
+                                  </span>
+                                )}
+                                {usesZeroTrust && (
+                                  <span className="inline-flex items-center px-1.5 py-0.2 rounded bg-blue-50 text-blue-700 border border-blue-200/80 font-mono text-[9.5px] font-semibold">
+                                    {"{{$user_id}}"}
+                                  </span>
+                                )}
+                              </div>
+                            </div>
                           </div>
                         </td>
 
@@ -669,14 +552,17 @@ export function ToolsTab({
                           </div>
                         </td>
 
-                        <td className="px-5 py-3.5">
+                        <td className="px-5 py-3.5 max-w-[200px]">
                           {paramNames.length === 0 ? (
                             <span className="text-[11px] text-zinc-500 italic">
                               Không có
                             </span>
                           ) : (
-                            <div className="flex flex-wrap gap-1">
-                              {paramNames.map((p) => (
+                            <div
+                              className="flex flex-wrap gap-1"
+                              title={paramNames.join(", ")}
+                            >
+                              {visibleParams.map((p) => (
                                 <span
                                   key={p}
                                   className="px-1.5 py-0.5 rounded bg-zinc-100 border border-zinc-200/80 font-mono text-[10px] text-zinc-600"
@@ -684,6 +570,11 @@ export function ToolsTab({
                                   {p}
                                 </span>
                               ))}
+                              {hiddenCount > 0 && (
+                                <span className="px-1.5 py-0.5 rounded bg-blue-50 border border-blue-200/80 font-mono text-[10px] font-semibold text-blue-700">
+                                  +{hiddenCount}
+                                </span>
+                              )}
                             </div>
                           )}
                         </td>
@@ -753,6 +644,63 @@ export function ToolsTab({
             </table>
           </div>
         )}
+      </div>
+
+      {/* Secondary Sandbox Sample Selector Bar (below real tools table so primary CTA stays prominent) */}
+      <div className="bg-zinc-50/90 rounded-xl border border-zinc-200/90 px-4 py-3 flex flex-col 2xl:flex-row 2xl:items-center justify-between gap-3">
+        <div className="flex items-start gap-3 min-w-0">
+          <div className="w-8 h-8 rounded-lg bg-amber-50 border border-amber-200/80 text-amber-600 flex items-center justify-center shrink-0 mt-0.5">
+            <FlaskConical className="w-4 h-4" />
+          </div>
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs font-semibold text-zinc-900">
+                Mẫu minh họa Sandbox (Demo)
+              </span>
+              <span className="px-2 py-0.5 rounded-md bg-white border border-zinc-200 text-zinc-500 text-[10.5px] font-medium whitespace-nowrap">
+                Chỉ để tham khảo · Khi dùng thật thay bằng URL của bạn
+              </span>
+            </div>
+            <p className="text-[11px] text-zinc-500 mt-0.5">
+              Xem thử cấu trúc một công cụ chuẩn hoặc bấm chạy thử dữ liệu giả lập
+            </p>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 shrink-0">
+          <div className="relative flex-1 sm:w-72 lg:w-80 min-w-[200px]">
+            <select
+              value={currentSample?.id || ""}
+              onChange={(e) => setSelectedSampleId(e.target.value)}
+              className="w-full pl-3 pr-8 py-1.5 rounded-lg border border-zinc-200 bg-white text-xs font-medium text-zinc-700 focus:ring-2 focus:ring-blue-600/15 focus:border-blue-600 outline-none cursor-pointer"
+            >
+              {visibleSamples.map((item) => (
+                <option key={item.id} value={item.id}>
+                  [{item.method}] {item.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => handleTestSampleTool(currentSample.template)}
+            className="px-3 py-1.5 rounded-lg border border-zinc-200 bg-white hover:bg-zinc-100 text-zinc-800 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors shrink-0 whitespace-nowrap cursor-pointer"
+            title={currentSample.sampleHint}
+          >
+            <Play className="w-3.5 h-3.5 text-emerald-600" />
+            <span>Chạy thử mẫu</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handleOpenSampleConfig(currentSample.template)}
+            className="px-3 py-1.5 rounded-lg border border-zinc-200 bg-white hover:bg-zinc-100 text-zinc-700 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors shrink-0 whitespace-nowrap cursor-pointer"
+          >
+            <Eye className="w-3.5 h-3.5 text-zinc-500" />
+            <span>Xem cấu hình</span>
+          </button>
+        </div>
       </div>
 
       {/* Modals */}
